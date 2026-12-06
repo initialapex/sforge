@@ -35,6 +35,11 @@ commits the CHANGELOG section derived from the merges. Work in that worktree fro
 - Polish the CHANGELOG wording if needed (the facts come from the merge commits; keep them).
 - If a file carries the version and is not in `versionFiles`, tell the developer and offer to add it to
   `.sforge.json` on develop (a `chore` task), so the next release sets it too.
+- Report every line under `Warnings:` in the output (from `sforge version check`): a version with no source,
+  or generator scripts that are older or changed. They never block the release; offer the `chore` task that
+  `/sforge:git-version` describes, after the release.
+- A project that takes its version from git tags (`git-version`) needs no `versionFiles`: the tag that finish
+  creates is the version, and pre-release tags (`vX.Y.Z-beta4`, `-rc1`) are versions too.
 - On the release branch, only fixes that block the release, each as its own commit with the reason.
 
 ## 3. Verify and package the release commit

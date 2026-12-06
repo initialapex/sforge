@@ -52,6 +52,10 @@ Use this when the repository is already set up and only the executable is missin
    Title `chore: set up sforge`; the body says what the two files do.
 6. Tell the developer: tasks can start right away (sforge reads the settings from the setup workshop until
    the merge); after the merge, `sforge close <setup task id>` removes the setup workshop.
+7. Version source (`data.versioning`): when `propose` is `git-version`, the repository builds with the
+   listed `toolchains` but nothing carries its version. Offer (class B) a `chore` task that takes the version
+   from git tags with `/sforge:git-version`; start it only after the developer agrees. When `source` is
+   `git-version`, report any script state other than `current` the way that skill's update table says.
 
 ## What setup does
 
