@@ -5,3 +5,5 @@
 *.png binary
 # Left out of the offline package (git archive): the tests of the bundled scripts.
 /tests/** export-ignore
+# The behavior evals of the skills and their runner: tools for developing the plugin.
+/evals/** export-ignore
