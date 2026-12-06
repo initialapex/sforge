@@ -1,0 +1,32 @@
+{
+  "name": "sforge",
+  "displayName": "sforge",
+  "version": "0.1.0",
+  "description": "Software forge: a spec-first, test-first workflow for Claude Code with worktree tasks, locked acceptance tests, verification evidence, and guard hooks for irreversible actions",
+  "author": {
+    "name": "Scott Chang"
+  },
+  "license": "MIT",
+  "keywords": ["workflow", "worktree", "tdd", "verification", "hooks", "wpf", "firmware"],
+  "lspServers": {
+    "csharp-ls": {
+      "command": "csharp-ls",
+      "extensionToLanguage": {
+        ".cs": "csharp"
+      }
+    },
+    "clangd": {
+      "command": "clangd",
+      "args": ["--background-index"],
+      "extensionToLanguage": {
+        ".c": "c",
+        ".h": "c",
+        ".cpp": "cpp",
+        ".cc": "cpp",
+        ".cxx": "cpp",
+        ".hpp": "cpp",
+        ".hxx": "cpp"
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+# sforge
+
+sforge (software forge) is a Claude Code plugin for a spec-first, test-first way of building software
+with agents. Each task gets its own git worktree; requirements are settled with the developer, acceptance
+tests are written and locked before the implementation, a separate agent verifies the result with
+evidence, and hooks stop irreversible actions until the developer confirms them.
+
+> Status: early development. Only the parts listed below work today.
+
+## What works now
+
+| Part | Description |
+|------|-------------|
+| `/sforge:setup` | Deploys sforge into a repository: `.sforge.json`, `.gitignore` entries, git hooks |
+| `/sforge:forge` | Starts, resumes, or lists tasks. Each task runs in its own worktree through a playbook (feat, fix, refactor, perf, docs, hotfix, chore): spec, target, implement, verify, integrate, PR |
+| Principles | 27 principle skills that the playbooks apply and name in their reports |
+| Agents | `sforge:implementer` writes code; `sforge:verifier` checks every acceptance case independently |
+| Test lock | The failing acceptance tests are committed with a `Sforge-Target` trailer and locked: hooks ask before an edit changes one, the commit-msg hook rejects a commit that changes one without a `Sforge-Unlock` trailer, and `sforge lock check --head` does the same in CI |
+| Guard hook | Asks the developer before a push to a protected branch, a force push, a release tag, a PR merge, an eFuse burn, a full flash erase, and similar actions |
+| Session hooks | Add the core rules and the current task to each session; keep each task's state file current |
+| Language servers | `csharp-ls` and `clangd` settings (install the servers separately) |
+
+Not yet: the release flow, verify skills for driving WPF apps and devices, and the lessons skill.
+
+## Requirements
+
+- Windows x64
+- git 2.40 or later
+- Claude Code
+
+The bundled `tools/sforge.exe` is self-contained; .NET does not need to be installed.
+
+## Install
+
+```
+claude plugin marketplace add <path or URL of this repository>
+claude plugin install sforge@sforge
+```
+
+Then run `/sforge:setup` in each repository that should use sforge.
+
+## License
+
+MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
