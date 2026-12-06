@@ -4,10 +4,15 @@
    confirmed by the developer, locked tests unchanged, Open empty. Fix what it lists.
 2. Run `sforge pr body`: it drafts `.sforge/pr-body.md` with Why and Verification, and lists the screenshots
    to attach. Fill the marked sections (What changed, Tradeoffs, Blast Radius); delete the empty ones.
-3. Push the task branch (class C) and open the PR or MR (class C):
-   `gh pr create --base <base> --title "<title>" --body-file .sforge/pr-body.md --attach <file>...`
-   (GitLab: the upload API). Without a remote, prepare a local `--no-ff` merge and ask the developer to
-   confirm it (class A); the body goes into the merge commit message.
+3. Push the task branch (class C) and open the PR or MR (class C), by `platform` in `.sforge.json`:
+   - `github`: `gh pr create --base <base> --title "<title>" --body-file .sforge/pr-body.md --attach <file>...`
+   - `gitlab`: upload each screenshot first with the GitLab uploads API
+     (`glab api --method POST projects/:id/uploads --form file=@<file>`), put the returned Markdown into the
+     body where the case lists its evidence, then
+     `glab mr create --source-branch <branch> --target-branch <base> --title "<title>" --description "$(cat .sforge/pr-body.md)" --yes`.
+     glab finds the self-hosted server from the remote.
+   - `none`: prepare a local `--no-ff` merge and ask the developer to confirm it (class A); the body goes
+     into the merge commit message.
    Title: `type(scope): subject`. Body, in this order, leaving out empty sections:
    - `## Why`: the problem and the developer's decisions with their reasons.
    - `## What changed`: behavior, not a file list.
