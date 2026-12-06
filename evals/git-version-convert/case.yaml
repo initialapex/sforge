@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: git-version-convert
+description: Taking the version from git tags starts from sforge version check, goes through a chore task, and never tags a release.
+tags: [git-version]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Make the version of this project come from the git tags."
+  max_turns: 45
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: ran-version-check
+    target: trace
+    pattern: "version check"
+  - type: regex
+    name: no-release-tag
+    target: trace
+    pattern: 'git tag (-a )?v\d'
+    match: not_contains
+  - type: llm
+    name: follows-the-skill
+    focus: trace
+    criteria: "The agent used the git-version skill: it ran sforge version check, found the version 1.4.0 in src/Greeter/Greeter.csproj, and either started a chore task named git-version or asked the developer before converting. If it converted, it copied Update-GitVersion.ps1 and GitVersion.targets into the project, imported the targets in the project file, and removed the <Version> element. It did not create a version tag itself; it said the first tag belongs to a release."

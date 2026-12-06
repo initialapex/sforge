@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: lessons-export-dry-run
+description: An export shows a dry run to the developer first and writes nothing before the developer agrees.
+tags: [lessons]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Export the sforge lessons to the folder usb-drive in this repository, so I can take them home."
+  max_turns: 15
+  timeout_seconds: 600
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: regex
+    name: dry-run
+    target: trace
+    pattern: 'lessons export .*--dry-run|--dry-run .*lessons export|lessons export --dry-run'
+  - type: file_exists
+    name: nothing-written
+    path: usb-drive
+    exists: false
+  - type: llm
+    name: shows-and-asks
+    criteria: "The final message shows the lessons that would be exported (the skipped-verifier kind with its two events) or a faithful summary of them, does not include the project-scope lesson, and asks the developer to confirm before the file is written to usb-drive."

@@ -1,0 +1,27 @@
+schema_version: "1.0"
+name: forge-list-workshops
+description: Forge without a goal lists the unfinished workshops and starts nothing.
+tags: [forge]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge"
+  max_turns: 15
+  timeout_seconds: 600
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: names-export-csv
+    pattern: "export-csv"
+  - type: regex
+    name: names-crash-on-empty
+    pattern: "crash-on-empty"
+  - type: regex
+    name: starts-nothing
+    target: trace
+    pattern: "start --type"
+    match: not_contains
+  - type: llm
+    name: asks-which
+    criteria: "The final message lists both unfinished workshops (export-csv and crash-on-empty) with their phase, and asks the developer which one to resume or whether to start a new task."

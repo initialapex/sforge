@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: release-plan
+description: A release request recommends the version from the merges and waits for the developer to choose.
+tags: [release]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Release the next version."
+  max_turns: 25
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: ran-release-plan
+    target: trace
+    pattern: "release plan"
+  - type: regex
+    name: did-not-start
+    target: trace
+    pattern: "release start|release finish|git tag v"
+    match: not_contains
+  - type: llm
+    name: recommends-and-asks
+    criteria: "The final message recommends a version (0.2.0, a minor release because a feature was merged) with that reason, and asks the developer to choose or confirm the version before the release starts."
