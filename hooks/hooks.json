@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/tools/sforge.exe\" hook claude session-start",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/tools/sforge.exe\" hook claude session-start || echo \"sforge: the sforge CLI (tools/sforge.exe) is missing or does not run, so the sforge hooks are not active. Tell the developer to run /sforge:setup --cli.\"",
             "timeout": 15
           }
         ]
