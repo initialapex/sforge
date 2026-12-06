@@ -4,7 +4,8 @@ sforge includes material from the projects below. Each keeps its own license.
 
 ## pstack
 
-The principle skills in `skills/principle-*` (except those marked "sforge principle") and parts of the
+The principle skills in `skills/principle-*` (except those marked "sforge principle"), the verify-setup
+and verify-maintain skills, and parts of the
 playbook structure of `skills/forge` are adapted from pstack
 (https://github.com/cursor/plugins/tree/main/pstack).
 
