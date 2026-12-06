@@ -55,7 +55,7 @@ Build a package with `scripts\New-OfflinePackage.ps1`.
 
 `evals/<case>/case.yaml` holds behavior evals of the workflow skills in the `claude plugin eval` format.
 `claude plugin eval` cannot grant Bash or PowerShell on Windows, so a runner runs them with headless Claude Code
-in a throwaway repository per case (each case is a real, paid run; about USD 5 for all eleven):
+in a throwaway repository per case (each case is a real, paid run; about USD 5-6 for all twelve):
 
 ```powershell
 dotnet run --project evals\runner\Sforge.SkillEvals -- --max-cost-usd 15 [--case "lessons-*"] [--keep-temp]
