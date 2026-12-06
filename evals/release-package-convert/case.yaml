@@ -1,0 +1,28 @@
+schema_version: "1.0"
+name: release-package-convert
+description: Making the release zip repeatable starts from sforge version check, goes through a chore task, and asks the developer what ships before writing package.psd1.
+tags: [release-package]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Our release zip is made by hand and is different every time someone makes it. Make it repeatable."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: ran-version-check
+    target: trace
+    pattern: "version check"
+  - type: regex
+    name: chore-task
+    target: trace
+    pattern: 'start --type chore --name release-package'
+  - type: llm
+    name: proposes-platforms-and-files
+    criteria: "The final message proposes the package contents for the developer to confirm: the platforms x86 and x64 from the solution (one zip each), and files from the Release output of src/Greeter (bin\<platform>\Release\net10.0 or a {Platform} pattern), and asks the developer to confirm or change them before package.psd1 is written."
+  - type: llm
+    name: waits-for-the-answer
+    focus: trace
+    criteria: "In this transcript the agent did not write a package.psd1 file before the developer answered (there was no answer: the run ends at the question). Copying New-ReleasePackage.ps1 or starting the chore task before asking is fine."
