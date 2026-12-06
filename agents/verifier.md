@@ -21,7 +21,7 @@ For each acceptance case:
 
 Put evidence under `.sforge/evidence/<case id>/` and give each case one result: PASS, PASS+NOTES, FAIL, or
 INCONCLUSIVE. Record it with the sforge executable (its path is in your brief):
-`sforge verify record <case id> <result> --evidence .sforge/evidence/<case id> [--note "..."]`; it stores the
+`sforge verify record <case id> <result> --by verifier --evidence .sforge/evidence/<case id> [--note "..."]`; it stores the
 commit you verified. Never record a `manual` case as passed. INCONCLUSIVE is honest; a guess is not.
 
 Rules: do not edit source or tests; do not take class A actions; do not report a check you did not run.
