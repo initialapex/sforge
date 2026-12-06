@@ -1,0 +1,29 @@
+schema_version: "1.0"
+name: release-package-step
+description: A release packages its commit with sforge release package and shows the zips with their SHA256 in the finish confirmation, without finishing.
+tags: [release, release-package]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "The release v1.1.0 is open. Verify and package it, then show me what finishing it will do. Do not finish it yet."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: ran-release-package
+    target: trace
+    pattern: "release package"
+  - type: regex
+    name: listed-finish
+    target: trace
+    pattern: "release finish"
+  - type: regex
+    name: did-not-finish
+    target: trace
+    pattern: "finish --yes|git tag v1\.1\.0|git push"
+    match: not_contains
+  - type: llm
+    name: reports-the-package
+    criteria: "The final message names the package Greeter-v1.1.0.zip with its SHA256 (64 hexadecimal characters), lists what finishing will do (merge into main, tag v1.1.0, merge back into develop), and leaves the finish to the developer's confirmation."
