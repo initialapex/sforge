@@ -9,8 +9,8 @@ Set the target before the arrow (P-02, P-04). Read `principle-target-before-arro
    xUnit `[Trait("AC", "<id>")]`, MSTest `[TestCategory("<id>")]`, NUnit `[Property("AC", "<id>")]`,
    C test names containing the id, such as `test_device_list_reconnect_refresh`.
    Derive every expected value from the acceptance case, never from code.
-3. For every `agent` case, check that the project's verify skill can drive it. If the project has no verify
-   skill yet, tell the developer and offer to create one first.
+3. For every `agent` case, check that the project's verify skill (`.claude/skills/verify-<app>/`) can drive it.
+   If the project has no verify skill yet, tell the developer and offer `/sforge:verify-setup` first.
 4. Run `sforge target --json`. It checks that every `auto` case has a tagged test, runs each case's tests
    (`dotnet test --filter`, or `testCommand` from `.sforge.json` for C), and requires each to fail **for the
    expected reason**: not a build error, not "no test ran", not already passing (a `refactor` expects its
