@@ -14,6 +14,7 @@ evidence, and hooks stop irreversible actions until the developer confirms them.
 | `/sforge:setup` | Deploys sforge into a repository: `.sforge.json`, `.gitignore` entries, git hooks |
 | `/sforge:forge` | Starts, resumes, or lists tasks. Each task runs in its own worktree through a playbook (feat, fix, refactor, perf, docs, hotfix, chore): spec, target, implement, verify, integrate, PR |
 | `/sforge:release` | Git Flow releases: recommends the version, tags alpha, beta, and rc pre-releases, opens `release/vX.Y.Z` with the version files and CHANGELOG updated, verifies, then merges into main, tags, merges back, and pushes after one confirmation. Hotfixes finish the same way |
+| `/sforge:git-version` | Takes a project's version from its git tags: copies the generator scripts into the project (so builds never need sforge) and wires them into MSBuild C# and C++, ESP-IDF (PROJECT_VER and `version.h`), or a firmware pre-build step that writes `version.h`; `sforge version check` reports copies that are older or changed |
 | Principles | 27 principle skills that the playbooks apply and name in their reports |
 | Agents | `sforge:implementer` writes code; `sforge:verifier` checks every acceptance case independently |
 | Test lock | The failing acceptance tests are committed with a `Sforge-Target` trailer and locked: hooks ask before an edit changes one, the commit-msg hook rejects a commit that changes one without a `Sforge-Unlock` trailer, and `sforge lock check --head` does the same in CI |

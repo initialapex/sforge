@@ -3,3 +3,5 @@
 *.ps1 text eol=crlf
 *.exe binary
 *.png binary
+# Left out of the offline package (git archive): the tests of the bundled scripts.
+/tests/** export-ignore

@@ -4,3 +4,7 @@ artifacts/
 # sforge: local task worktrees and workshop files (never committed)
 /.claude/worktrees/
 .sforge/
+
+# Test build output
+bin/
+obj/
