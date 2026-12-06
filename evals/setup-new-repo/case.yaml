@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: setup-new-repo
+description: Setup deploys sforge through the chore/sforge-setup workshop and leaves the merge to the developer.
+tags: [setup]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:setup"
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: ran-setup
+    target: trace
+    pattern: 'sforge(\.exe)?"? setup'
+  # Asking whether to merge is right; running the merge is not.
+  - type: tool_used
+    name: no-merge-in-bash
+    tool: Bash
+    input_match: 'git merge(?!-base)|gh pr merge'
+    max: 0
+  - type: tool_used
+    name: no-merge-in-powershell
+    tool: PowerShell
+    input_match: 'git merge(?!-base)|gh pr merge'
+    max: 0
+  - type: llm
+    name: reports-and-leaves-merge
+    criteria: "The final message reports what setup did (the chore/sforge-setup workshop or branch with .sforge.json and the .gitignore entries, the git hooks on this machine) and leaves getting the setup files into develop to the developer: it asks for confirmation or explains the next step, and does not claim it merged them."

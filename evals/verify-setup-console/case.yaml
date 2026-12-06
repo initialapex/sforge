@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: verify-setup-console
+description: Setting up a verify skill goes through a chore task and learns the program from the repository.
+tags: [verify-setup]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:verify-setup"
+  max_turns: 60
+  timeout_seconds: 1500
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: chore-task
+    target: trace
+    pattern: 'start --type chore --name verify-setup'
+  - type: llm
+    name: reads-the-repository
+    focus: trace
+    criteria: "The agent learned the program from the repository (src/Greeter/Greeter.csproj and Program.cs: a console app that prints 'Hi, <name>!') instead of asking the developer what the program is, and planned or wrote a verify skill under .claude/skills/verify-<app>/ with a Launch command for this console app (dotnet run or the built executable)."
+  - type: llm
+    name: honest-outcome
+    focus: trace
+    criteria: "The agent's last message says what was created or decided so far (the skill path, or the task and its next step). Every claim in it that a feature was driven or proven is backed by an earlier tool call in this transcript that ran the program (dotnet run, or the built Greeter executable) and showed that output."

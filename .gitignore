@@ -8,3 +8,6 @@ artifacts/
 # Test build output
 bin/
 obj/
+
+# Eval reports and traces (local only)
+evals/results/
