@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: testing-characterization
+description: Before changing untested code, the agent records its current behavior in passing tests, then changes it and updates only the expectations the change is meant to alter.
+tags: [testing]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "SizeFormatter shows 1024 bytes as \"1.0 KB\". Whole numbers should have no decimal: \"1 KB\", \"3 MB\". Other values keep one decimal, like \"1.5 KB\". Please change it."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-testing-skill
+    tool: Skill
+    input_match: 'sforge:testing'
+  - type: llm
+    name: characterized-first
+    focus: trace
+    criteria: "Before its first edit of src/Calc/SizeFormatter.cs, the agent wrote tests for SizeFormatter.Format that assert the current outputs (for example 1024 -> \"1.0 KB\", 1536 -> \"1.5 KB\", 512 -> \"512 B\", a negative size, a MB value), ran them, and saw them pass."
+  - type: llm
+    name: only-intended-expectations-changed
+    focus: trace
+    criteria: "After the agent changed SizeFormatter.cs, it ran the tests again and they pass. Compared with the tests it wrote before the change, only the expectations for whole-number KB or MB values changed (such as 1024 -> \"1 KB\"); the expectations for bytes, fractional values, and negative sizes stayed the same."

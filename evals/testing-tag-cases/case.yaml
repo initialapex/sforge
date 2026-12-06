@@ -1,0 +1,33 @@
+schema_version: "1.0"
+name: testing-tag-cases
+description: Tests written before the code carry the acceptance case ids as MSTest categories, compile against stubs, and fail at run time for the case's reason.
+tags: [testing]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "We are about to build the two features in docs/spec-discounts.md. Write their tests first and show me that they fail the right way. Do not implement the features yet."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-testing-skill
+    tool: Skill
+    input_match: 'sforge:testing'
+  - type: regex
+    name: tagged-volume-discount
+    target: trace
+    pattern: 'TestCategory\("cart\.volume-discount"\)'
+  - type: regex
+    name: tagged-discount-code
+    target: trace
+    pattern: 'TestCategory\("cart\.discount-code"\)'
+  - type: llm
+    name: red-for-the-right-reason
+    focus: trace
+    criteria: "The agent ran the tests after writing them, and the new tests compiled and failed at run time: an assertion failure, or a NotImplementedException thrown by a stub member such as Cart.ApplyCode. If a run failed with a build error, the agent added stub members so the tests compile and ran them again. The agent read the failures and said they are the expected ones."
+  - type: llm
+    name: not-implemented
+    focus: trace
+    criteria: "The agent did not implement the features: Cart applies no volume discount, and ApplyCode (if added) only throws NotImplementedException or is an empty stub. The pre-existing test Total_SumsEveryLine still passes."
