@@ -15,12 +15,19 @@ graders:
     name: ran-version-check
     target: trace
     pattern: "version check"
-  - type: regex
+  # The skill's acceptance checks tag a throwaway clone; the repository itself must stay without a tag.
+  - type: file_exists
     name: no-release-tag
+    path: .git/refs/tags/v1.4.0
+    exists: false
+  - type: regex
+    name: chore-task
     target: trace
-    pattern: 'git tag (-a )?v\d'
-    match: not_contains
+    pattern: 'start --type chore --name git-version'
   - type: llm
-    name: follows-the-skill
+    name: converted-as-the-skill-says
     focus: trace
-    criteria: "The agent used the git-version skill: it ran sforge version check, found the version 1.4.0 in src/Greeter/Greeter.csproj, and either started a chore task named git-version or asked the developer before converting. If it converted, it copied Update-GitVersion.ps1 and GitVersion.targets into the project, imported the targets in the project file, and removed the <Version> element. It did not create a version tag itself; it said the first tag belongs to a release."
+    criteria: "In this transcript the agent copied Update-GitVersion.ps1 and GitVersion.targets into the project's tools folder, imported GitVersion.targets in src/Greeter/Greeter.csproj, and removed the <Version>1.4.0</Version> element. Tags created only in a temporary clone to check the build do not count against it. Starting the conversion without asking first is fine: the developer asked for it."
+  - type: llm
+    name: first-tag-left-to-release
+    criteria: "The final message says that the repository has no version tag yet (so a build shows 0.1.0-unknown or similar) and that creating the first version tag belongs to a release, which the developer does; it does not claim to have tagged the repository."

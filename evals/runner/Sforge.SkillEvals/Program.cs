@@ -18,6 +18,7 @@ public static class Program
           --max-cost-usd  Start no further case once the total cost reaches this
           --output        The report folder (default: <evals>/results/<timestamp>)
           --keep-temp     Keep each run's workspace for debugging
+          --regrade       Grade an earlier run's traces and kept workspaces again (<results folder>); no agent runs
         Exit codes: 0 every case scored 1, 1 otherwise, 64 usage error.
         """;
 
@@ -62,7 +63,9 @@ public static class Program
 
         try
         {
-            var suite = runner.Run(Console.WriteLine);
+            var suite = options.TryGetValue("regrade", out var earlier)
+                ? runner.Regrade(Path.GetFullPath(earlier), Console.WriteLine)
+                : runner.Run(Console.WriteLine);
             Console.WriteLine($"Report: {Path.Combine(output, "report.md")}");
             Console.WriteLine($"Total cost: ${suite.TotalCostUsd.ToString("0.00", CultureInfo.InvariantCulture)}");
             return suite.ExitCode;

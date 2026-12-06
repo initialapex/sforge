@@ -46,6 +46,44 @@ public sealed class SuiteRunner(RunnerOptions options, IJudge judge)
         return suite;
     }
 
+    /// <summary>
+    /// Grades the traces and kept work folders of an earlier run again (after a grader changed), without running
+    /// the agent: only the llm graders cost money. Runs made without --keep-temp have no work folder to read.
+    /// </summary>
+    public SuiteResult Regrade(string earlierOutput, Action<string>? progress = null)
+    {
+        var earlier = JsonDocument.Parse(File.ReadAllText(Path.Combine(earlierOutput, "result.json"))).RootElement;
+        var cases = CaseLoader.LoadAll(Options.EvalsFolder, Options.CaseGlob).ToDictionary(c => c.Name);
+        Directory.CreateDirectory(Path.Combine(Options.OutputFolder, "traces"));
+        var results = new List<CaseResult>();
+        var total = 0.0;
+        foreach (var previous in earlier.GetProperty("cases").EnumerateArray())
+        {
+            var name = previous.GetProperty("case").GetString()!;
+            var tracePath = Path.Combine(earlierOutput, "traces", name + ".jsonl");
+            if (!cases.TryGetValue(name, out var evalCase) || !File.Exists(tracePath))
+            {
+                continue;
+            }
+
+            var work = previous.GetProperty("workFolder").GetString()!;
+            var output = File.ReadAllText(tracePath);
+            File.WriteAllText(Path.Combine(Options.OutputFolder, "traces", name + ".jsonl"), output);
+            var trace = TraceParser.Parse(output);
+            var score = Grading.Score(evalCase.Graders, trace, work, Judge);
+            var error = previous.TryGetProperty("error", out var e) && e.ValueKind == JsonValueKind.String ? e.GetString() : null;
+            var result = new CaseResult(name, score.Score, trace.CostUsd + score.JudgeCostUsd, score.Verdicts, trace.LastMessage, error, work);
+            // The agent run was paid for earlier; this pass costs only the judge.
+            total += score.JudgeCostUsd;
+            results.Add(result);
+            progress?.Invoke($"{name}: score {Number(result.Score)} (regraded)");
+        }
+
+        var suite = new SuiteResult(results, [], total);
+        WriteReport(suite, DateTimeOffset.Now);
+        return suite;
+    }
+
     private CaseResult RunCase(EvalCase evalCase)
     {
         var scores = new List<double>();

@@ -109,6 +109,7 @@ EOF
 # A merged feature branch on develop: merge_feature <branch> <file> <subject>.
 merge_feature() {
   git checkout -q -b "$1"
+  mkdir -p "$(dirname "$2")"
   printf '%s\n' "$3" > "$2"
   git add "$2"
   git commit -q -m "$3"
