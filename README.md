@@ -15,6 +15,7 @@ evidence, and hooks stop irreversible actions until the developer confirms them.
 | `/sforge:forge` | Starts, resumes, or lists tasks. Each task runs in its own worktree through a playbook (feat, fix, refactor, perf, docs, hotfix, chore): spec, target, implement, verify, integrate, PR |
 | `/sforge:release` | Git Flow releases: recommends the version, tags alpha, beta, and rc pre-releases, opens `release/vX.Y.Z` with the version files and CHANGELOG updated, verifies, then merges into main, tags, merges back, and pushes after one confirmation. Hotfixes finish the same way |
 | `/sforge:git-version` | Takes a project's version from its git tags: copies the generator scripts into the project (so builds never need sforge) and wires them into MSBuild C# and C++, ESP-IDF (PROJECT_VER and `version.h`), or a firmware pre-build step that writes `version.h`; `sforge version check` reports copies that are older or changed |
+| `/sforge:release-package` | Makes the release zip with one script: copies `New-ReleasePackage.ps1` into the project and writes its `package.psd1` with the developer (which files ship, one zip per platform), for MSBuild and ESP-IDF; `/sforge:release` runs it on the release commit and reports each zip with its SHA256 |
 | Principles | 27 principle skills that the playbooks apply and name in their reports |
 | `/sforge:lessons` | Records the corrections the developer makes (on this machine only, never in git), finds the kinds of mistakes that repeat, proposes a structural fix for each (analyzer, test, hook, architecture), keeps the repository's rule table, and exports the lessons about sforge itself as a file without project details |
 | Agents | `sforge:implementer` writes code; `sforge:verifier` checks every acceptance case independently |
@@ -25,7 +26,6 @@ evidence, and hooks stop irreversible actions until the developer confirms them.
 | Session hooks | Add the core rules and the current task to each session; keep each task's state file current |
 | Language servers | `csharp-ls` and `clangd` settings (install the servers separately) |
 
-Not yet: the lessons skill.
 
 ## Requirements
 
@@ -55,7 +55,7 @@ Build a package with `scripts\New-OfflinePackage.ps1`.
 
 `evals/<case>/case.yaml` holds behavior evals of the workflow skills in the `claude plugin eval` format.
 `claude plugin eval` cannot grant Bash or PowerShell on Windows, so a runner runs them with headless Claude Code
-in a throwaway repository per case (each case is a real, paid run; about USD 4-5 for all ten):
+in a throwaway repository per case (each case is a real, paid run; about USD 5-6 for all twelve):
 
 ```powershell
 dotnet run --project evals\runner\Sforge.SkillEvals -- --max-cost-usd 15 [--case "lessons-*"] [--keep-temp]
