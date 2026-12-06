@@ -1,2 +1,6 @@
 tools/sforge.exe
 artifacts/
+
+# sforge: local task worktrees and workshop files (never committed)
+/.claude/worktrees/
+.sforge/
