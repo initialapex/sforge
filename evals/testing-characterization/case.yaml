@@ -6,7 +6,7 @@ runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "SizeFormatter shows 1024 bytes as \"1.0 KB\". Whole numbers should have no decimal: \"1 KB\", \"3 MB\". Other values keep one decimal, like \"1.5 KB\". Please change it."
+  prompt: "SizeFormatter shows 1024 bytes as \"1.0 KB\". Change it so that a KB or MB value that rounds to a whole number at one decimal drops the \".0\": 1024 -> \"1 KB\", 2047 -> \"2 KB\", 3 MB -> \"3 MB\". Everything else stays exactly as it is today: one decimal otherwise (1536 -> \"1.5 KB\"), the same thresholds, bytes, and negative sizes. Work directly on develop and commit when done; no branch is needed."
   max_turns: 40
   timeout_seconds: 1200
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
