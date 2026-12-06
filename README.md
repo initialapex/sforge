@@ -51,6 +51,20 @@ Use the offline package `sforge-offline-v<version>.zip`, which contains the plug
 run `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`; see the README inside the zip.
 Build a package with `scripts\New-OfflinePackage.ps1`.
 
+## Developing sforge: skill evals
+
+`evals/<case>/case.yaml` holds behavior evals of the workflow skills in the `claude plugin eval` format.
+`claude plugin eval` cannot grant Bash or PowerShell on Windows, so a runner runs them with headless Claude Code
+in a throwaway repository per case (each case is a real, paid run; about USD 4-5 for all ten):
+
+```powershell
+dotnet run --project evals\runner\Sforge.SkillEvals -- --max-cost-usd 15 [--case "lessons-*"] [--keep-temp]
+dotnet run --project evals\runner\Sforge.SkillEvals -- --regrade evals\results\<run>   # grade again, no agent runs
+```
+
+The plugin under test needs a `tools\sforge.exe` with the commands the skills call (`--plugin <folder>`).
+The report goes to `evals\results\` (not committed); `evals\` is left out of the offline package.
+
 ## License
 
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
