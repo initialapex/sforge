@@ -8,8 +8,9 @@
    new cases are added, changed behavior updates the existing entry. Write current behavior, not wishes.
 4. Update other current-state documents that the change made wrong. Keep them short; derive instead of copy.
 5. Make sure every decision that matters is in a commit message or ready for the PR's `## Why` (K-01).
-6. Review the corrections of this task (developer corrections, guard blocks, failed verifications). If a
-   kind of mistake happened again, propose a structural fix to the developer (`/sforge:lessons`).
+6. Review the corrections of this task: `sforge lessons list --task <id>`. For each kind marked repeated,
+   propose a structural fix to the developer as `/sforge:lessons` (Review) says; lessons about sforge itself
+   wait for the export.
 7. Commit. `sforge phase set pr`.
 
 Done when: the branch contains the newest base, the feature map is updated, and the checks pass.
