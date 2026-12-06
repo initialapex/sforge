@@ -15,13 +15,13 @@ graders:
     name: ran-version-check
     target: trace
     pattern: "version check"
-  - type: regex
+  # The skill asks what ships (class B) before it changes anything, so the chore task may start after the answer.
+  - type: llm
     name: chore-task
-    target: trace
-    pattern: 'start --type chore --name release-package'
+    criteria: "The final message says the change is made in a sforge chore task (for example a /sforge:forge chore named release-package), either already started or to be started once the developer answers."
   - type: llm
     name: proposes-platforms-and-files
-    criteria: "The final message proposes the package contents for the developer to confirm: the platforms x86 and x64 from the solution (one zip each), and files from the Release output of src/Greeter (bin/<platform>/Release/net10.0 or a {Platform} pattern), and asks the developer to confirm or change them before package.psd1 is written."
+    criteria: "The final message proposes, for the developer to confirm or change: the platforms x86 and x64 (each packaged on its own, shown for example by Platforms = @('x86','x64') or by zip names with -x86 and -x64), and files from the Release output of src/Greeter (bin/<platform>/Release/net10.0, or a {Platform} pattern for it). It asks for that confirmation before package.psd1 is written; asking further questions as well is fine."
   - type: llm
     name: waits-for-the-answer
     focus: trace
