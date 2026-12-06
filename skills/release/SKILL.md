@@ -14,6 +14,7 @@ call it by its absolute path. Every command takes `--json`.
 | Recommend the version | `sforge release plan [--pre alpha\|beta\|rc]` | C |
 | Pre-release on develop | `sforge release tag alpha\|beta`, then `git push <remote> <tag>` | C |
 | Open the release | `sforge release start --version X.Y.Z` | C, after the developer chose the version (B) |
+| Package the release commit | `sforge release package` | C |
 | Release candidate | `sforge release tag rc` in the release, then push the tag | C |
 | Finish (release or hotfix) | `sforge release finish`, then `--yes` | **A** |
 
@@ -36,8 +37,9 @@ commits the CHANGELOG section derived from the merges. Work in that worktree fro
 - If a file carries the version and is not in `versionFiles`, tell the developer and offer to add it to
   `.sforge.json` on develop (a `chore` task), so the next release sets it too.
 - Report every line under `Warnings:` in the output (from `sforge version check`): a version with no source,
-  or generator scripts that are older or changed. They never block the release; offer the `chore` task that
-  `/sforge:git-version` describes, after the release.
+  or generator scripts that are older or changed, and a project that ships binaries with no package script, or
+  a package script that is older or changed. They never block the release; offer the `chore` task that
+  `/sforge:git-version` or `/sforge:release-package` describes, after the release.
 - A project that takes its version from git tags (`git-version`) needs no `versionFiles`: the tag that finish
   creates is the version, and pre-release tags (`vX.Y.Z-beta4`, `-rc1`) are versions too.
 - On the release branch, only fixes that block the release, each as its own commit with the reason.
@@ -49,7 +51,10 @@ commits the CHANGELOG section derived from the merges. Work in that worktree fro
 2. Run every existing case of the feature map with the project's verify skill
    (`.claude/skills/verify-<app>/`): auto cases by their tests, agent cases by driving the program, manual
    cases listed for the developer. A release adds no new cases; it checks that the map is still true (T4-8).
-3. Package the build if the project ships a package, and record its name and SHA256.
+3. Run `sforge release package` on the release commit. It runs `packageCommand` from `.sforge.json`, or the
+   tracked `New-ReleasePackage.ps1`; refuses uncommitted changes; checks that every `Package:` line names a
+   zip that carries `-v<version>`; and prints each zip with its SHA256. With neither, the release has no
+   package: say so. A refusal is a release blocker like a failing case.
 4. A failing case is a release blocker: fix it on the release branch, or stop and report.
 
 Optionally tag a release candidate (`sforge release tag rc`) and push the tag for testers.
@@ -59,7 +64,8 @@ Optionally tag a release candidate (`sforge release tag rc`) and push the tag fo
 1. Run `sforge release finish` (in the release worktree or the main checkout). It checks the worktree is
    clean and the CHANGELOG has the version's section, then lists every action: the merge into main, the tag,
    the merge back into develop, the push, and the cleanup.
-2. Show that list to the developer together with the verification evidence and the package hash.
+2. Show that list to the developer together with the verification evidence. It names the packages of the
+   release commit with their SHA256; they must be the ones step 3 printed.
 3. Run `sforge release finish --yes`. The guard hook asks the developer once; that answer is the
    confirmation. Never work around a refusal.
 4. If finish ran inside the worktree, it keeps the worktree (Windows cannot delete a shell's current
@@ -67,8 +73,8 @@ Optionally tag a release candidate (`sforge release tag rc`) and push the tag fo
 5. A merge that stops (conflict, a checkout with uncommitted changes) pushes nothing. Fix the cause and run
    `finish --yes` again; merges and the tag already done are kept.
 
-Publishing the package on the platform (a GitHub or GitLab release with the CHANGELOG section as notes) is
-also class A: offer it after the finish and ask.
+Publishing the packages on the platform (a GitHub or GitLab release with the CHANGELOG section as notes and the
+zips attached) is also class A: offer it after the finish with the zips and their SHA256, and ask.
 
 ## Hotfix
 
