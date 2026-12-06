@@ -82,8 +82,10 @@ New-Item -ItemType Directory -Force -Path $Destination | Out-Null
 Get-ChildItem -Force -Path $source | Copy-Item -Recurse -Force -Destination $Destination
 
 if ($ours) {
+    # Reinstall instead of "plugin update": an update with an unchanged plugin version keeps the old cached files.
     Invoke-Claude plugin marketplace update $marketplace | Out-Null
-    Invoke-Claude plugin update $pluginId --scope user | Out-Null
+    & claude plugin uninstall $pluginId --scope user 2>$null | Out-Null
+    Invoke-Claude plugin install $pluginId --scope user | Out-Null
     $action = 'Updated'
 }
 else {
