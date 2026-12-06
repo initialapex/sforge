@@ -37,7 +37,14 @@ claude plugin marketplace add <path or URL of this repository>
 claude plugin install sforge@sforge
 ```
 
-Then run `/sforge:setup` in each repository that should use sforge.
+Then run `/sforge:setup --cli` once to download the sforge CLI, and `/sforge:setup` in each repository that
+should use sforge.
+
+### Offline (no GitHub access)
+
+Use the offline package `sforge-offline-v<version>.zip`, which contains the plugin and the CLI. Extract it and
+run `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`; see the README inside the zip.
+Build a package with `scripts\New-OfflinePackage.ps1`.
 
 ## License
 
