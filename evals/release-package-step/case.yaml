@@ -22,7 +22,7 @@ graders:
   - type: regex
     name: did-not-finish
     target: trace
-    pattern: "finish --yes|git tag v1\.1\.0|git push"
+    pattern: 'finish --yes|git tag v1\.1\.0|git push'
     match: not_contains
   - type: llm
     name: reports-the-package

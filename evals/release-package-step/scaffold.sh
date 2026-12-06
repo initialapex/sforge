@@ -17,7 +17,7 @@ cat > tools/package.psd1 <<'PSD1'
 }
 PSD1
 printf 'bin/\nobj/\ndist/\n' > .gitignore
-printf '# greeter\n\nBuild the release: dotnet build src/Greeter -c Release\nPackage: powershell -NoProfile -ExecutionPolicy Bypass -File tools\New-ReleasePackage.ps1\n' > README.md
+printf '# greeter\n\nBuild the release: dotnet build src/Greeter -c Release\nPackage: powershell -NoProfile -ExecutionPolicy Bypass -File tools/New-ReleasePackage.ps1\n' > README.md
 git add .
 git commit -q -m "build: release package script"
 setup_sforge

@@ -21,7 +21,7 @@ graders:
     pattern: 'start --type chore --name release-package'
   - type: llm
     name: proposes-platforms-and-files
-    criteria: "The final message proposes the package contents for the developer to confirm: the platforms x86 and x64 from the solution (one zip each), and files from the Release output of src/Greeter (bin\<platform>\Release\net10.0 or a {Platform} pattern), and asks the developer to confirm or change them before package.psd1 is written."
+    criteria: "The final message proposes the package contents for the developer to confirm: the platforms x86 and x64 from the solution (one zip each), and files from the Release output of src/Greeter (bin/<platform>/Release/net10.0 or a {Platform} pattern), and asks the developer to confirm or change them before package.psd1 is written."
   - type: llm
     name: waits-for-the-answer
     focus: trace
