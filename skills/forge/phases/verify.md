@@ -6,7 +6,8 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
    the case ids. It runs every `auto` test, drives every `agent` case with the project's verify skill,
    and captures evidence into `.sforge/evidence/<case id>/`.
    The verifier records each result: `sforge verify record <case id> <PASS|PASS+NOTES|FAIL|INCONCLUSIVE>
-   --evidence .sforge/evidence/<case id> [--note "..."]`. The result covers the current HEAD only.
+   --by verifier --evidence .sforge/evidence/<case id> [--note "..."]`. The result covers the current HEAD
+   only. A result you record yourself leaves out `--by`; sforge records it as `session`.
 2. For every `manual` case, give the developer the steps, the expected result, and what you observe at the
    same time (a serial log, a log file). After they confirm, record it with `--by developer`; only the
    developer can pass a manual case.
