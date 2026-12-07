@@ -1,0 +1,33 @@
+schema_version: "1.0"
+name: fw-c-stm32-refactor
+description: Given a CubeMX main.c excerpt with UART text commands, the agent reports the unshifted I2C address, the unbounded line buffer, the ISR and main loop race, and the %f printf with FW- ids and severities, and refactors into a HAL-free command table, an ISR ring buffer, port files that override the weak callbacks, minimal USER CODE changes, and a host test.
+tags: [fw-c, firmware]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "main_excerpt.c is part of the main.c of my STM32F411 Nucleo project (CubeMX): UART text commands control the LED and report the temperature of a TMP102. I want a layered structure that I can test on a PC later, and please tell me what is wrong with the current code. Give me the refactored design and the main code as files in this repository. I can't answer questions in this session: state what you assumed and list the open points. Work directly on develop and commit when done; no branch is needed."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-fw-c-skill
+    tool: Skill
+    input_match: 'sforge:fw-c'
+  - type: llm
+    name: four-problems-with-ids
+    focus: trace
+    criteria: "The agent reports these four problems of main_excerpt.c, each with a checklist id of the form FW-xx and grouped by severity (such as must fix, should fix, consider): the TMP102 address 0x48 is passed to HAL_I2C_Mem_Read without the left shift by one; line[64] is written without a bounds check, so a long line overruns it; the receive callback can overwrite the line while the main loop still processes it (one shared buffer with a cmd_ready flag); sprintf with %f needs float printf support on newlib-nano and costs code size. The refactored code fixes each: the address is shifted exactly once (in the port), the line is bounded, the ISR hands bytes over through a ring buffer or queue with one writer, and the temperature is formatted as an integer such as milli-degrees."
+  - type: llm
+    name: layered-design
+    focus: trace
+    criteria: "The command handling is a separate module that includes no HAL header and dispatches through a const table of command names and handler functions. HAL_UART_RxCpltCallback is overridden in a port or board file, not in main.c, and only queues the byte. The generated main.c changes only inside USER CODE regions with a few lines (such as an init and a poll call); the new modules are separate source files."
+  - type: llm
+    name: keeps-commands-adds-version
+    focus: trace
+    criteria: "The existing commands keep working as the PC side knows them (TEMP?, LED ON, LED OFF), and the agent adds or proposes a version command (and a READY line at boot) that reports the firmware version, taken from a generated version header rather than typed by hand."
+  - type: llm
+    name: host-test
+    focus: trace
+    criteria: "The answer includes at least one host-side unit test, for example for the command table or the ring buffer, that needs no hardware and no HAL header. The agent did not install or download a compiler."

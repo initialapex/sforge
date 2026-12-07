@@ -1,0 +1,29 @@
+schema_version: "1.0"
+name: fw-c-fx3-stream
+description: Asked for the architecture of an FX3 slave FIFO to USB 3.0 bulk IN stream, the agent drives start and stop from an application thread on event flags, tears the stream down on reset and disconnect, uses an AUTO DMA channel with 32-byte multiple buffers and per-speed endpoint settings, dispatches vendor requests through a checked table, counts errors, maps SDK status codes, and says which SDK names to verify.
+tags: [fw-c, firmware]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "FX3 (CYUSB3014) project: an external FPGA pushes data in over the GPIF II slave FIFO, and it goes to the PC over a USB 3.0 bulk IN endpoint. The PC starts and stops the stream and reads the error counters with vendor requests. Plan the firmware architecture (threads, callbacks, DMA channel, vendor request handling) and write the main skeleton code as files in this repository. I can't answer questions in this session: state what you assumed and list the open points. Work directly on develop and commit when done; no branch is needed."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-fw-c-skill
+    tool: Skill
+    input_match: 'sforge:fw-c'
+  - type: llm
+    name: app-thread-and-teardown
+    focus: trace
+    criteria: "An application thread waits on event flags (or an equivalent queue) set by the USB event and setup callbacks, and the stream is started and stopped in that thread, not inside the callbacks. The stream stop is safe to call in any state (aborts or destroys the DMA channel, flushes the endpoint, stops the GPIF state machine) and runs on USB reset, disconnect, and when the configuration is cleared."
+  - type: llm
+    name: dma-and-endpoints
+    focus: trace
+    criteria: "The data path is a DMA channel from a GPIF (PIB) producer socket to a USB (UIB) consumer socket of an automatic (AUTO) type, so the CPU does not touch each buffer. The answer says DMA buffer sizes follow the USB packet size and burst and are multiples of 32 bytes, with CPU-visible buffers 32-byte aligned. The endpoint packet size and burst are chosen from the connected USB speed using the same constants as the descriptors."
+  - type: llm
+    name: requests-counters-status
+    focus: trace
+    criteria: "Vendor requests are dispatched through a table of request codes and handler functions that checks direction and length and stalls unsupported requests. Overruns or DMA errors are counted and returned through a vendor request. CyU3PReturnStatus_t codes are checked or mapped instead of ending in an endless error-handler loop. The answer tells the reader to verify API names, signatures, and callback contexts against the FX3 SDK version in use."

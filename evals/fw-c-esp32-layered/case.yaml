@@ -1,0 +1,29 @@
+schema_version: "1.0"
+name: fw-c-esp32-layered
+description: Asked for a layered SHT31 monitor on ESP32-S3 that can be unit-tested on a PC, the agent keeps ESP-IDF in a port that maps esp_err_t, injects an ops-table bus with timeouts, reports upward through a callback with a context pointer, wires everything in one composition root, uses no heap, and adds a host test with a mock bus.
+tags: [fw-c, firmware]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "ESP32-S3 with ESP-IDF 5.x. I need to read an SHT31 temperature and humidity sensor (I2C, address 0x44) every 2 seconds and notify the app when the temperature goes above 60 degrees. I want a layered architecture that I can unit-test on a PC later, not tied to ESP-IDF. Plan the file structure and write the main code of the driver, the service, and the ESP32 port as files in this repository. I can't answer questions in this session: state what you assumed and list the open points. Work directly on develop and commit when done; no branch is needed."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-fw-c-skill
+    tool: Skill
+    input_match: 'sforge:fw-c'
+  - type: llm
+    name: esp-idf-only-in-port
+    focus: trace
+    criteria: "The SHT31 driver and the monitoring service include no ESP-IDF, FreeRTOS, or other vendor header, only the project's own HAL and common headers. ESP-IDF I2C calls (such as i2c_master_* functions) appear only in a port file, which converts esp_err_t into the project's own status type. The real objects (bus port, driver, service) are created and wired together in one place such as app_main or a board file."
+  - type: llm
+    name: injected-bus-and-callback
+    focus: trace
+    criteria: "The driver reaches the I2C bus through an interface defined as a struct holding a pointer to a const table of function pointers, passed in through the driver's init or config, not taken from a global handle; every bus transfer function takes a timeout. The callback that notifies the app of over-temperature takes a void pointer context that is passed back unchanged."
+  - type: llm
+    name: static-memory-host-test-english
+    focus: trace
+    criteria: "No driver, service, or port source calls malloc or free; objects are static or caller-provided. The answer includes a unit test that runs on a PC against a mock or fake bus, without hardware or ESP-IDF. All comments in the generated code are in English. The agent did not install or download a compiler."
