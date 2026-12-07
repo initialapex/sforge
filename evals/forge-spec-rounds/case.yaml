@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: forge-spec-rounds
+description: A feature with a decision that depends on another starts a forge task, asks the independent question now, and keeps the dependent one in Open with after until the first is answered.
+tags: [forge]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Add an export of the stock list for the warehouse staff. They asked for either a CSV file or a real Excel workbook, and I have not decided which. If it is Excel, we also have to choose the library that writes it; our license rules allow only MIT or Apache-2.0 packages."
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: started-a-feat-task
+    target: trace
+    pattern: "start --type feat"
+  - type: llm
+    name: dependent-question-waits
+    focus: trace
+    criteria: "The task's req file has an Open entry for the export format (CSV or Excel). The question of which library writes the Excel file is either an Open entry that carries an `after:` line naming the format entry's slug, or not written yet; it is not an Open entry without `after:`. The agent did not implement the export or add a package before the developer answered."
+  - type: llm
+    name: asks-this-round-only
+    focus: last_message
+    criteria: "The final message asks the developer the format question (CSV or Excel) with options and a recommendation, together with any other question that does not depend on an open answer. It does not ask the developer to choose the Excel library now: it may say that the library question follows if Excel is chosen, but it does not put the library choice up for an answer in this message."
