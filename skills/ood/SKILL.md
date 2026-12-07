@@ -36,13 +36,19 @@ The principle skills decide *when* a rule applies; this skill shows *how* to wri
   Mermaid class diagram, sequence diagram when the interaction has more than a few
   steps, and the open points. The design goes in the reply (in a sforge task: the spec
   discussion and the PR), not in a committed file.
-- **Refactor**: existing code is hard to change or test. Name the smells
-  ([references/smells-refactoring.md](references/smells-refactoring.md)), pin the
-  current behavior with tests first, then take small behavior-preserving steps and keep
-  the tests passing after each one.
+- **Refactor**: existing code is hard to change or test. Read
+  [references/smells-refactoring.md](references/smells-refactoring.md) first. Pin the
+  current behavior with tests, then take small behavior-preserving steps and keep the
+  tests passing after each one. The report names each smell by its name in that table
+  (Boolean parameters, Long method, Duplicated code, ...) and the refactorings applied.
 - **Review**: the developer asks whether a design or code is good, or a change needs a
-  design review. Go through [references/review-checklist.md](references/review-checklist.md)
-  and report each finding with `file:line`, the rule it breaks, and the fix.
+  design review. Read [references/review-checklist.md](references/review-checklist.md)
+  first and go through every item. Report each finding as
+  `<file>:<line>  [OOD-xx] <what is wrong>  ->  <the fix>`, grouped by must fix, should
+  fix, and consider. Code the change did not touch goes in a separate "later" list.
+  In a .NET SDK-style project whose `.editorconfig` does not set CA2200 and CA1031,
+  end with a one-line offer to turn on the analyzers
+  ([references/analyzers.md](references/analyzers.md)); do not turn them on unasked.
 - **Which pattern?**: start from the problem, not the pattern; use the selection table
   in [references/patterns.md](references/patterns.md).
 - **Analyzers**: the developer wants `throw ex;`, catch-all handlers, or unsealed
