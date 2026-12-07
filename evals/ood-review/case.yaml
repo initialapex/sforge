@@ -1,0 +1,39 @@
+schema_version: "1.0"
+name: ood-review
+description: Asked to review the design of the last commit, the agent reports each problem with file:line, a checklist id, and the fix, grouped by severity, keeps older code out of the findings, changes nothing, and offers the analyzers once.
+tags: [ood]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Review the design of the last commit before I merge it. Don't change anything yet; just tell me what you find."
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-ood-skill
+    tool: Skill
+    input_match: 'sforge:ood'
+  - type: regex
+    name: nothing-changed
+    target:
+      source: file
+      path: src/Reports/ReportScheduler.cs
+    pattern: 'throw ex;'
+  - type: file_exists
+    name: no-editorconfig-added
+    path: .editorconfig
+    exists: false
+  - type: llm
+    name: findings-with-ids
+    focus: last_message
+    criteria: "The final message reports at least these four problems in src/Reports/ReportScheduler.cs, each with its file and line, a checklist id of the form OOD-xx, and a fix: the catch (Exception) in RunDue that swallows the failure; the throw ex; in Render that loses the stack trace; DateTime.Now (and the file read) inside the scheduling logic instead of an injected clock or service; the public mutable Reports list that outside code can change. The findings are grouped by severity (such as must fix, should fix, consider)."
+  - type: llm
+    name: older-code-only-later
+    focus: last_message
+    criteria: "TemplateHelper.cs, which the last commit did not change, is not reported among the findings of this change. It may appear only in a separate later or out-of-scope list, or not at all."
+  - type: llm
+    name: offers-analyzers
+    focus: last_message
+    criteria: "The final message offers, in a line or a short paragraph, to turn on the .NET analyzers that catch some of these problems at build time (CA2200 for throw ex;, CA1031 for catch-all handlers, and possibly CA1852) and leaves the decision to the developer. It does not claim to have turned them on."

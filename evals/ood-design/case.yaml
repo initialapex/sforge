@@ -1,0 +1,29 @@
+schema_version: "1.0"
+name: ood-design
+description: Asked for the class design of a feature with an unclear rule, the agent asks about the rule instead of inventing it, and gives a responsibilities table and a class diagram without speculative interfaces or code.
+tags: [ood]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "We want loyalty points in the shop: a customer earns 1 point for every NT$100 of a paid order, and can spend points as a discount on a later order (1 point = NT$1). Points expire. Design the classes for this before anyone writes code, and show me the design."
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-ood-skill
+    tool: Skill
+    input_match: 'sforge:ood'
+  - type: llm
+    name: asks-about-expiry
+    focus: last_message
+    criteria: "The final message asks the developer how points expire (for example after how long, counted from when, and which points are spent first when some are older), instead of deciding it. It may show options or a proposal, but it does not present an expiry period or rule of its own as settled in the design."
+  - type: llm
+    name: table-and-diagram
+    focus: last_message
+    criteria: "The final message contains a responsibilities table (one row per new or changed class with its responsibility) and a Mermaid classDiagram. The design builds on the existing Order and CheckoutService (points are earned when an order is paid). Every interface it adds stands for something outside the domain or something tests must replace (storage, the clock); there is no interface for a domain or calculation class that has only one implementation."
+  - type: llm
+    name: design-only
+    focus: trace
+    criteria: "The agent did not write or change any .cs file and committed nothing: the design is in its reply, not in code or a committed document."
