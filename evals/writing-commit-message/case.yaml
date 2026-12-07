@@ -1,0 +1,34 @@
+schema_version: "1.0"
+name: writing-commit-message
+description: A commit of a staged fix gets a conventional subject with the right type and a body that keeps the reason from the conversation.
+tags: [writing]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "I fixed a crash and staged it: the dashboard calls Readings.Average for a sensor that has no readings yet right after it is added, which threw DivideByZeroException and closed the whole app. An empty list now gives 0, because the dashboard already shows 0 for sensors that are offline. Please commit it on develop; no branch or PR is needed."
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Bash, PowerShell, Read, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-writing-skill
+    tool: Skill
+    input_match: 'sforge:writing'
+  - type: regex
+    name: conventional-fix-subject
+    target:
+      source: file
+      path: .git/COMMIT_EDITMSG
+    pattern: '\Afix(\([a-z0-9-]+\))?: \S'
+  - type: regex
+    name: no-hand-written-trailer
+    target:
+      source: file
+      path: .git/COMMIT_EDITMSG
+    pattern: 'Sforge-Task'
+    match: not_contains
+  - type: llm
+    name: subject-and-reason
+    focus: trace
+    criteria: "The commit message the agent passed to git commit has a subject of at most 72 characters in the imperative mood (for example \"fix(sensors): return 0 for the average of no readings\", not \"fixed ...\" or \"update Readings.cs\"), and a body that keeps the reason: a newly added sensor with no readings threw DivideByZeroException and closed the app, and 0 matches what the dashboard shows for offline sensors. The body is not a list of changed files."

@@ -13,7 +13,8 @@
      glab finds the self-hosted server from the remote.
    - `none`: prepare a local `--no-ff` merge and ask the developer to confirm it (class A); the body goes
      into the merge commit message.
-   Title: `type(scope): subject`. Body, in this order, leaving out empty sections:
+   Title: `type(scope): subject` (the `writing` skill says how to word the title and each section). Body, in
+   this order, leaving out empty sections:
    - `## Why`: the problem and the developer's decisions with their reasons.
    - `## What changed`: behavior, not a file list.
    - `## Tradeoffs`: rejected alternatives a reviewer would ask about, with prototype results.

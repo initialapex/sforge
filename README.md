@@ -17,7 +17,7 @@ evidence, and hooks stop irreversible actions until the developer confirms them.
 | `/sforge:git-version` | Takes a project's version from its git tags: copies the generator scripts into the project (so builds never need sforge) and wires them into MSBuild C# and C++, ESP-IDF (PROJECT_VER and `version.h`), or a firmware pre-build step that writes `version.h`; `sforge version check` reports copies that are older or changed |
 | `/sforge:release-package` | Makes the release zip with one script: copies `New-ReleasePackage.ps1` into the project and writes its `package.psd1` with the developer (which files ship, one zip per platform), for MSBuild and ESP-IDF; `/sforge:release` runs it on the release commit and reports each zip with its SHA256 |
 | Principles | 27 principle skills that the playbooks apply and name in their reports |
-| Knowledge skills | `testing`: tests tagged with the acceptance case ids, the red check, characterization tests before changing untested code, hand-written fakes, ViewModel and FlaUI UI tests, host-side C tests with the project's own toolchain. Claude uses them by itself when the work needs them |
+| Knowledge skills | `testing`: tests tagged with the acceptance case ids, the red check, characterization tests before changing untested code, hand-written fakes, ViewModel and FlaUI UI tests, host-side C tests with the project's own toolchain. `writing`: commit messages and PR descriptions that keep the reasons, short developer documents that link to or generate what the code holds, Mermaid diagrams generated from the code. Claude uses them by itself when the work needs them |
 | `/sforge:lessons` | Records the corrections the developer makes (on this machine only, never in git), finds the kinds of mistakes that repeat, proposes a structural fix for each (analyzer, test, hook, architecture), keeps the repository's rule table, and exports the lessons about sforge itself as a file without project details |
 | Agents | `sforge:implementer` writes code; `sforge:verifier` checks every acceptance case independently |
 | Test lock | The failing acceptance tests are committed with a `Sforge-Target` trailer and locked: hooks ask before an edit changes one, the commit-msg hook rejects a commit that changes one without a `Sforge-Unlock` trailer, and `sforge lock check --head` does the same in CI |
@@ -56,7 +56,7 @@ Build a package with `scripts\New-OfflinePackage.ps1`.
 
 `evals/<case>/case.yaml` holds behavior evals of the workflow and knowledge skills in the `claude plugin eval` format.
 `claude plugin eval` cannot grant Bash or PowerShell on Windows, so a runner runs them with headless Claude Code
-in a throwaway repository per case (each case is a real, paid run; about USD 6-8 for all fifteen):
+in a throwaway repository per case (each case is a real, paid run; about USD 7-9 for all eighteen):
 
 ```powershell
 dotnet run --project evals\runner\Sforge.SkillEvals -- --max-cost-usd 15 [--case "lessons-*"] [--keep-temp]
