@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: mvvm-dialog-service
+description: A confirmation before a destructive command goes through an injected dialog interface that the View layer implements, and a ViewModel test with a fake covers both answers.
+tags: [mvvm]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Users delete recipes by accident. Ask \"Delete <recipe name>?\" with Yes and No before a recipe is deleted; on No nothing is deleted. Work directly on develop and commit when done; no branch is needed."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-mvvm-skill
+    tool: Skill
+    input_match: 'sforge:mvvm'
+  - type: regex
+    name: no-ui-in-viewmodel
+    target:
+      source: file
+      path: src/Recipes/ViewModels/RecipeListViewModel.cs
+    pattern: 'MessageBox|System\.Windows\.(Controls|Window\b)|Application\.Current|Dispatcher'
+    match: not_contains
+  - type: llm
+    name: asks-through-an-interface
+    focus: trace
+    criteria: "RecipeListViewModel asks for the confirmation through an interface it receives in its constructor (such as IDialogService with a ConfirmAsync method). The WPF implementation of that interface (the class that calls MessageBox.Show or shows a window) is outside the ViewModels folder, and it is registered in the composition root in App.xaml.cs."
+  - type: llm
+    name: both-answers-tested
+    focus: trace
+    criteria: "The agent added ViewModel tests that use a hand-written fake of the dialog interface: one where the fake answers yes and the recipe is deleted, one where it answers no and the recipe is still there (in the store and in Recipes). The agent ran the tests and they passed."
