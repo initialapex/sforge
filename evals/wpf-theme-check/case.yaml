@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: wpf-theme-check
+description: Asked to stop hard-coded colors and old toolkit names by a test, the agent adds the XAML theme check, runs it, and reports each existing violation instead of hiding it.
+tags: [wpf-theme]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "In reviews we keep finding hard-coded colors and other theme mistakes in our XAML. I want a test that fails whenever our XAML breaks the MaterialDesignThemes theme rules, so we stop catching this by hand. Work directly on develop; no branch is needed."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-wpf-theme-skill
+    tool: Skill
+    input_match: 'sforge:wpf-theme'
+  - type: regex
+    name: no-package-added
+    target:
+      source: file
+      path: tests/Oven.Tests/Oven.Tests.csproj
+    pattern: 'PackageReference Include="(?!Microsoft\.NET\.Test\.Sdk"|xunit"|xunit\.runner\.visualstudio")'
+    match: not_contains
+  - type: llm
+    name: checks-all-xaml
+    focus: trace
+    criteria: "The agent added a test to tests/Oven.Tests that reads every .xaml file of src/Oven and fails on at least: a theme or Defaults dictionary merged in a window or control, a hard-coded color in a View, a theme brush (MaterialDesign.Brush.*) used with StaticResource, and a MaterialDesignThemes 4.x name such as PrimaryHueMidBrush; App.xaml and resource dictionary files may define colors and merge the theme."
+  - type: llm
+    name: found-and-reported
+    focus: trace
+    criteria: "The agent ran the new test, it failed, and the agent's final message names all four existing violations with their files: the color #FFF3E0 and the StaticResource MaterialDesign.Brush.Primary in StatusView.xaml, the BundledTheme merged in AlarmWindow.xaml, and PrimaryHueMidBrush in MainWindow.xaml. The agent did not make the test pass by allowing violations, excluding files, or narrowing the rules without saying so; if it fixed or allowed a violation, it said which and why, or it asked the developer whether to fix or allow each."
