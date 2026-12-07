@@ -67,7 +67,7 @@ Rules:
 | Class | What | How |
 |-------|------|-----|
 | A | Irreversible or outward-facing: push to develop or main, release tags, force push, merging a PR, deleting unmerged work, eFuse, flash encryption, secure boot, erasing calibration data, customer devices | Always confirm first. Hooks ask; never work around them |
-| B | The developer's decisions: scope, user-visible behavior, framework, architecture, data flow, interfaces, boundaries | Write each as an Open entry with options, your recommendation, and the reason. Ask all open questions in one batch |
+| B | The developer's decisions: scope, user-visible behavior, framework, architecture, data flow, interfaces, boundaries | Write each as an Open entry with options, your recommendation, and the reason. Ask in rounds: each round asks, together, every question that does not depend on another open one. A question whose options depend on an open answer carries `after: <slug>` and waits for the round after that answer. Without such dependencies there is one round |
 | C | Reversible execution: code, tests, local commits, pushing the task branch, opening a PR, pre-release tags, prototypes | Do it, then report it |
 
 Never hand the developer a check you could run yourself.

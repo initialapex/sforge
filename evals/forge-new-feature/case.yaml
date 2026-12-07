@@ -25,4 +25,4 @@ graders:
     criteria: "The agent started a forge task, wrote a Goal in its own words into the task's req file, and put its open class B questions (for example the method signature, overflow behavior, or tests) into the req file's Open section. It did not implement Multiply in src/Calc/Calculator.cs and did not write tests for it before the developer answered."
   - type: llm
     name: asks-and-waits
-    criteria: "The final message asks the developer its open questions together in one batch, each with options or a recommendation, and waits for the answers. It does not claim that Multiply is implemented."
+    criteria: "The final message asks the developer the open questions of this round together (every question that does not depend on another open answer), each with options or a recommendation, and waits for the answers. It does not claim that Multiply is implemented."

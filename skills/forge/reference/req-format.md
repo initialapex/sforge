@@ -41,12 +41,19 @@ One or two sentences in your own words: the problem to solve or the outcome want
 
 ## Open
 
+### offline-detection
+- question: How does the program decide that a device is Offline?
+- options: no heartbeat for a while | the driver's disconnect event
+- recommend: no heartbeat for a while
+- why: The driver raises disconnect only for USB devices; network devices just go silent.
+
 ### offline-timeout
 - question: After how long without data is a device shown as Offline?
 - options: 10 s | 30 s | 60 s
 - recommend: 30 s
 - why: The device sends a heartbeat every 10 s; 30 s tolerates two lost heartbeats.
 - evidence: (optional)
+- after: offline-detection
 
 ## Progress
 
@@ -63,6 +70,7 @@ One or two sentences in your own words: the problem to solve or the outcome want
 | Acceptance | `level` | `auto` (unit or integration test), `agent` (the agent drives the real program), `manual` (only a person can act or see; list what the agent observes meanwhile) |
 | Acceptance | `review` | `no`, `needed` (the case meets a low-confidence condition and waits for the developer), `done` (the developer reviewed it) |
 | Open | all | one entry per question; when answered, write the answer as a Decision with `by: developer` and delete the question |
+| Open | `after` | optional: the slug of the Open entry this question waits for, because its options depend on that answer. It is not asked until that entry is answered (rounds, class B in the forge skill) |
 
 ## Rules
 

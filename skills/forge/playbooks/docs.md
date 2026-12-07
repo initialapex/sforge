@@ -9,7 +9,7 @@
 3. Check every fact against the code; prefer a link to a copy, and generated content to hand-written copies.
 4. Acceptance: each statement that can be checked (a command that runs, a link that resolves, a value that
    matches the code) is a case, usually `agent`.
-5. Ask Open questions in one batch; move answers to Decisions.
+5. Ask the Open questions in rounds (class B in the forge skill); move answers to Decisions.
 6. Run phase `spec-gate`.
 
 ## Target

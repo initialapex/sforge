@@ -12,7 +12,7 @@ Read `principle-explain-the-number`.
    measurement method are class B: put them in Open.
 4. Acceptance: one case per metric (`level` usually `agent`), with the exact measurement command and the
    threshold; plus cases that record the current behavior, so speed does not cost correctness.
-5. Ask Open questions in one batch; move answers to Decisions.
+5. Ask the Open questions in rounds (class B in the forge skill); move answers to Decisions.
 6. Run phase `spec-gate`.
 
 ## Target

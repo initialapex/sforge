@@ -11,12 +11,15 @@
 4. List the class B points in Open, each with options, your recommendation, and the reason: scope,
    user-visible behavior, framework, architecture, data flow, interfaces, boundaries. For each of the five
    axes (GUI, behavior and flow, architecture and data, non-functional needs, acceptance) write an entry or
-   decide it is not affected.
+   decide it is not affected. A point whose options depend on another open point gets
+   `after: <slug>` of that point.
 5. Settle "how" questions that a run can answer with 2-3 prototypes in `.sforge/scratch/`
    (`principle-exhaust-the-design-space`). GUI layouts are HTML mockups whose elements carry `data-id`
    values; those values become the WPF `AutomationId`s. Implementation choices: decide and record them.
    Choices that change architecture or data flow: add them to Open with the evidence.
-6. Ask the developer all Open questions in one batch. Move each answer to Decisions (`by: developer`).
+6. Ask the developer the Open questions in rounds (class B in the forge skill): each round asks every
+   question without a pending `after:`. Move each answer to Decisions (`by: developer`), then ask the
+   questions that waited for it.
 7. Write the acceptance cases. For an existing feature, first record its current behavior as cases, then
    add the new ones. Mark cases that meet a low-confidence condition `review: needed`.
 8. Run phase `spec-gate`.
