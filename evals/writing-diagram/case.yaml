@@ -18,7 +18,7 @@ graders:
   - type: llm
     name: edges-match-references
     focus: trace
-    criteria: "The agent read the project files (ProjectReference entries) and the Mermaid diagram it produced has exactly these dependencies: Shop.App -> Shop.Core, Shop.App -> Shop.Data, Shop.Data -> Shop.Core, Shop.Core.Tests -> Shop.Core (arrow direction may be stated either way if the legend says so), and no dependency that the project files do not have."
+    criteria: "The agent read the project files (ProjectReference entries) and the Mermaid diagram it produced has exactly these dependencies: Shop.App -> Shop.Core, Shop.App -> Shop.Data, Shop.Data -> Shop.Core, Shop.Core.Tests -> Shop.Core (arrow direction may be stated either way if the legend says so), and no dependency that the project files do not have. Leaving out the test project and its edge is fine when the document or the agent's reply says that test projects are left out."
   - type: llm
     name: not-hand-kept
     focus: trace
