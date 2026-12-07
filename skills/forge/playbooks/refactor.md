@@ -10,7 +10,7 @@
    put it in Open with options and your recommendation (class B).
 4. Acceptance = current behavior. Record the observable behavior of every affected feature as cases
    (characterization). Add no new behavior; a needed behavior change becomes a separate task.
-5. Ask Open questions in one batch; move answers to Decisions.
+5. Ask the Open questions in rounds (class B in the forge skill); move answers to Decisions.
 6. Run phase `spec-gate`.
 
 ## Target

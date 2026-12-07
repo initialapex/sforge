@@ -9,7 +9,7 @@
 3. Dependency upgrades and new tools are class B when they change a framework or a runtime: put them in Open.
 4. Acceptance: the build succeeds and every existing test passes; add a case for each tooling behavior that
    can be checked (a CI job runs, a script produces its file).
-5. Ask Open questions in one batch; move answers to Decisions.
+5. Ask the Open questions in rounds (class B in the forge skill); move answers to Decisions.
 6. Run phase `spec-gate`.
 
 ## Target

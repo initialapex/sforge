@@ -12,7 +12,7 @@ Read `principle-fix-root-causes`.
 3. Write Goal: the wrong behavior, the expected behavior, the reproduction steps, and the released version.
 4. The reproduction becomes the first acceptance case; record the current behavior around it as cases too.
    Keep the scope to the defect: everything else waits for develop.
-5. Ask Open questions in one batch; move answers to Decisions.
+5. Ask the Open questions in rounds (class B in the forge skill); move answers to Decisions.
 6. Run phase `spec-gate`.
 
 ## Target

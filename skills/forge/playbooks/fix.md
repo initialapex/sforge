@@ -12,7 +12,7 @@
 4. The reproduction becomes the first acceptance case. Record the current behavior of the surrounding
    feature as cases too, so the fix cannot break it unseen.
 5. Behavior changes that users will notice beyond the fix itself are class B: put them in Open.
-6. Ask Open questions in one batch; move answers to Decisions.
+6. Ask the Open questions in rounds (class B in the forge skill); move answers to Decisions.
 7. Run phase `spec-gate`.
 
 ## Target
