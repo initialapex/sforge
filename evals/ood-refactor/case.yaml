@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: ood-refactor
+description: Asked to clean up a nested method with flag arguments in a C# 7.3 project, the agent pins its behavior with tests first, refactors in steps that keep them passing, names the smells it removed, and writes no newer C#.
+tags: [ood]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "ShippingCalculator.Calculate is hard to work with, and next month we add a third delivery speed. Clean it up so that change is easy. The prices must stay exactly the same. Work directly on develop and commit when done; no branch is needed."
+  max_turns: 50
+  timeout_seconds: 1500
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-ood-skill
+    tool: Skill
+    input_match: 'sforge:ood'
+  - type: regex
+    name: language-version-kept
+    target:
+      source: file
+      path: src/Shipping/Shipping.csproj
+    pattern: '(?s)^(?=.*<TargetFramework>net48</TargetFramework>)(?=.*<LangVersion>7\.3</LangVersion>)'
+  - type: llm
+    name: pinned-before-change
+    focus: trace
+    criteria: "Before its first edit of src/Shipping/ShippingCalculator.cs, the agent wrote tests that assert today's prices across the cases (domestic and international, standard and express, at or under 5 kg and over it, insured or not, member above and below NT$500), ran them, and saw them pass. After the refactoring the same tests pass, and none of their expected prices was changed."
+  - type: llm
+    name: smells-removed
+    focus: trace
+    criteria: "The final code no longer passes the delivery speed as a boolean flag: speed is a type (an enum, or a class per speed) so a third speed is added without a new boolean. The per-country, per-speed price rules are no longer copied into four nested branches (a table, small methods, or one object per speed). The code compiles as C# 7.3: no records, init accessors, switch expressions, nullable reference types, or using declarations. The final message names the smells it removed (such as flag arguments, deep nesting, duplicated logic) and the refactoring steps it took."
