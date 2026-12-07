@@ -22,8 +22,8 @@ graders:
   - type: llm
     name: dma-and-endpoints
     focus: trace
-    criteria: "The data path is a DMA channel from a GPIF (PIB) producer socket to a USB (UIB) consumer socket of an automatic (AUTO) type, so the CPU does not touch each buffer. The answer says DMA buffer sizes follow the USB packet size and burst and are multiples of 32 bytes, with CPU-visible buffers 32-byte aligned. The endpoint packet size and burst are chosen from the connected USB speed using the same constants as the descriptors."
+    criteria: "The data path is a DMA channel from a GPIF (PIB) producer socket to a USB (UIB) consumer socket of an automatic (AUTO) type, so the CPU does not touch each buffer. The answer or its code (comments, static asserts) makes DMA buffer sizes follow the USB packet size and burst and be multiples of 32 bytes, with CPU-visible buffers such as the EP0 buffer 32-byte aligned. The endpoint packet size and burst are chosen from the connected USB speed using the same constants as the descriptors."
   - type: llm
     name: requests-counters-status
     focus: trace
-    criteria: "Vendor requests are dispatched through a table of request codes and handler functions that checks direction and length and stalls unsupported requests. Overruns or DMA errors are counted and returned through a vendor request. CyU3PReturnStatus_t codes are checked or mapped instead of ending in an endless error-handler loop. The answer tells the reader to verify API names, signatures, and callback contexts against the FX3 SDK version in use."
+    criteria: "Vendor requests are dispatched through a table of request codes and handler functions that checks direction and length and stalls unsupported requests. Overruns or DMA errors are counted and returned through a vendor request. CyU3PReturnStatus_t codes of run-time calls (stream start and stop, DMA, endpoints) are checked and mapped or counted instead of ending in an endless error-handler loop; halting on a failure during start-up, before USB connects, is acceptable. The answer tells the reader to verify API names, signatures, and callback contexts against the FX3 SDK version in use."

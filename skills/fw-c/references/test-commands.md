@@ -55,7 +55,11 @@ syntax. `sforge serial doctor` finds a version of the form `X.Y.Z`, `X.Y.Z-pre`,
   (`VERSION_STRING`, or `FW_VERSION_STRING` when the header was generated with the
   `FW_` prefix). Never type a version by hand in the code. When the project has no
   generated version yet, use its existing version macro and propose `git-version` to the
-  developer.
+  developer. When it has none at all, still write `#include "version.h"` and use
+  `VERSION_STRING`; list the missing generator as an open point, and give the host tests
+  their own `version.h` with a test value. No placeholder such as `"0.0.0-dev"` goes into
+  a firmware source or header, because a placeholder that builds is a placeholder that
+  ships.
 - **`READY <full version>`** is printed once at boot, after everything the commands use
   has been initialised. After flashing, the verify skill waits for this line instead of
   sleeping.

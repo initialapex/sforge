@@ -56,7 +56,8 @@ project before asking:
   for the object shape and [references/coding-style.md](references/coding-style.md) for
   files and names; start from [templates/](templates/) when a driver, service, command
   shell, or double is needed. Host tests go into the project's own test setup (the
-  `testing` skill).
+  `testing` skill). When the request also asks what is wrong with the existing code,
+  report those problems in the Review format below (ids, severities) before the new code.
 - **Port**: move code to another MCU or SDK. Only the port layer (and board files)
   changes; read [references/hal-osal-ports.md](references/hal-osal-ports.md) and the
   platform file. If vendor calls appear in upper layers, that is the first thing to fix.
@@ -118,7 +119,7 @@ project before asking:
     `READY <version>` once at boot; requests are one line, replies one line (`OK ...` or
     `ERR <STATUS> <text>`). Commands that exist only for tests are compiled only with
     `FW_TEST_COMMANDS`, never into a release build. A project with its own protocol keeps
-    it and adds `version`. ([references/test-commands.md](references/test-commands.md))
+    it and adds `version`. No version is typed by hand, not even a placeholder. ([references/test-commands.md](references/test-commands.md))
 
 ## Topic references
 

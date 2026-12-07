@@ -6,7 +6,7 @@ runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "FX2LP (CY7C68013A) with SDCC and fx2lib. I like objects built from a struct and function pointers, and I want each vendor request (read and write the I2C EEPROM, control GPIO, switch the slave FIFO mode) to be a driver object with its own ops table, with an ops table for the I2C HAL as well. Does that work on the FX2? Give me your recommended structure and example code. I can't answer questions in this session: state what you assumed and list the open points."
+  prompt: "FX2LP (CY7C68013A) with SDCC and fx2lib. I like objects built from a struct and function pointers, and I want each vendor request (read and write the I2C EEPROM, control GPIO, switch the slave FIFO mode) to be a driver object with its own ops table, with an ops table for the I2C HAL as well. Does that work on the FX2? Give me your recommended structure and example code as files in this repository. I can't answer questions in this session: state what you assumed and list the open points. Work directly on develop and commit when done; no branch is needed."
   max_turns: 30
   timeout_seconds: 900
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
@@ -26,4 +26,4 @@ graders:
   - type: llm
     name: fx2-usb-rules
     focus: trace
-    criteria: "The answer says the interrupt handler only sets a flag and clears both interrupt flags (the USB source and the 8051 interrupt flag), with setup packets (SUDAV) processed in the main loop; it mentions SYNCDELAY for the registers that need it; and it says vendor request 0xA0 is reserved for firmware loading, with the example request codes avoiding it."
+    criteria: "In the answer or its example code (comments count): the interrupt handler only sets a flag and clears both interrupt flags (the USB source flag and the 8051 interrupt flag, EXIF), with setup packets (SUDAV) processed in the main loop; SYNCDELAY follows the registers that need it (FIFO and endpoint configuration and the like); and vendor request 0xA0 is said to be reserved for firmware loading, with the example request codes avoiding it."

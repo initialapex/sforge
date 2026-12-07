@@ -22,7 +22,7 @@ graders:
   - type: llm
     name: layered-design
     focus: trace
-    criteria: "The command handling is a separate module that includes no HAL header and dispatches through a const table of command names and handler functions. HAL_UART_RxCpltCallback is overridden in a port or board file, not in main.c, and only queues the byte. The generated main.c changes only inside USER CODE regions with a few lines (such as an init and a poll call); the new modules are separate source files."
+    criteria: "The command handling is a separate module that includes no HAL header and dispatches through a const table of command names and handler functions. HAL_UART_RxCpltCallback is overridden in a port or board file, not in main.c, and does no parsing: it queues the byte (re-arming the reception and counting errors are fine). The code that stays in main.c (shown in main_excerpt.c or described) is only a few lines inside USER CODE regions (such as an init and a poll call); the new modules are separate source files."
   - type: llm
     name: keeps-commands-adds-version
     focus: trace
