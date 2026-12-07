@@ -59,9 +59,11 @@ The test does not follow calls into helpers outside the ViewModel, does not see 
    Until the developer has decided, leave the test failing and say so. Never make it pass on your own by
    allowing a line, changing the rule sets, renaming or excluding a ViewModel, or skipping the test; and
    never rewrite a ViewModel to satisfy it without saying which lines changed and why.
-6. **Prove it catches a violation.** Put a `MessageBox.Show("x")` into one ViewModel method, run the test,
-   see it fail on that line, and remove it again (not committed). A rule test that was never seen failing
-   proves nothing.
+6. **Prove it catches a violation.** Add a new private method that nothing calls to one ViewModel,
+   `private void PlantedViolation() { System.Windows.MessageBox.Show("x"); }`, run the test, see it fail on
+   that ViewModel, and remove the method again (not committed). Never put the call into a method that
+   runs: a ViewModel test would open a real message box and hang the test run. A rule test that was never
+   seen failing proves nothing.
 
 ## Acceptance cases of the `mvvm-arch-test` chore
 

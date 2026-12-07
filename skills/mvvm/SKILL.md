@@ -46,10 +46,25 @@ project as it is.
   it). Read [references/architecture-test.md](references/architecture-test.md) and copy
   [templates/arch-test/ViewModelRulesTests.cs](templates/arch-test/ViewModelRulesTests.cs).
 
+## What MVVM buys
+
+Each core rule below protects one or more of these. When a rule has to be broken, say
+so in the answer, with the reason and which of these the code loses. When a developer
+asks why a rule exists, answer with the row, not with "it is the pattern".
+
+| Benefit | What it means in practice | Rules |
+|---------|---------------------------|-------|
+| The View changes without touching logic | A new layout, a theme, a DialogHost instead of a MessageBox: only XAML or a View-layer service changes | 1, 3 |
+| One ViewModel, several Views | The same ViewModel shown as a page or a dialog; navigation works by ViewModel type | 1, 9 |
+| State lives in one place | Enabled state, validation errors, and the busy state stay consistent on every control bound to them | 3, 5 |
+| The UI stays responsive and errors are seen | Long work and exception handling have one fixed place, so the window does not freeze or fail silently | 6 |
+| Easier to split work and review | XAML and logic change separately; empty code-behind tells a reviewer where the logic is; services are swapped in one composition root | 2, 4, 7 |
+| The program can be driven by tools | UI tests and `sforge ui` operate it through bound state and AutomationIds | 3, 10 |
+| Behavior is tested without a window | ViewModel tests need no window, dispatcher, or device | 8 |
+
 ## Core rules
 
-These rules are what make a ViewModel testable and a View replaceable. When a rule has
-to be broken, say so and why in the answer.
+When a rule has to be broken, say so and why in the answer (see the table above).
 
 1. **The ViewModel knows nothing about the View.** No `System.Windows.Controls`,
    `Window`, `MessageBox`, `Dispatcher`, `Visibility`, `Brush`, or element names in a
