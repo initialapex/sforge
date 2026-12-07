@@ -132,11 +132,16 @@ public sealed class ThemeService : IThemeService
   composition root like other UI services.
 - `BaseTheme.Inherit` reads the Windows setting once, when it is applied. The
   `UserPreferenceChanged` handler is what makes it follow later changes.
-- The saved choice is applied at startup, before the main window is shown, so the window
-  does not flash in the wrong theme:
+- The saved choice is applied in the composition root at startup, before the main window
+  is shown, so the window does not flash in the wrong theme. Do not apply it in the
+  settings ViewModel's constructor: the theme would then change whenever that ViewModel
+  is created (late, if it is created on navigation; in every unit test that creates it),
+  and a constructor with a side effect is harder to test. The ViewModel only reads the
+  current choice to show it.
 
 ```csharp
 // App startup (env A: after the host is built; env B: in OnStartup)
+// Read the saved value the way the project stores settings (a settings service, a store)
 themeService.Apply(settingsService.Theme);
 ```
 
