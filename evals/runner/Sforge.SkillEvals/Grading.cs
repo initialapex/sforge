@@ -8,7 +8,9 @@ namespace Sforge.SkillEvals;
 public static class Grading
 {
     // Long transcripts keep their end, where the outcome is.
-    private const int MaxJudgedCharacters = 60_000;
+    // A design run that writes many files leaves a transcript of 100k-200k characters; the code written early
+    // must still reach the judge. Longer transcripts keep their end, where the result is.
+    public const int MaxJudgedCharacters = 250_000;
 
     public static CaseScore Score(IReadOnlyList<Grader> graders, RunTrace trace, string workFolder, IJudge judge)
     {
