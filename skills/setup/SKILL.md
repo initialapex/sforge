@@ -42,13 +42,15 @@ Use this when the repository is already set up and only the executable is missin
 4. Warnings that need the developer:
    - The base branch does not exist: no setup workshop was created; ask how to create the branch, then run
      setup again.
-   - The platform is unknown: ask whether the remote is GitHub, GitLab, or neither, and set `platform` in
-     `.sforge.json` inside the setup workshop (amend its commit).
+   - The platform is unknown: `sforge setup` asks only a `glab` on PATH. When there is none and
+     `<plugin>/tools/glab.exe` exists (the offline package), run it with `auth status`; if it lists the
+     remote's host, the platform is `gitlab`. Otherwise ask whether the remote is GitHub, GitLab, or
+     neither. Set `platform` in `.sforge.json` inside the setup workshop (amend its commit).
 
 5. When `data.setupWorkshop.created` is true, the shared files are committed on `chore/sforge-setup` in the
    setup workshop (`data.setupWorkshop.worktree`). Send them through a merge request, never a direct commit:
    push the branch (class C) and open the PR or MR against the base branch (class C), with `gh pr create` or
-   `glab mr create` by platform; with no remote, ask the developer to confirm a local `--no-ff` merge (class A).
+   `glab mr create` by platform (`glab` from PATH, otherwise `<plugin>/tools/glab.exe`); with no remote, ask the developer to confirm a local `--no-ff` merge (class A).
    Title `chore: set up sforge`; the body says what the two files do.
 6. Tell the developer: tasks can start right away (sforge reads the settings from the setup workshop until
    the merge); after the merge, `sforge close <setup task id>` removes the setup workshop.

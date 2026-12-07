@@ -4,8 +4,9 @@
 
 .DESCRIPTION
     Exports the tracked files of a git ref (git archive, so untracked files such as discussion notes never get in),
-    adds tools\sforge.exe, and writes sforge-offline-v<version>[-<commit>].zip with Install.ps1, README.md, and
-    VERSIONS.md next to the plugin folder. The packer needs network access to download the CLI; installers do not.
+    adds tools\sforge.exe and tools\glab.exe (the GitLab CLI, for merge requests on a self-hosted GitLab), and
+    writes sforge-offline-v<version>[-<commit>].zip with Install.ps1, README.md, and VERSIONS.md next to the plugin
+    folder. The packer needs network access to download the CLI and glab; installers do not.
     Windows PowerShell 5.1 or later.
 
 .PARAMETER Ref
@@ -18,6 +19,16 @@
 .PARAMETER AllowUnverifiedCli
     Accept a -CliPath executable whose SHA256 differs from the manifest. The package is then marked unverified.
 
+.PARAMETER GlabPath
+    Use this local glab.exe instead of downloading the release zip in tools\glab.json. It must carry a valid
+    Authenticode signature by the signer in the manifest (GitLab Inc.) unless -AllowUnverifiedGlab is given.
+
+.PARAMETER AllowUnverifiedGlab
+    Accept a -GlabPath executable without that signature. The package is then marked unverified.
+
+.PARAMETER GlabManifest
+    Read the glab version, download URL, and SHA256 from this file instead of tools\glab.json of the ref.
+
 .PARAMETER OutDir
     Output folder. Default: artifacts\offline in the repository.
 #>
@@ -26,6 +37,9 @@ param(
     [string]$Ref = 'HEAD',
     [string]$CliPath,
     [switch]$AllowUnverifiedCli,
+    [string]$GlabPath,
+    [switch]$AllowUnverifiedGlab,
+    [string]$GlabManifest,
     [string]$OutDir
 )
 
@@ -77,7 +91,45 @@ try {
 
     $cliVersion = (& $exe --version | Select-Object -First 1).Trim()
 
-    # 3. Installer, readme, and versions next to the plugin folder.
+    # 3. glab: the pinned release zip, or a local exe signed by the manifest's signer.
+    $glabManifestPath = if ($GlabManifest) { $GlabManifest } else { Join-Path $plugin 'tools\glab.json' }
+    $glabInfo = Get-Content -Raw $glabManifestPath | ConvertFrom-Json
+    $glab = Join-Path $plugin 'tools\glab.exe'
+    if ($GlabPath) {
+        Copy-Item -Path $GlabPath -Destination $glab
+        $signature = Get-AuthenticodeSignature -FilePath $glab
+        $signer = if ($signature.SignerCertificate) { $signature.SignerCertificate.GetNameInfo('SimpleName', $false) } else { '' }
+        $organization = if ($signature.SignerCertificate -and $signature.SignerCertificate.Subject -match '(^|, )O=([^,]+)') { $Matches[2] } else { '' }
+        $glabVerified = $signature.Status -eq 'Valid' -and ($organization -eq $glabInfo.signer -or $signer -eq $glabInfo.signer)
+        $glabCheck = if ($glabVerified) { "signed by $($glabInfo.signer)" } else { 'not verified' }
+        if (-not $glabVerified -and -not $AllowUnverifiedGlab) {
+            throw "$GlabPath is not signed by $($glabInfo.signer) (signature: $($signature.Status), signer: '$signer'). Use -AllowUnverifiedGlab for a development package."
+        }
+    }
+    else {
+        $glabZip = Join-Path $staging 'glab.zip'
+        $glabUrl = $glabInfo.url.Replace('{version}', $glabInfo.version)
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -UseBasicParsing -Uri $glabUrl -OutFile $glabZip
+        $zipActual = (Get-FileHash -Algorithm SHA256 -Path $glabZip).Hash
+        $zipExpected = "$($glabInfo.sha256)".ToUpperInvariant()
+        if ($zipActual -ne $zipExpected) {
+            throw "The glab zip's SHA256 ($zipActual) does not match $glabManifestPath ($zipExpected)."
+        }
+
+        $glabFiles = Join-Path $staging 'glab'
+        Expand-Archive -Path $glabZip -DestinationPath $glabFiles
+        Copy-Item -Path (Join-Path $glabFiles $glabInfo.exe) -Destination $glab
+        Remove-Item -Recurse -Force $glabZip, $glabFiles
+        $glabVerified = $true
+        $glabCheck = "release zip SHA256 $zipActual"
+    }
+
+    Copy-Item (Join-Path $PSScriptRoot 'offline\glab-LICENSE.txt') (Join-Path $plugin 'tools\glab-LICENSE.txt')
+    $glabVersion = (& $glab --version | Select-Object -First 1).Trim()
+    $glabHash = (Get-FileHash -Algorithm SHA256 -Path $glab).Hash
+
+    # 4. Installer, readme, and versions next to the plugin folder.
     Copy-Item (Join-Path $PSScriptRoot 'offline\Install.ps1') $staging
     Copy-Item (Join-Path $PSScriptRoot 'offline\README.md') $staging
     $versions = @(
@@ -86,11 +138,12 @@ try {
         '| Part | Version | Source |',
         '|------|---------|--------|',
         "| sforge plugin | $version | commit $commit |",
-        "| sforge CLI | $cliVersion | SHA256 $actual$(if (-not $verified) { ' (not verified against the manifest)' }) |"
+        "| sforge CLI | $cliVersion | SHA256 $actual$(if (-not $verified) { ' (not verified against the manifest)' }) |",
+        "| glab (GitLab CLI, MIT license: sforge\tools\glab-LICENSE.txt) | $glabVersion | SHA256 $glabHash; $glabCheck |"
     )
     Set-Content -Path (Join-Path $staging 'VERSIONS.md') -Value $versions -Encoding UTF8
 
-    # 4. The zip and its checksum.
+    # 5. The zip and its checksum.
     New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
     $zip = Join-Path $OutDir "$name.zip"
     if (Test-Path $zip) { Remove-Item $zip }
@@ -99,7 +152,7 @@ try {
     Set-Content -Path "$zip.sha256" -Value "$zipHash  $name.zip" -Encoding ASCII
 
     Write-Output "Built $zip"
-    Write-Output "Plugin $version ($commit), CLI $cliVersion$(if (-not $verified) { ' [unverified CLI]' })"
+    Write-Output "Plugin $version ($commit), CLI $cliVersion$(if (-not $verified) { ' [unverified CLI]' }), $glabVersion$(if (-not $glabVerified) { ' [unverified glab]' })"
 }
 finally {
     Remove-Item -Recurse -Force $staging -ErrorAction SilentlyContinue

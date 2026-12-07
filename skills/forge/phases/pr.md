@@ -10,7 +10,8 @@
      (`glab api --method POST projects/:id/uploads --form file=@<file>`), put the returned Markdown into the
      body where the case lists its evidence, then
      `glab mr create --source-branch <branch> --target-branch <base> --title "<title>" --description "$(cat .sforge/pr-body.md)" --yes`.
-     glab finds the self-hosted server from the remote.
+     glab finds the self-hosted server from the remote. Run `glab` when it is on PATH, otherwise
+     `tools/glab.exe` in the plugin folder (the offline package ships it); neither: tell the developer and stop.
    - `none`: prepare a local `--no-ff` merge and ask the developer to confirm it (class A); the body goes
      into the merge commit message.
    Title: `type(scope): subject` (the `writing` skill says how to word the title and each section). Body, in
