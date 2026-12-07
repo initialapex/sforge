@@ -155,6 +155,9 @@ public sealed class SuiteRunner(RunnerOptions options, IJudge judge)
             "--plugin-dir", Options.PluginFolder,
             "--max-turns", evalCase.MaxTurns.ToString(CultureInfo.InvariantCulture),
             "--permission-mode", "acceptEdits",
+            // Leave out the user's settings: they enable the developer's installed plugins, whose skills would
+            // compete with the plugin under test.
+            "--setting-sources", "project,local",
         };
         if (evalCase.AllowedTools.Count > 0)
         {

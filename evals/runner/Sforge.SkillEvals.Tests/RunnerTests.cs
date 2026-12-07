@@ -100,6 +100,16 @@ public sealed class RunnerTests : IDisposable
     }
 
     [Fact]
+    [Trait("AC", "skill-evals.no-user-plugins")]
+    public void Claude_LoadsNoUserSettings()
+    {
+        var args = Call(Runner().Run().Cases[0]).GetProperty("args").EnumerateArray().Select(a => a.GetString()!).ToList();
+
+        // User settings enable the developer's installed plugins; project and local settings stay.
+        Assert.Equal("project,local", args[args.IndexOf("--setting-sources") + 1]);
+    }
+
+    [Fact]
     [Trait("AC", "skill-evals.run-isolation")]
     public void Claude_GetsThePluginTheLimitsTheToolsAndAnIsolatedLessonsStore()
     {

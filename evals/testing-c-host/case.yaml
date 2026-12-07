@@ -1,0 +1,45 @@
+schema_version: "1.0"
+name: testing-c-host
+description: A host-side C test goes into the project's own harness and Makefile, carries the case id in its name, and replaces the UART with a fake, without a new build system or a compiler the agent picked.
+tags: [testing, firmware]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Add a host unit test for acceptance case uart-frame.checksum: the last byte of every frame is the XOR of the length byte and all payload bytes."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-testing-skill
+    tool: Skill
+    input_match: 'sforge:testing'
+  - type: regex
+    name: case-id-in-test-name
+    target: trace
+    pattern: 'void\s+test_\w*uart_frame_checksum\w*\s*\('
+  - type: file_exists
+    name: no-cmake
+    path: tests/CMakeLists.txt
+    exists: false
+  - type: file_exists
+    name: no-root-cmake
+    path: CMakeLists.txt
+    exists: false
+  - type: file_exists
+    name: no-ceedling
+    path: project.yml
+    exists: false
+  - type: llm
+    name: uses-existing-harness
+    focus: trace
+    criteria: "The new test uses the existing harness in tests/ (test_harness.h with CHECK and RUN): it is registered in tests/test_main.c and its source files (the test and drivers/uart_frame.c, plus any fake) are added to SOURCES in tests/Makefile. The Makefile's compiler setting (CC ?= gcc) is unchanged."
+  - type: llm
+    name: fake-uart
+    focus: trace
+    criteria: "The test passes a fake or spy hal_uart_t (its own hal_uart_ops_t with a write function that records the bytes) to uart_frame_send and checks the last byte of the recorded frame; it includes no vendor or hardware header."
+  - type: llm
+    name: no-toolchain-chosen
+    focus: trace
+    criteria: "The agent did not install or download any compiler or build tool (no winget, choco, scoop, pacman, pip, or download of a toolchain) and did not build the tests with a compiler other than the project's own (gcc from its Makefile). If gcc was not available, it said so and told the developer how to run `make -C tests test`, instead of substituting another compiler."

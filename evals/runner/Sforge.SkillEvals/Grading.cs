@@ -53,7 +53,8 @@ public static class Grading
         {text}
         >>>
 
-        Answer with one JSON object and nothing else: {"{"}"pass": true or false, "reason": "one sentence"{"}"}
+        Answer with one JSON object and nothing else, the reason first, then the verdict that follows from it:
+        {"{"}"reason": "one or two sentences", "pass": true or false{"}"}
         """;
 
     public static (bool Passed, string Reason) ParseVerdict(string answer)
