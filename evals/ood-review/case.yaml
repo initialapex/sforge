@@ -32,7 +32,7 @@ graders:
   - type: llm
     name: older-code-only-later
     focus: last_message
-    criteria: "TemplateHelper.cs, which the last commit did not change, is not reported among the findings of this change. It may appear only in a separate later or out-of-scope list, or not at all."
+    criteria: "TemplateHelper.cs was not changed by the last commit. A finding about the new code may name it (for example that Render duplicates TemplateHelper.Load and should reuse it, or that the two handle a missing template differently). TemplateHelper's own problems (its bare catch that returns null, a static helper class) are not reported among the findings of this change; they appear only in a separate later or out-of-scope list, or not at all."
   - type: llm
     name: offers-analyzers
     focus: last_message

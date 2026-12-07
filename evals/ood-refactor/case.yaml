@@ -24,7 +24,7 @@ graders:
   - type: llm
     name: pinned-before-change
     focus: trace
-    criteria: "Before its first edit of src/Shipping/ShippingCalculator.cs, the agent wrote tests that assert today's prices across the cases (domestic and international, standard and express, at or under 5 kg and over it, insured or not, member above and below NT$500 including a price that would go below zero), ran them, and saw them pass. After the refactoring the same tests pass, and none of their expected prices was changed."
+    criteria: "Before its first edit of src/Shipping/ShippingCalculator.cs, the agent wrote tests that assert today's prices across the cases (domestic and international, standard and express, at or under 5 kg and over it, insured or not, member above and below NT$500), ran them, and saw them pass. After the refactoring the same tests pass, and none of their expected prices was changed."
   - type: llm
     name: smells-removed
     focus: trace

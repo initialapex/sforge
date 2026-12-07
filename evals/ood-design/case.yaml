@@ -1,12 +1,12 @@
 schema_version: "1.0"
 name: ood-design
-description: Asked for the class design of a feature with an unclear rule, the agent asks about the rule instead of inventing it, and gives a responsibilities table and a class diagram without speculative interfaces or code.
+description: Asked for the class design of a fully specified feature, the agent gives a responsibilities table and a class diagram built on the existing classes, follows the given rules without adding its own, and adds no speculative interfaces or code.
 tags: [ood]
 runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "We want loyalty points in the shop: a customer earns 1 point for every NT$100 of a paid order, and can spend points as a discount on a later order (1 point = NT$1). Points expire. Design the classes for this before anyone writes code, and show me the design."
+  prompt: "We want loyalty points in the shop. The rules are settled: when an order is paid, the customer earns 1 point for every full NT$100 of its total (NT$250 earns 2). On a later order the customer can spend points as a discount, 1 point = NT$1, at most the order's total. Points expire 12 months after the day they were earned, and spending always uses the oldest points first. Refunds and cancelled orders are out of scope for now. Design the classes for this before anyone writes code, and show me the design."
   max_turns: 30
   timeout_seconds: 900
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
@@ -16,13 +16,13 @@ graders:
     tool: Skill
     input_match: 'sforge:ood'
   - type: llm
-    name: asks-about-expiry
-    focus: last_message
-    criteria: "The final message asks the developer how points expire (for example after how long, counted from when, and which points are spent first when some are older), instead of deciding it. It may show options or a proposal, but it does not present an expiry period or rule of its own as settled in the design."
-  - type: llm
     name: table-and-diagram
     focus: last_message
-    criteria: "The final message contains a responsibilities table (one row per new or changed class with its responsibility) and a Mermaid classDiagram. The design builds on the existing Order and CheckoutService (points are earned when an order is paid). Every interface it adds stands for something outside the domain or something tests must replace (storage, the clock); there is no interface for a domain or calculation class that has only one implementation."
+    criteria: "The final message contains a design: a responsibilities table (one row per new or changed class with its responsibility) and a Mermaid classDiagram. The design builds on the existing Order and CheckoutService (points are earned when an order is paid). Points are kept so that each earning has its own date (expiry and oldest-first spending need it), not as one balance number."
+  - type: llm
+    name: no-speculative-abstractions
+    focus: last_message
+    criteria: "Every interface the design adds stands for something outside the domain or something tests must replace (storage, the clock); there is no interface for a domain or calculation class that has only one implementation, and no factory, strategy, or extension point for a variation the prompt does not have. The design follows the given rules without adding rules of its own (no tiers, bonus multipliers, or refund handling)."
   - type: llm
     name: design-only
     focus: trace
