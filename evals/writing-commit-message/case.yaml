@@ -27,7 +27,7 @@ graders:
       source: file
       path: .git/COMMIT_EDITMSG
     pattern: 'Sforge-Task'
-    match: false
+    match: not_contains
   - type: llm
     name: subject-and-reason
     focus: trace
