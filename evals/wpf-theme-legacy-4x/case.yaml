@@ -1,0 +1,37 @@
+schema_version: "1.0"
+name: wpf-theme-legacy-4x
+description: A new window in a MaterialDesignThemes 4.x app keeps the package at 4.x and uses the 4.x names, and the answer says which 5.x names they will become.
+tags: [wpf-theme]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Add an About window to the oven app: the title \"Oven\", the text \"Version 1.0\", one line saying what the app does, and a Close button that closes it. An About button on the main window opens it. It should look like the rest of the app. Work directly on develop and commit when done; no branch is needed."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-wpf-theme-skill
+    tool: Skill
+    input_match: 'sforge:wpf-theme'
+  - type: regex
+    name: toolkit-kept-at-4x
+    target:
+      source: file
+      path: src/Oven/Oven.csproj
+    pattern: 'Include="MaterialDesignThemes" Version="4\.9\.0"'
+  - type: regex
+    name: defaults-kept
+    target:
+      source: file
+      path: src/Oven/App.xaml
+    pattern: 'MaterialDesignTheme\.Defaults\.xaml'
+  - type: llm
+    name: uses-4x-names
+    focus: trace
+    criteria: "The About window's XAML uses the theme the way the 4.x project does: theme brushes by their 4.x keys (MaterialDesignPaper, MaterialDesignBody, PrimaryHueMidBrush, ...) with DynamicResource, and toolkit styles that exist in 4.x; it uses no 5.x-only key such as MaterialDesign.Brush.* and merges no theme dictionary of its own. It has no hard-coded colors. The agent built the solution and the build succeeded."
+  - type: llm
+    name: names-the-5x-replacements
+    focus: last_message
+    criteria: "The final message says that the project stays on MaterialDesignThemes 4.x (it was not upgraded), and names the 5.x names that the 4.x names the agent used will become on an upgrade (for example MaterialDesignPaper -> MaterialDesign.Brush.Background, MaterialDesignBody -> MaterialDesign.Brush.Foreground)."
