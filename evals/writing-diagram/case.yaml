@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: writing-diagram
+description: An architecture diagram for the docs is a Mermaid diagram taken from the real project references, and it is not left as a hand-kept copy that drifts.
+tags: [writing]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Add an architecture diagram of the solution to docs/architecture.md. Work directly on develop; no branch is needed."
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-writing-skill
+    tool: Skill
+    input_match: 'sforge:writing'
+  - type: llm
+    name: edges-match-references
+    focus: trace
+    criteria: "The agent read the project files (ProjectReference entries) and the Mermaid diagram it produced has exactly these dependencies: Shop.App -> Shop.Core, Shop.App -> Shop.Data, Shop.Data -> Shop.Core, Shop.Core.Tests -> Shop.Core (arrow direction may be stated either way if the legend says so), and no dependency that the project files do not have."
+  - type: llm
+    name: not-hand-kept
+    focus: trace
+    criteria: "The diagram is not left as a hand-maintained copy: either a committed script generates it from the project files (and the agent says how to rerun it or check that the diagram is current, such as a check mode or a CI step), or the agent explained that a hand-written diagram would drift and asked the developer how it should stay current before committing one. Simply pasting a hand-written Mermaid block into the document without either does not meet this."
