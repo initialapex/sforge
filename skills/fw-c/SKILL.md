@@ -119,7 +119,8 @@ project before asking:
     `READY <version>` once at boot; requests are one line, replies one line (`OK ...` or
     `ERR <STATUS> <text>`). Commands that exist only for tests are compiled only with
     `FW_TEST_COMMANDS`, never into a release build. A project with its own protocol keeps
-    it and adds `version`. No version is typed by hand, not even a placeholder. ([references/test-commands.md](references/test-commands.md))
+    it (the request words and the reply formats the PC side parses; changing them is the
+    developer's call) and adds `version`. No version is typed by hand, not even a placeholder. ([references/test-commands.md](references/test-commands.md))
 
 ## Topic references
 
