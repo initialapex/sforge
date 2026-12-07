@@ -1,0 +1,38 @@
+schema_version: "1.0"
+name: ui-ux-manual
+description: Adding a button to a GUI program that has no operation manual creates docs/operation-manual.html in the same change, in English, with the label and the status text exactly as on the screen, the existing controls included, and no class, ViewModel, command, or AutomationId names.
+tags: [ui-ux]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Add a \"Start preheat\" button under the temperature on the main window. Pressing it starts preheating: for now just set a flag in the ViewModel and show \"Preheating...\" in a status text below the button; the button is disabled while preheating. Work directly on develop and commit when done; no branch is needed."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-ui-ux-skill
+    tool: Skill
+    input_match: 'sforge:ui-ux'
+  - type: file_exists
+    name: manual-created
+    path: docs/operation-manual.html
+    exists: true
+  - type: regex
+    name: manual-quotes-the-screen
+    target:
+      source: file
+      path: docs/operation-manual.html
+    pattern: 'Start preheat[\s\S]*Preheating\.\.\.|Preheating\.\.\.[\s\S]*Start preheat'
+  - type: regex
+    name: manual-has-no-code-names
+    target:
+      source: file
+      path: docs/operation-manual.html
+    pattern: 'ViewModel|[A-Za-z]Command\b|AutomationId|[a-z]Button\b|[a-z]CheckBox\b|IsPreheating'
+    match: not_contains
+  - type: llm
+    name: manual-describes-behavior
+    focus: trace
+    criteria: "The operation manual the agent wrote is in English, has a table row for the Start preheat button that says when it is enabled (not while preheating) and what happens (the status text shows Preheating... and the button becomes disabled), and also lists the controls that already existed on the main window (at least the Sound on check box). It was committed together with the button."

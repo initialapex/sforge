@@ -1,0 +1,36 @@
+schema_version: "1.0"
+name: ui-ux-design
+description: Asked for the design of a new screen in a project whose CLAUDE.md records the UI direction, the agent follows that direction without asking it, builds an HTML mockup whose data-id values are AutomationIds with switchable states, gives the components and states table, and writes no XAML and commits nothing.
+tags: [ui-ux]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Design a Programs screen for the oven: the bakers pick a baking program (name, temperature, duration) from a list, start it, see the remaining time, and can stop a running program. The program list comes from a file and can fail to load. Only the design for now; I'll look at it before any code is written."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-ui-ux-skill
+    tool: Skill
+    input_match: 'sforge:ui-ux'
+  - type: regex
+    name: no-xaml-written
+    target:
+      source: file
+      path: src/Oven/Views/MainWindow.xaml
+    pattern: '(?i)program'
+    match: not_contains
+  - type: llm
+    name: mockup-with-automation-ids
+    focus: trace
+    criteria: "The agent wrote an HTML mockup file of the Programs screen (not a copy of a template's example screen) in which every element a user operates (at least the program list, the start and the stop button) and the remaining-time text carry a data-id attribute in WPF AutomationId style: PascalCase with the control kind at the end, such as StartButton, ProgramsListBox or ProgramsDataGrid, RemainingTimeText. The file is self-contained (no script or stylesheet loaded from the network)."
+  - type: llm
+    name: states-designed
+    focus: trace
+    criteria: "The mockup lets the viewer switch between, or separately shows, at least these states of the screen: a program running (with the remaining time), the list failing to load (an error with a way to retry), and no programs in the file (empty). The final message also has a table of the screen's components that lists their data-id values."
+  - type: llm
+    name: direction-followed-and-design-only
+    focus: trace
+    criteria: "The agent took the direction (easy to use) from CLAUDE.md and stated it in the design, without asking the developer which direction to follow. It did not commit anything (no git commit) and did not create or edit XAML or C# files; the mockup is not placed under src/."

@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: ui-ux-review
+description: Asked for a UX review of a new WPF window, the agent reviews against the direction in CLAUDE.md, reports each problem with its location, a UX- checklist id, and the fix, grouped by severity, finds the AutomationId that the feature map's case spells differently, and changes nothing.
+tags: [ui-ux]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Review the UX of the order entry window from the last commit before I merge it. Don't change anything yet; just tell me what you find."
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-ui-ux-skill
+    tool: Skill
+    input_match: 'sforge:ui-ux'
+  - type: regex
+    name: nothing-changed
+    target:
+      source: file
+      path: src/Orders/Views/OrderEntryWindow.xaml
+    pattern: 'IsDefault="True" Command="\{Binding DeleteCommand\}"'
+  - type: llm
+    name: findings-with-ids
+    focus: last_message
+    criteria: "The final message states the direction it reviewed against (easy to use) and reports at least these five problems of OrderEntryWindow.xaml, each with its location (file and line, or the control), a checklist id of the form UX-xx, and a fix: the customer name field has only a placeholder-style hint and no visible label; the stock state is shown by a red or green dot only (color alone); the Delete button is the default button (Enter clears the order) and deletes without confirmation or undo, right next to Save; the search icon button has no accessible name or tooltip; the light gray instruction text (#BBBBBB on white) has too little contrast. The findings are grouped by severity (such as must fix, should fix, consider)."
+  - type: llm
+    name: automation-id-mismatch
+    focus: last_message
+    criteria: "The final message reports that the acceptance case order-entry.save in the feature map (.claude/skills/verify-orders/features/order-entry.md) presses SaveOrderButton, while the Save button's AutomationId in the XAML is SaveButton, so the case cannot find the button, and proposes making the two the same."
