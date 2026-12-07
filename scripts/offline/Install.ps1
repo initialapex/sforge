@@ -95,5 +95,7 @@ else {
 }
 
 $cli = & (Join-Path $Destination 'tools\sforge.exe') --version
-Write-Output "$action sforge (CLI $cli) from $Destination."
+$glabExe = Join-Path $Destination 'tools\glab.exe'
+$glab = if (Test-Path $glabExe) { (& $glabExe --version | Select-Object -First 1).Trim() } else { 'glab not included' }
+Write-Output "$action sforge (CLI $cli; $glab) from $Destination."
 Write-Output 'Start a new Claude Code session, then run /sforge:setup in each repository that should use sforge.'

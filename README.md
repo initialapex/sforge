@@ -48,7 +48,8 @@ should use sforge.
 
 ### Offline (no GitHub access)
 
-Use the offline package `sforge-offline-v<version>.zip`, which contains the plugin and the CLI. Extract it and
+Use the offline package `sforge-offline-v<version>.zip`, which contains the plugin, the CLI, and glab (the
+GitLab CLI, used when no `glab` is on PATH; its version is pinned in `tools\glab.json`). Extract it and
 run `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`; see the README inside the zip.
 Build a package with `scripts\New-OfflinePackage.ps1`.
 

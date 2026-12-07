@@ -33,6 +33,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## glab (offline package only)
+
+The offline package built by `scripts/New-OfflinePackage.ps1` contains glab, the GitLab CLI
+(https://gitlab.com/gitlab-org/cli), as `sforge/tools/glab.exe`, unchanged from its signed release. It is
+licensed under the MIT License; the text is in `scripts/offline/glab-LICENSE.txt` and goes into the package
+as `sforge/tools/glab-LICENSE.txt`. The plugin itself contains no glab code.
+
 ## Language server settings
 
 The `lspServers` entries for `csharp-ls` and `clangd` in `.claude-plugin/plugin.json` come from the

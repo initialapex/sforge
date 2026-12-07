@@ -1,0 +1,7 @@
+{
+  "version": "1.135.0",
+  "url": "https://gitlab.com/gitlab-org/cli/-/releases/v{version}/downloads/glab_{version}_windows_amd64.zip",
+  "sha256": "374b5a56db0ff673bc0fee583b9e6dede1308af9853f10143d17aa540e3c6440",
+  "exe": "bin/glab.exe",
+  "signer": "GitLab Inc."
+}
