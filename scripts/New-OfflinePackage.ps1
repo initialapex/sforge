@@ -4,9 +4,11 @@
 
 .DESCRIPTION
     Exports the tracked files of a git ref (git archive, so untracked files such as discussion notes never get in),
-    adds tools\sforge.exe and tools\glab.exe (the GitLab CLI, for merge requests on a self-hosted GitLab), and
-    writes sforge-offline-v<version>[-<commit>].zip with Install.ps1, README.md, and VERSIONS.md next to the plugin
-    folder. The packer needs network access to download the CLI and glab; installers do not.
+    adds tools\sforge.exe and tools\glab.exe (the GitLab CLI, for merge requests on a self-hosted GitLab), puts the
+    companion plugins of the marketplace (third-party skills pinned by commit) under plugins\<name> with their
+    licenses and points the packaged marketplace.json at them, and writes sforge-offline-v<version>[-<commit>].zip
+    with Install.ps1, README.md, and VERSIONS.md next to the plugin folder. The packer needs network access to
+    download the CLI, glab, and the companions; installers do not.
     Windows PowerShell 5.1 or later.
 
 .PARAMETER Ref
@@ -51,6 +53,65 @@ function Invoke-Git {
     $output = & git -C $repo @args
     if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') failed." }
     return $output
+}
+
+function Add-CompanionPlugins {
+    param([string]$Plugin, [string]$Staging)
+    # Every marketplace entry with a github source is a companion plugin pinned by sha. Download that commit,
+    # copy only the entry's skill folders to plugins\<name>, give each folder a license file, and point the
+    # entry of the packaged marketplace.json at the local folder. Returns the VERSIONS.md rows.
+    $licensePattern = '^(LICENSE|LICENCE|COPYING)(\.(txt|md))?$'
+    $marketplacePath = Join-Path $Plugin '.claude-plugin\marketplace.json'
+    $marketplace = [System.IO.File]::ReadAllText($marketplacePath) | ConvertFrom-Json
+    $downloads = @{}
+    $rows = @()
+    foreach ($entry in $marketplace.plugins) {
+        $src = $entry.source
+        if ($src -is [string]) { continue }
+        if ($src.source -ne 'github' -or "$($src.sha)" -notmatch '^[0-9a-f]{40}$') {
+            throw "Marketplace entry $($entry.name) cannot be packaged: it needs a github source pinned by a 40-hex sha."
+        }
+
+        $key = "$($src.repo)@$($src.sha)"
+        if (-not $downloads.ContainsKey($key)) {
+            $index = $downloads.Count
+            $zip = Join-Path $Staging "upstream-$index.zip"
+            $dir = Join-Path $Staging "upstream-$index"
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            Invoke-WebRequest -UseBasicParsing -Uri "https://codeload.github.com/$($src.repo)/zip/$($src.sha)" -OutFile $zip
+            Expand-Archive -Path $zip -DestinationPath $dir
+            Remove-Item $zip
+            $root = @(Get-ChildItem -Directory -Path $dir)
+            if ($root.Count -ne 1) { throw "The archive of $key does not hold exactly one top folder." }
+            $downloads[$key] = $root[0].FullName
+        }
+
+        $upstream = $downloads[$key]
+        $repoLicense = Get-ChildItem -File -Path $upstream | Where-Object { $_.Name -match $licensePattern } | Select-Object -First 1
+        $target = Join-Path $Plugin "plugins\$($entry.name)"
+        foreach ($skill in $entry.skills) {
+            $relative = ($skill -replace '^\./', '') -replace '/', '\'
+            $from = Join-Path $upstream $relative
+            if (-not (Test-Path (Join-Path $from 'SKILL.md'))) { throw "$($src.repo) at $($src.sha) has no $skill/SKILL.md." }
+            $to = Join-Path $target $relative
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $to) | Out-Null
+            Copy-Item -Recurse -Path $from -Destination $to
+            $own = @(Get-ChildItem -File -Path $to | Where-Object { $_.Name -match $licensePattern })
+            if ($own.Count -eq 0) {
+                if (-not $repoLicense) { throw "$skill of $($src.repo) has no license file, and the repository root has none." }
+                Copy-Item -Path $repoLicense.FullName -Destination (Join-Path $to 'LICENSE')
+            }
+        }
+
+        $entry.source = "./plugins/$($entry.name)"
+        $skillNames = ($entry.skills | ForEach-Object { Split-Path -Leaf $_ }) -join ', '
+        $rows += "| $($entry.name) (companion plugin, $($entry.license)): $skillNames | $($src.sha.Substring(0, 7)) | $($src.repo) commit $($src.sha) |"
+    }
+
+    # Write without a byte order mark.
+    $json = $marketplace | ConvertTo-Json -Depth 20
+    [System.IO.File]::WriteAllText($marketplacePath, $json, (New-Object System.Text.UTF8Encoding($false)))
+    return $rows
 }
 
 $commit = (Invoke-Git rev-parse --short $Ref).Trim()
@@ -129,7 +190,10 @@ try {
     $glabVersion = (& $glab --version | Select-Object -First 1).Trim()
     $glabHash = (Get-FileHash -Algorithm SHA256 -Path $glab).Hash
 
-    # 4. Installer, readme, and versions next to the plugin folder.
+    # 4. Companion plugins: the listed skill folders of each pinned upstream commit, with their license.
+    $companionRows = Add-CompanionPlugins -Plugin $plugin -Staging $staging
+
+    # 5. Installer, readme, and versions next to the plugin folder.
     Copy-Item (Join-Path $PSScriptRoot 'offline\Install.ps1') $staging
     Copy-Item (Join-Path $PSScriptRoot 'offline\README.md') $staging
     $versions = @(
@@ -140,10 +204,10 @@ try {
         "| sforge plugin | $version | commit $commit |",
         "| sforge CLI | $cliVersion | SHA256 $actual$(if (-not $verified) { ' (not verified against the manifest)' }) |",
         "| glab (GitLab CLI, MIT license: sforge\tools\glab-LICENSE.txt) | $glabVersion | SHA256 $glabHash; $glabCheck |"
-    )
+    ) + $companionRows
     Set-Content -Path (Join-Path $staging 'VERSIONS.md') -Value $versions -Encoding UTF8
 
-    # 5. The zip and its checksum.
+    # 6. The zip and its checksum.
     New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
     $zip = Join-Path $OutDir "$name.zip"
     if (Test-Path $zip) { Remove-Item $zip }
