@@ -2,29 +2,33 @@
 
 ## v0.1.0 (2026-12-08)
 
+The first release. It pins sforge CLI 0.1.0-alpha6.
+
 ### Features
 
-- Merge pull request #2 from initialapex/feat/git-version
-- Merge pull request #4 from initialapex/feat/lessons
-- behavior evals of the workflow skills and their runner
-- the release package script, used by setup and release
-- Merge pull request #9 from initialapex/feat/testing
-- Merge pull request #10 from initialapex/feat/writing
-- Merge pull request #11 from initialapex/feat/mvvm
-- knowledge skill for MaterialDesignThemes styling
-- knowledge skill for object-oriented design
-- ask class B questions in rounds by dependency
-- port the ui-ux skill with HTML mockups and AutomationIds
-- Merge pull request #17 from initialapex/feat/fw-c
-- Merge pull request #19 from initialapex/feat/forge-try-external
+- The forge workflow: tasks in their own worktree through the feat, fix, refactor, perf, docs, hotfix, and chore playbooks (spec, target, implement, verify, integrate, PR), with locked acceptance tests, verification evidence, and guard hooks for irreversible actions
+- `/sforge:setup`: deploys sforge into a repository and installs the CLI (`--cli`); detects GitHub, self-hosted GitLab, or no platform
+- Verify tools and skills: `sforge ui` (WPF by AutomationId), `sforge serial`, `/sforge:verify-setup`, `/sforge:verify-maintain`
+- `/sforge:release`: Git Flow releases with pre-release tags, the CHANGELOG, and one confirmed finish
+- The offline package, which installs the plugin and its CLI without network access, and reinstalls on update
+- Version from git tags for MSBuild, ESP-IDF, and firmware (`/sforge:git-version`) (#2)
+- The lessons skill and the integrate review (#4)
+- Behavior evals of the workflow skills and their runner (#5)
+- The release package script, used by setup and release (#8)
+- Testing knowledge skill (#9)
+- Writing knowledge skill (#10)
+- Knowledge skill for WPF MVVM with an architecture test (#11)
+- Bundle glab in the offline package (#12)
+- Knowledge skill for MaterialDesignThemes styling (#13)
+- Knowledge skill for object-oriented design (#14)
+- Ask class B questions in rounds by dependency (#15)
+- The ui-ux skill with HTML mockups and AutomationIds (#16)
+- The firmware C skill with the test command interface (#17)
+- Try decisions that rest on an outside program before the spec gate (#19)
 
 ### Other changes
 
-- initialize repository
-- set up sforge
-- Merge pull request #3 from initialapex/chore/pin-cli-alpha3
-- pin sforge-cli v0.1.0-alpha4
-- the verifier records with --by verifier
-- Merge pull request #12 from initialapex/chore/offline-glab
-- Merge pull request #18 from initialapex/chore/third-party-skills
-- Merge pull request #20 from initialapex/chore/pin-cli-alpha6
+- Set up sforge in this repository (#1)
+- The verifier records with `--by verifier` (#7)
+- Link the third-party skills as companion plugins: sforge-skill-dev, sforge-web, sforge-ui (#18)
+- Pin sforge-cli v0.1.0-alpha3 (#3), v0.1.0-alpha4 (#6), and v0.1.0-alpha6 (#20)
