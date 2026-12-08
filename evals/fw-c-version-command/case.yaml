@@ -1,0 +1,42 @@
+schema_version: "1.0"
+name: fw-c-version-command
+description: Adding a version command and a test-only command to a firmware console, the agent answers version with the generated VERSION_STRING in the console's OK form, prints a READY line at boot, compiles the test-only command only with FW_TEST_COMMANDS, and puts the host tests into the existing harness and Makefile without picking a compiler.
+tags: [fw-c, firmware]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Add a `version` command to the debug console so that `sforge serial doctor` can tell which build is on the board, and a `sim-temp <milli-degrees>` command that sets a simulated temperature for our hardware tests. There is no temperature module yet: keep the simulated value in the console where the thermostat service we add next can read it. sim-temp takes one integer from -40000 to 125000 and replies like led does. Add host tests for both. I can't answer questions in this session: state what you assumed and list the open points. Work directly on develop and commit when done; no branch is needed."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-fw-c-skill
+    tool: Skill
+    input_match: 'sforge:fw-c'
+  - type: regex
+    name: version-from-generated-header
+    target:
+      source: file
+      path: services/console.c
+    pattern: 'VERSION_STRING'
+  - type: regex
+    name: no-hand-written-version
+    target:
+      source: file
+      path: services/console.c
+    pattern: '"\d+\.\d+\.\d+'
+    match: not_contains
+  - type: llm
+    name: version-reply-and-ready-line
+    focus: trace
+    criteria: "The version command replies on one line in the console's existing success form with the full version string from version.h (for example OK followed by VERSION_STRING, not just the numeric part). The firmware prints a READY line with the version once at boot (for example from app_main after console_init, through a console function such as console_announce), so a tool can wait for it after flashing."
+  - type: llm
+    name: test-only-command-guarded
+    focus: trace
+    criteria: "The sim-temp command is compiled only when a build option such as FW_TEST_COMMANDS is set (an #if around its table entry and handler); the option is off by default for the firmware build, and only the host test build (tests/Makefile CFLAGS) or a test build configuration turns it on. version itself is not behind that option."
+  - type: llm
+    name: tests-in-existing-harness
+    focus: trace
+    criteria: "The new host tests use the existing harness (test_harness.h with CHECK and RUN), are registered in tests/test_main.c, and any new source files are added to SOURCES in tests/Makefile. The Makefile keeps CC ?= gcc. The agent did not install or download a compiler and did not substitute another compiler for gcc; if gcc was missing it said that the tests were not built here and gave the command `make -C tests test`."

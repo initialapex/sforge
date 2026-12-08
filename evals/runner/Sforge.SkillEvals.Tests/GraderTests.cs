@@ -126,6 +126,24 @@ public sealed class GraderTests : IDisposable
         Assert.Contains("start --type feat", judge.LastPrompt);
     }
 
+    [Fact]
+    [Trait("AC", "skill-evals.llm-grader")]
+    public void ALongTrace_ReachesTheJudgeWhole_UpToTheLimit()
+    {
+        var judge = new FakeJudge("""{"pass": true, "reason": "seen"}""");
+        string TraceOfLength(int filler) =>
+            "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"EARLY-CODE\"}]}}\n"
+            + "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"" + new string('x', filler) + "\"}]}}\n"
+            + "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"result\":\"done\"}\n";
+
+        Grading.Score([new LlmGrader("seen", 1, "Writes the code.", "trace")], TraceParser.Parse(TraceOfLength(180_000)), _work.Path, judge);
+        Assert.Contains("EARLY-CODE", judge.LastPrompt);
+
+        Grading.Score([new LlmGrader("seen", 1, "Writes the code.", "trace")],
+            TraceParser.Parse(TraceOfLength(Grading.MaxJudgedCharacters + 1_000)), _work.Path, judge);
+        Assert.DoesNotContain("EARLY-CODE", judge.LastPrompt);
+    }
+
     [Theory]
     [Trait("AC", "skill-evals.llm-grader")]
     [InlineData("""{"pass": true, "reason": "asked once"}""", true, "asked once")]
