@@ -27,6 +27,9 @@ snippet as a pattern to check against the TRM, not as verified register code.
 Consequences for this skill: keep the **layer rule** (dependencies down; hardware access in
 one place) because it is free; use **objects and ops tables sparingly**, where the benefit
 (a table of handlers) exceeds the cost (indirect calls, 2- or 3-byte pointers, reentrancy).
+When the developer asks for ops tables everywhere, that request is the question to answer,
+not the design to build: say where they cost more than they give (the HAL, single-instance
+modules), show the compile-time binding instead, and keep tables only where listed below.
 
 ## Layering without paying for it
 
@@ -177,7 +180,8 @@ The ISR keyword spelling differs, so the macro is used in the vector definitions
   Set up the autovector table (in `fx2lib`: `USE_USB_INTS()`, `ENABLE_SUDAV()`,
   `ENABLE_USBRESET()`, ...) and **clear both** the source flag in its USB interrupt
   register and the 8051 interrupt flag (the `EXIF` USB bit) in the ISR, or the interrupt
-  fires again forever.
+  fires again forever. fx2lib's `CLEAR_SUDAV()` and its siblings clear both; a hand-written
+  ISR writes `EXIF &= ~0x10` and the `USBIRQ` bit itself, and says so in a comment.
 - **ISR = capture and signal**: set a `volatile` flag (`sudav_pending = 1;`) and return; the
   main loop (`TD_Poll()` in the Cypress framework, your `while (1)` in `fx2lib`) handles it.
   This is the interrupt-to-task rule of [interrupts-concurrency.md](interrupts-concurrency.md)

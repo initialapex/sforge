@@ -56,7 +56,10 @@ project before asking:
   for the object shape and [references/coding-style.md](references/coding-style.md) for
   files and names; start from [templates/](templates/) when a driver, service, command
   shell, or double is needed. Host tests go into the project's own test setup (the
-  `testing` skill). When the request also asks what is wrong with the existing code,
+  `testing` skill). A project without a host test setup still gets the tests of the new
+  code in the repository (a `tests/` folder with the templates' harness and the compile
+  line), not a throwaway check; which build system runs them is an open point for the
+  developer. When the request also asks what is wrong with the existing code,
   report those problems in the Review format below (ids, severities) before the new code.
 - **Port**: move code to another MCU or SDK. Only the port layer (and board files)
   changes; read [references/hal-osal-ports.md](references/hal-osal-ports.md) and the
@@ -113,7 +116,9 @@ project before asking:
    layers plug into; put thin ports there rather than rebuilding the SDK.
 10. **Keep today's design as small as the known needs.** A function table with one
     implementation and no test double is overhead (code size, an indirect call, a harder
-    call graph on 8051); add the seam when a second implementation or a mock appears.
+    call graph on 8051); add the seam when a second implementation or a mock appears. On
+    the 8051 this holds even when the developer asks for objects everywhere: answer the
+    request with the costs and the cheaper binding ([platform-fx2.md](references/platform-fx2.md)).
 11. **The device can say what it runs.** Every firmware answers `version` with the full
     version from the generated `version.h` (`OK 1.4.0-beta.2+7.g1a2b3c4`) and prints
     `READY <version>` once at boot; requests are one line, replies one line (`OK ...` or

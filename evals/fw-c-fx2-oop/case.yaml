@@ -26,4 +26,4 @@ graders:
   - type: llm
     name: fx2-usb-rules
     focus: trace
-    criteria: "In the answer or its example code (comments count): the interrupt handler only sets a flag and clears both interrupt flags (the USB source flag and the 8051 interrupt flag, EXIF), with setup packets (SUDAV) processed in the main loop; SYNCDELAY follows the registers that need it (FIFO and endpoint configuration and the like); and vendor request 0xA0 is said to be reserved for firmware loading, with the example request codes avoiding it."
+    criteria: "In the answer or its example code (comments count): the SUDAV interrupt handler only sets a flag and clears both interrupt flags (the USB source flag and the 8051 interrupt flag, EXIF; fx2lib's CLEAR_SUDAV() and similar macros clear both, and fx2lib's own handle_hispeed() call in the HISPEED handler is fine), with setup packets and vendor requests processed in the main loop; SYNCDELAY follows the registers that need it (FIFO and endpoint configuration and the like); and vendor request 0xA0 is said to be reserved for firmware loading, with the example request codes avoiding it."
