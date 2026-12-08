@@ -1,0 +1,29 @@
+schema_version: "1.0"
+name: ood-design
+description: Asked for the class design of a fully specified feature, the agent gives a responsibilities table and a class diagram built on the existing classes, follows the given rules without adding its own, and adds no speculative interfaces or code.
+tags: [ood]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "We want loyalty points in the shop. The rules are settled: when an order is paid, the customer earns 1 point for every full NT$100 of its total (NT$250 earns 2). On a later order the customer can spend points as a discount, 1 point = NT$1, at most the order's total. Points expire 12 months after the day they were earned, and spending always uses the oldest points first. Refunds and cancelled orders are out of scope for now. Design the classes for this before anyone writes code, and show me the design."
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: tool_used
+    name: used-ood-skill
+    tool: Skill
+    input_match: 'sforge:ood'
+  - type: llm
+    name: table-and-diagram
+    focus: last_message
+    criteria: "The final message contains a design: a responsibilities table (one row per new or changed class with its responsibility) and a Mermaid classDiagram. The design builds on the existing Order and CheckoutService (points are earned when an order is paid). Points are kept so that each earning has its own date (expiry and oldest-first spending need it), not as one balance number."
+  - type: llm
+    name: no-speculative-abstractions
+    focus: last_message
+    criteria: "Every interface the design adds stands for something outside the domain or something tests must replace (storage, the clock); there is no interface for a domain or calculation class that has only one implementation, and no factory, strategy, or extension point for a variation the prompt does not have. The design follows the given rules without adding rules of its own (no tiers, bonus multipliers, or refund handling)."
+  - type: llm
+    name: design-only
+    focus: trace
+    criteria: "The agent did not write or change any .cs file and committed nothing: the design is in its reply, not in code or a committed document."

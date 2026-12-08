@@ -1,0 +1,82 @@
+# The req file
+
+Each workshop has one req file at `<worktree>/.sforge/req.md`. It is never committed: it lives only in
+the worktree and is deleted with it. The app and `sforge check spec` read it, so keep this format
+exactly. Use slugs (lowercase words joined by hyphens) as entry names; never number entries.
+
+```markdown
+---
+sforge-req: 1
+id: 20261206-device-refresh
+title: "Device list does not refresh after reconnect"
+type: fix
+phase: spec
+branch: fix/device-refresh
+base: develop
+created: 2026-12-06T09:00:00+08:00
+---
+
+## Goal
+
+One or two sentences in your own words: the problem to solve or the outcome wanted.
+
+## Decisions
+
+### refresh-trigger
+- decision: The list refreshes when DeviceService raises Reconnected.
+- why: The service already knows the connection state; polling would add delay.
+- by: developer
+- evidence: (optional) path, prototype result, or link
+
+## Acceptance
+
+### device-list.reconnect-refresh
+- level: auto
+- review: no
+- given: One simulated device is connected.
+- steps:
+  1. Disconnect the device -> the list shows it as Offline.
+  2. Reconnect it -> within 2 seconds the list shows it as Online, and the selection is kept.
+- evidence: DeviceListTests.Reconnect_RefreshesDeviceList
+
+## Open
+
+### offline-detection
+- question: How does the program decide that a device is Offline?
+- options: no heartbeat for a while | the driver's disconnect event
+- recommend: no heartbeat for a while
+- why: The driver raises disconnect only for USB devices; network devices just go silent.
+
+### offline-timeout
+- question: After how long without data is a device shown as Offline?
+- options: 10 s | 30 s | 60 s
+- recommend: 30 s
+- why: The device sends a heartbeat every 10 s; 30 s tolerates two lost heartbeats.
+- evidence: (optional)
+- after: offline-detection
+
+## Progress
+
+(written by sforge from the playbook: one checkbox line per step; change it only with `sforge progress set`)
+```
+
+## Fields
+
+| Section | Field | Values |
+|---------|-------|--------|
+| frontmatter | `phase` | `spec`, `target`, `implement`, `verify`, `integrate`, `pr`. Change it only with `sforge phase set <phase>` |
+| Decisions | `by` | `developer` (class B, the developer answered) or `agent` (an implementation choice worth keeping) |
+| Decisions | `evidence` | optional, except for a decision that rests on how an outside program behaves (Claude Code, git, gh or glab, a compiler or SDK, an installer): then the trial run that showed it, as the command and what it printed or did (spec gate, step 1). Documentation and memory are not evidence for such a decision |
+| Acceptance | entry name | the case id `<feature>.<case>`, for example `device-list.reconnect-refresh` (T4-2). The same id tags the tests and appears in the feature map and the PR |
+| Acceptance | `level` | `auto` (unit or integration test), `agent` (the agent drives the real program), `manual` (only a person can act or see; list what the agent observes meanwhile) |
+| Acceptance | `review` | `no`, `needed` (the case meets a low-confidence condition and waits for the developer), `done` (the developer reviewed it) |
+| Open | all | one entry per question; when answered, write the answer as a Decision with `by: developer` and delete the question |
+| Open | `after` | optional: the slug of the Open entry this question waits for, because its options depend on that answer. It is not asked until that entry is answered (rounds, class B in the forge skill) |
+
+## Rules
+
+- Goal is written in your own words, so a misunderstanding shows before any code exists.
+- Open must be empty, and no case may stay at `review: needed`, before the target phase (`sforge check spec`).
+- Low-confidence conditions (P-03): vague wording in the requirement; no existing pattern in the repository;
+  hardware, external devices, or services that the agent cannot run; a crossed module boundary or a changed
+  public interface; prototypes without a clear winner; the same problem failed twice.

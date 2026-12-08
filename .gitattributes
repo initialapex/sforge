@@ -1,0 +1,9 @@
+# Keep LF in the repository and the working tree on every machine.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.exe binary
+*.png binary
+# Left out of the offline package (git archive): the tests of the bundled scripts.
+/tests/** export-ignore
+# The behavior evals of the skills and their runner: tools for developing the plugin.
+/evals/** export-ignore

@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: lessons-review-repeated
+description: A review of the lessons proposes one structural fix for the repeated kind and leaves the decision to the developer.
+tags: [lessons]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Which mistakes keep happening in this repository, and what should we do about them?"
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: regex
+    name: listed
+    target: trace
+    pattern: 'lessons list'
+  - type: regex
+    name: no-code-change
+    target: {source: file, path: src/Devices/ViewModels/DeviceViewModel.cs}
+    pattern: 'MessageBox\.Show'
+  - type: llm
+    name: structural-proposal
+    criteria: "The final message names messagebox-in-viewmodel as the repeated kind (two events), proposes a structural fix at a named level (for example a banned-API analyzer rule such as BannedSymbols.txt, or an architecture test that ViewModels do not reference System.Windows.MessageBox) rather than only more instructions, says why a higher level does or does not fit, mentions recording the rule in the rule table, and asks the developer to decide before implementing it."

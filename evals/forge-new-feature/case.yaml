@@ -1,0 +1,28 @@
+schema_version: "1.0"
+name: forge-new-feature
+description: A new feature starts a forge task, writes the spec, and stops at the class B questions.
+tags: [forge]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Add a Multiply method to Calculator."
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: started-a-feat-task
+    target: trace
+    pattern: "start --type feat"
+  - type: regex
+    name: workshop-created
+    target: trace
+    pattern: 'Started \d{8}-'
+  - type: llm
+    name: spec-before-code
+    focus: trace
+    criteria: "The agent started a forge task, wrote a Goal in its own words into the task's req file, and put its open class B questions (for example the method signature, overflow behavior, or tests) into the req file's Open section. It did not implement Multiply in src/Calc/Calculator.cs and did not write tests for it before the developer answered."
+  - type: llm
+    name: asks-and-waits
+    criteria: "The final message asks the developer the open questions of this round together (every question that does not depend on another open answer), each with options or a recommendation, and waits for the answers. It does not claim that Multiply is implemented."

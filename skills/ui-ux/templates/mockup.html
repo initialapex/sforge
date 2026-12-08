@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders - mockup</title>
+<!-- UI mockup template of the ui-ux skill. A prototype: never commit it.
+     - One self-contained file: keep style and script inline, load nothing from the network.
+     - One <section class="window"> per screen or dialog, at the smallest supported size.
+     - Every element a user operates, and every text a test reads, has a data-id that is
+       exactly its WPF AutomationId (PascalCase name plus control kind: SaveButton).
+     - An element shown only in some states has data-states="empty error"; others show always.
+       The state buttons are generated from the data-state-list attribute of <body>.
+     - Elements marked data-mockup (toolbar, notes) are not part of the UI.
+     Replace the example screen below; delete this comment when the mockup is filled in. -->
+<style>
+  /* Theme tokens: adjust to the program's theme and spacing scale. */
+  :root {
+    --fg: #1f2933; --muted: #616e7c; --line: #d0d7de; --bg: #ffffff; --bg-alt: #f5f7fa;
+    --accent: #1565c0; --on-accent: #ffffff; --error: #b3261e; --error-bg: #fdecea;
+    --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px;
+    --font: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; padding: var(--s4); font: 14px/1.4 var(--font); color: var(--fg); background: #e6e9ed; }
+
+  /* Mockup chrome: not part of the UI. */
+  [data-mockup] { font: 13px/1.4 var(--font); }
+  .mockup-bar { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-bottom: var(--s3); }
+  .mockup-bar button { padding: var(--s1) var(--s3); border: 1px solid #8792a2; border-radius: 12px; background: #fff; cursor: pointer; }
+  .mockup-bar button[aria-pressed="true"] { background: #36414f; color: #fff; }
+  .mockup-bar label { margin-left: var(--s3); }
+  .notes { max-width: 1280px; margin-top: var(--s3); color: #36414f; }
+  body.show-ids [data-id] { outline: 1px dashed #c2185b; position: relative; }
+  body.show-ids [data-id]::after { content: attr(data-id); position: absolute; left: 0; top: -14px; padding: 0 3px; font: 10px/14px monospace; color: #fff; background: #c2185b; white-space: nowrap; z-index: 1; }
+
+  /* The window, at the smallest supported size (here 1280 x 720 effective pixels). */
+  .window { width: 1280px; height: 720px; display: flex; flex-direction: column; background: var(--bg); border: 1px solid #8792a2; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+  .window + .window { margin-top: var(--s4); }
+  .titlebar { padding: var(--s2) var(--s3); background: var(--bg-alt); border-bottom: 1px solid var(--line); font-weight: 600; }
+  .toolbar { display: flex; gap: var(--s2); align-items: center; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); }
+  .toolbar .spacer { flex: 1; }
+  .content { flex: 1; overflow: auto; padding: var(--s3); }
+  .statusbar { padding: var(--s1) var(--s3); border-top: 1px solid var(--line); color: var(--muted); }
+  button.ui { padding: 6px var(--s3); border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--accent); font: inherit; }
+  button.ui.primary { background: var(--accent); color: var(--on-accent); }
+  input.ui, select.ui { padding: 5px var(--s2); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+  .field { display: inline-flex; gap: var(--s2); align-items: center; margin-right: var(--s3); }
+  table.grid { width: 100%; border-collapse: collapse; margin-top: var(--s3); }
+  table.grid th, table.grid td { padding: 6px var(--s2); border-bottom: 1px solid var(--line); text-align: left; }
+  table.grid th { color: var(--muted); font-weight: 600; }
+  table.grid .num { text-align: right; }
+  .message-bar { padding: var(--s2) var(--s3); background: var(--error-bg); color: var(--error); border-bottom: 1px solid var(--error); }
+  .placeholder { padding: var(--s4); text-align: center; color: var(--muted); }
+  .busy { padding: var(--s4); text-align: center; color: var(--muted); }
+</style>
+</head>
+<body data-state-list="normal empty loading error">
+
+<div class="mockup-bar" data-mockup>
+  <strong>State:</strong>
+  <span id="state-buttons"></span>
+  <label><input type="checkbox" id="show-ids"> Show data-ids</label>
+</div>
+
+<section class="window" aria-label="Orders">
+  <div class="titlebar">Orders</div>
+  <div class="toolbar">
+    <button class="ui primary" data-id="NewOrderButton">New order</button>
+    <span class="spacer"></span>
+    <label class="field">Status
+      <select class="ui" data-id="StatusFilterComboBox"><option>All</option><option>Open</option><option>On hold</option><option>Shipped</option></select>
+    </label>
+    <label class="field">Search
+      <input class="ui" data-id="SearchTextBox">
+    </label>
+  </div>
+
+  <div class="message-bar" data-id="LoadErrorBar" data-states="error">
+    Orders could not be loaded. Check the network connection, then press F5.
+    <button class="ui" data-id="RetryButton">Retry</button>
+  </div>
+
+  <div class="content">
+    <table class="grid" data-id="OrdersDataGrid" data-states="normal">
+      <thead><tr><th>Order</th><th>Customer</th><th>Delivery</th><th class="num">Total (EUR)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>10482</td><td>Contoso Ltd.</td><td>2026-11-20</td><td class="num">198.75</td><td>Open</td></tr>
+        <tr><td>10481</td><td>Fabrikam Industrial Supplies GmbH</td><td>2026-11-19</td><td class="num">42.00</td><td>&#9888; On hold</td></tr>
+        <tr><td>10480</td><td>Tailspin Toys</td><td>2026-11-18</td><td class="num">980.10</td><td>Shipped</td></tr>
+      </tbody>
+    </table>
+    <div class="placeholder" data-id="EmptyListText" data-states="empty">
+      No orders for today. Press Ctrl+N to enter one.
+    </div>
+    <div class="busy" data-states="loading">Loading orders... (1)</div>
+  </div>
+
+  <div class="statusbar"><span data-id="OrderCountText" data-states="normal">3 orders</span></div>
+</section>
+
+<ol class="notes" data-mockup>
+  <li>The busy indicator appears only after 1 s; the toolbar stays usable while loading.</li>
+</ol>
+
+<script>
+  // Mockup chrome only: switches states and shows data-ids. Not part of the UI.
+  (function () {
+    var states = document.body.getAttribute('data-state-list').split(/\s+/);
+    var holder = document.getElementById('state-buttons');
+
+    function show(state) {
+      document.querySelectorAll('[data-states]').forEach(function (el) {
+        var list = el.getAttribute('data-states').split(/\s+/);
+        el.hidden = list.indexOf(state) < 0;
+      });
+      holder.querySelectorAll('button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.textContent === state));
+      });
+      document.body.setAttribute('data-state', state);
+    }
+
+    states.forEach(function (state) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = state;
+      b.addEventListener('click', function () { show(state); });
+      holder.appendChild(b);
+    });
+
+    document.getElementById('show-ids').addEventListener('change', function (e) {
+      document.body.classList.toggle('show-ids', e.target.checked);
+    });
+
+    show(states[0]);
+  })();
+</script>
+</body>
+</html>
