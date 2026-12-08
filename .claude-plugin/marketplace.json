@@ -15,13 +15,14 @@
       "description": "Companion: skill-creator, for writing, testing, and improving skills (anthropics/skills, Apache-2.0)",
       "category": "development",
       "source": {
-        "source": "github",
-        "repo": "anthropics/skills",
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/skills.git",
+        "path": "skills",
         "sha": "c82f95bc9d46711013adb11f692bcd915f559ce0"
       },
       "strict": false,
       "skills": [
-        "./skills/skill-creator"
+        "./skill-creator"
       ],
       "homepage": "https://github.com/anthropics/skills",
       "license": "Apache-2.0"
@@ -31,14 +32,15 @@
       "description": "Companion: frontend-design and webapp-testing, for web front ends (anthropics/skills, Apache-2.0)",
       "category": "development",
       "source": {
-        "source": "github",
-        "repo": "anthropics/skills",
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/skills.git",
+        "path": "skills",
         "sha": "c82f95bc9d46711013adb11f692bcd915f559ce0"
       },
       "strict": false,
       "skills": [
-        "./skills/frontend-design",
-        "./skills/webapp-testing"
+        "./frontend-design",
+        "./webapp-testing"
       ],
       "homepage": "https://github.com/anthropics/skills",
       "license": "Apache-2.0"
@@ -48,15 +50,16 @@
       "description": "Companion: extract-taste for design references, baseline-ui and fixing-accessibility for web pages (ibelick/skills, MIT)",
       "category": "development",
       "source": {
-        "source": "github",
-        "repo": "ibelick/skills",
+        "source": "git-subdir",
+        "url": "https://github.com/ibelick/skills.git",
+        "path": "skills",
         "sha": "aa3806d9817883d1c9d7a0a31d14d22d2da06571"
       },
       "strict": false,
       "skills": [
-        "./skills/extract-taste",
-        "./skills/baseline-ui",
-        "./skills/fixing-accessibility"
+        "./extract-taste",
+        "./baseline-ui",
+        "./fixing-accessibility"
       ],
       "homepage": "https://github.com/ibelick/skills",
       "license": "MIT"

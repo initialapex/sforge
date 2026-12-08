@@ -6,13 +6,21 @@ namespace Sforge.Scripts.Tests;
 /// <summary>The companion plugins in .claude-plugin/marketplace.json: third-party skills linked at a pinned commit.</summary>
 public sealed class CompanionTests
 {
-    // The decided companions: plugin name -> (upstream repository, skill folders in it).
+    // The decided companions: plugin name -> (upstream repository, skill folders in its skills folder).
     private static readonly Dictionary<string, (string Repo, string[] Skills)> Expected = new()
     {
-        ["sforge-skill-dev"] = ("anthropics/skills", ["./skills/skill-creator"]),
-        ["sforge-web"] = ("anthropics/skills", ["./skills/frontend-design", "./skills/webapp-testing"]),
-        ["sforge-ui"] = ("ibelick/skills", ["./skills/extract-taste", "./skills/baseline-ui", "./skills/fixing-accessibility"]),
+        ["sforge-skill-dev"] = ("anthropics/skills", ["./skill-creator"]),
+        ["sforge-web"] = ("anthropics/skills", ["./frontend-design", "./webapp-testing"]),
+        ["sforge-ui"] = ("ibelick/skills", ["./extract-taste", "./baseline-ui", "./fixing-accessibility"]),
     };
+
+    // A git-subdir source names its repository by URL: https://github.com/<owner>/<name>.git.
+    private static string RepoOf(JsonElement source)
+    {
+        var match = Regex.Match(source.GetProperty("url").GetString() ?? "", @"^https://github\.com/([^/]+/[^/]+)\.git$");
+        Assert.True(match.Success, $"not a GitHub repository URL: {source.GetProperty("url")}");
+        return match.Groups[1].Value;
+    }
 
     private static readonly Dictionary<string, string> LicenseOfRepo = new()
     {
@@ -42,8 +50,10 @@ public sealed class CompanionTests
             Assert.False(plugin.GetProperty("strict").GetBoolean(), $"{name}: strict must be false");
 
             var source = plugin.GetProperty("source");
-            Assert.Equal("github", source.GetProperty("source").GetString());
-            Assert.Equal(repo, source.GetProperty("repo").GetString());
+            // git-subdir rooted at the skills folder: a github source would also load every other upstream skill.
+            Assert.Equal("git-subdir", source.GetProperty("source").GetString());
+            Assert.Equal(repo, RepoOf(source));
+            Assert.Equal("skills", source.GetProperty("path").GetString());
             Assert.Matches("^[0-9a-f]{40}$", source.GetProperty("sha").GetString());
 
             Assert.Equal(skills, plugin.GetProperty("skills").EnumerateArray().Select(s => s.GetString()));
@@ -57,7 +67,7 @@ public sealed class CompanionTests
         var notices = Text("THIRD_PARTY_NOTICES.md");
         var shaOfRepo = Plugins().EnumerateArray()
             .Where(p => p.GetProperty("source").ValueKind == JsonValueKind.Object)
-            .GroupBy(p => p.GetProperty("source").GetProperty("repo").GetString()!)
+            .GroupBy(p => RepoOf(p.GetProperty("source")))
             .ToDictionary(g => g.Key, g => g.Select(p => p.GetProperty("source").GetProperty("sha").GetString()).Distinct().Single());
 
         Assert.Equal(LicenseOfRepo.Keys.Order(StringComparer.Ordinal), shaOfRepo.Keys.Order(StringComparer.Ordinal));

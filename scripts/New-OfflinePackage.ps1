@@ -57,9 +57,10 @@ function Invoke-Git {
 
 function Add-CompanionPlugins {
     param([string]$Plugin, [string]$Staging)
-    # Every marketplace entry with a github source is a companion plugin pinned by sha. Download that commit,
-    # copy only the entry's skill folders to plugins\<name>, give each folder a license file, and point the
-    # entry of the packaged marketplace.json at the local folder. Returns the VERSIONS.md rows.
+    # Every marketplace entry with a git-subdir source is a companion plugin pinned by sha. Download that commit,
+    # copy only the entry's skill folders (relative to the source path) to plugins\<name>, give each folder a
+    # license file, and point the entry of the packaged marketplace.json at the local folder. Returns the
+    # VERSIONS.md rows.
     $licensePattern = '^(LICENSE|LICENCE|COPYING)(\.(txt|md))?$'
     $marketplacePath = Join-Path $Plugin '.claude-plugin\marketplace.json'
     $marketplace = [System.IO.File]::ReadAllText($marketplacePath) | ConvertFrom-Json
@@ -68,17 +69,20 @@ function Add-CompanionPlugins {
     foreach ($entry in $marketplace.plugins) {
         $src = $entry.source
         if ($src -is [string]) { continue }
-        if ($src.source -ne 'github' -or "$($src.sha)" -notmatch '^[0-9a-f]{40}$') {
-            throw "Marketplace entry $($entry.name) cannot be packaged: it needs a github source pinned by a 40-hex sha."
+        if ($src.source -ne 'git-subdir' -or "$($src.url)" -notmatch '^https://github\.com/([^/]+/[^/]+)\.git$' -or
+            "$($src.sha)" -notmatch '^[0-9a-f]{40}$') {
+            throw "Marketplace entry $($entry.name) cannot be packaged: it needs a git-subdir source with a GitHub URL, pinned by a 40-hex sha."
         }
+        $repoName = ([regex]::Match($src.url, '^https://github\.com/([^/]+/[^/]+)\.git$')).Groups[1].Value
+        $subdir = ("$($src.path)" -replace '^\./', '').Trim('/') -replace '/', '\'
 
-        $key = "$($src.repo)@$($src.sha)"
+        $key = "$repoName@$($src.sha)"
         if (-not $downloads.ContainsKey($key)) {
             $index = $downloads.Count
             $zip = Join-Path $Staging "upstream-$index.zip"
             $dir = Join-Path $Staging "upstream-$index"
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            Invoke-WebRequest -UseBasicParsing -Uri "https://codeload.github.com/$($src.repo)/zip/$($src.sha)" -OutFile $zip
+            Invoke-WebRequest -UseBasicParsing -Uri "https://codeload.github.com/$repoName/zip/$($src.sha)" -OutFile $zip
             Expand-Archive -Path $zip -DestinationPath $dir
             Remove-Item $zip
             $root = @(Get-ChildItem -Directory -Path $dir)
@@ -91,21 +95,21 @@ function Add-CompanionPlugins {
         $target = Join-Path $Plugin "plugins\$($entry.name)"
         foreach ($skill in $entry.skills) {
             $relative = ($skill -replace '^\./', '') -replace '/', '\'
-            $from = Join-Path $upstream $relative
-            if (-not (Test-Path (Join-Path $from 'SKILL.md'))) { throw "$($src.repo) at $($src.sha) has no $skill/SKILL.md." }
+            $from = if ($subdir) { Join-Path (Join-Path $upstream $subdir) $relative } else { Join-Path $upstream $relative }
+            if (-not (Test-Path (Join-Path $from 'SKILL.md'))) { throw "$repoName at $($src.sha) has no $($src.path)/$skill/SKILL.md." }
             $to = Join-Path $target $relative
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $to) | Out-Null
             Copy-Item -Recurse -Path $from -Destination $to
             $own = @(Get-ChildItem -File -Path $to | Where-Object { $_.Name -match $licensePattern })
             if ($own.Count -eq 0) {
-                if (-not $repoLicense) { throw "$skill of $($src.repo) has no license file, and the repository root has none." }
+                if (-not $repoLicense) { throw "$skill of $repoName has no license file, and the repository root has none." }
                 Copy-Item -Path $repoLicense.FullName -Destination (Join-Path $to 'LICENSE')
             }
         }
 
         $entry.source = "./plugins/$($entry.name)"
         $skillNames = ($entry.skills | ForEach-Object { Split-Path -Leaf $_ }) -join ', '
-        $rows += "| $($entry.name) (companion plugin, $($entry.license)): $skillNames | $($src.sha.Substring(0, 7)) | $($src.repo) commit $($src.sha) |"
+        $rows += "| $($entry.name) (companion plugin, $($entry.license)): $skillNames | $($src.sha.Substring(0, 7)) | $repoName commit $($src.sha) |"
     }
 
     # Write without a byte order mark.
