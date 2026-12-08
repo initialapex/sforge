@@ -169,6 +169,9 @@ object in [oop-in-c.md](oop-in-c.md)):
 typedef struct stream {
     CyU3PDmaChannel channel;      /* SDK object: only the port or stream file touches it */
     stream_state_t state;
+    bool ep_configured;           /* one flag per resource, so stop can release exactly what exists */
+    bool channel_created;
+    bool gpif_running;
     uint32_t overruns;            /* counted, readable through a vendor request */
 } stream_t;
 
@@ -180,6 +183,33 @@ fw_status_t stream_stop(stream_t *self);                       /* idempotent: sa
 `CyU3PDmaChannelDestroy`), flushes the endpoints (`CyU3PUsbFlushEp`), and disables GPIF, and
 is called on reset, disconnect, `SETCONF(0)`, and before every `stream_start`. A stream that
 only knows how to start leaks channels on re-enumeration.
+
+Idempotent means it does every step in every state, not that it returns early when the
+state says "not streaming": the state can be wrong after a DMA error or a reset in the
+middle of `stream_start`. Track each resource (`channel_created`, `gpif_running`,
+`ep_configured`) and release whatever exists; a step with nothing to release is a no-op.
+
+```c
+fw_status_t stream_stop(stream_t *self)
+{
+    /* No early return on self->state: release whatever exists, in reverse order of start. */
+    if (self->gpif_running) {
+        (void)CyU3PGpifDisable(CyFalse);                 /* verify the name in your SDK */
+        self->gpif_running = false;
+    }
+    if (self->channel_created) {
+        (void)CyU3PDmaChannelAbort(&self->channel);
+        (void)CyU3PDmaChannelDestroy(&self->channel);
+        self->channel_created = false;
+    }
+    if (self->ep_configured) {
+        (void)CyU3PUsbFlushEp(STREAM_EP_IN);
+        self->ep_configured = false;
+    }
+    self->state = STREAM_IDLE;
+    return FW_OK;
+}
+```
 
 ## GPIF II
 

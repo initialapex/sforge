@@ -192,7 +192,9 @@ The ISR keyword spelling differs, so the macro is used in the vector definitions
   on the CPU clock setting (`CPUCS.CLKSPD`). Missing delays cause intermittent
   misconfiguration that looks random. Use the `SYNCDELAY` macro everywhere the TRM requires
   it (the "Synchronization Delay" section lists which registers), and do not remove them to
-  "clean up".
+  "clean up". The list names the byte counts as `EPxBCH:L` without saying whether x covers
+  EP0; `EP0BCH`/`EP0BCL` sit in the same 0xE6xx range, so put a `SYNCDELAY` after them
+  too. A spare delay costs a few cycles; a missing one costs a week.
 - **Register banks**: `using` (Keil) / `__using` (SDCC) gives an ISR its own bank so it need
   not save registers; one bank per priority level.
 

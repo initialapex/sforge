@@ -59,8 +59,10 @@ project before asking:
   `testing` skill). A project without a host test setup still gets the tests of the new
   code in the repository (a `tests/` folder with the templates' harness and the compile
   line), not a throwaway check; which build system runs them is an open point for the
-  developer. When the request also asks what is wrong with the existing code,
-  report those problems in the Review format below (ids, severities) before the new code.
+  developer. When the request also asks what is wrong with the existing code, that part
+  is a Review: read the checklist, go through its sections, and list every problem in the
+  Review format below (an `FW-xx` id and a severity on each line) in the reply itself, not
+  only in a design document, before describing the new code.
 - **Port**: move code to another MCU or SDK. Only the port layer (and board files)
   changes; read [references/hal-osal-ports.md](references/hal-osal-ports.md) and the
   platform file. If vendor calls appear in upper layers, that is the first thing to fix.
