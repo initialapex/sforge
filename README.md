@@ -46,12 +46,45 @@ claude plugin install sforge@sforge
 Then run `/sforge:setup --cli` once to download the sforge CLI, and `/sforge:setup` in each repository that
 should use sforge.
 
+### Companion plugins (third-party skills)
+
+The same marketplace lists three companion plugins. Each one links to skills of another repository at a
+pinned commit; nothing of them is copied into this repository.
+
+| Plugin | Skills | Source |
+| --- | --- | --- |
+| `sforge-skill-dev` | `skill-creator` | anthropics/skills, Apache-2.0 |
+| `sforge-web` | `frontend-design`, `webapp-testing` | anthropics/skills, Apache-2.0 |
+| `sforge-ui` | `extract-taste`, `baseline-ui`, `fixing-accessibility` | ibelick/skills, MIT |
+
+```
+claude plugin install sforge-skill-dev@sforge
+claude plugin install sforge-web@sforge
+claude plugin install sforge-ui@sforge
+```
+
+The skills are then called `sforge-web:frontend-design` and so on. If the same skills are installed from
+another marketplace as well (for example `example-skills`, `ui-skills`, or `cc-skills`), uninstall that copy
+so that each skill is listed once.
+
+To move a companion to a newer upstream commit (done by hand, on a branch):
+
+1. Pick the commit of the upstream repository and read the changes of the listed skill folders, their
+   licenses included.
+2. Set the new `sha` in every entry of that repository in `.claude-plugin/marketplace.json`.
+3. Set the same commit in that repository's section of `THIRD_PARTY_NOTICES.md`, and its license if it changed.
+4. Run `dotnet test tests\Sforge.Scripts.Tests`, install the plugin from the branch folder, and build the
+   offline package once to see that the skills still arrive.
+
 ### Offline (no GitHub access)
 
-Use the offline package `sforge-offline-v<version>.zip`, which contains the plugin, the CLI, and glab (the
-GitLab CLI, used when no `glab` is on PATH; its version is pinned in `tools\glab.json`). Extract it and
-run `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`; see the README inside the zip.
-Build a package with `scripts\New-OfflinePackage.ps1`.
+Use the offline package `sforge-offline-v<version>.zip`, which contains the plugin, the CLI, glab (the
+GitLab CLI, used when no `glab` is on PATH; its version is pinned in `tools\glab.json`), and the three
+companion plugins under `plugins\`. Extract it and run
+`powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`, which installs sforge and the companions
+with the same names as online; see the README inside the zip.
+Build a package with `scripts\New-OfflinePackage.ps1` (it downloads the pinned commits of the companions, so it
+needs GitHub access).
 
 ## Developing sforge: skill evals
 
