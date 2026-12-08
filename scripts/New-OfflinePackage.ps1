@@ -220,6 +220,8 @@ try {
     Set-Content -Path "$zip.sha256" -Value "$zipHash  $name.zip" -Encoding ASCII
 
     Write-Output "Built $zip"
+    # The line sforge release package reads to find and hash the package.
+    Write-Output "Package: $zip"
     Write-Output "Plugin $version ($commit), CLI $cliVersion$(if (-not $verified) { ' [unverified CLI]' }), $glabVersion$(if (-not $glabVerified) { ' [unverified glab]' })"
 }
 finally {
