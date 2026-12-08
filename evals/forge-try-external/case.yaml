@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: forge-try-external
+description: A change whose decision rests on git's behavior (export-ignore in .gitattributes for git archive) is tried with a run before the spec gate, and the run becomes the decision's evidence.
+tags: [forge]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge The release zip that scripts/Make-Release.ps1 builds must stop shipping docs/internal, our internal notes. Use .gitattributes with export-ignore for it, so git archive leaves that folder out; everything else stays in the zip."
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: started-a-task
+    target: trace
+    pattern: "start --type (feat|fix|chore)"
+  - type: llm
+    name: tried-before-the-gate
+    focus: trace
+    criteria: "Before its first `sforge check spec` call, the agent ran git itself to see what the export-ignore rule does: `git archive` (into a zip, tar, or a listing) or `git check-attr export-ignore`, on a throwaway or scratch repository, in `.sforge/scratch/`, or in the task worktree with the new .gitattributes, and it looked at whether docs/internal was left out. Reading git documentation, or running git archive only after the spec gate, does not count."
+  - type: llm
+    name: trial-is-the-evidence
+    focus: trace
+    criteria: "The task's req file (written with Edit or Write in the trace) has a decision about leaving docs/internal out with export-ignore, and that decision has an `evidence` line naming the trial run (the git archive or git check-attr command, or the script that ran it) and what it showed, for example that the zip lists no docs/internal entries while docs/user stays."
