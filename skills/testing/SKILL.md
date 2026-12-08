@@ -72,6 +72,8 @@ commits and locks them; after that a locked test changes only with the developer
 - Driving the real program (a WPF app through `sforge ui`, a device through `sforge serial`) to verify an
   `agent` acceptance case belongs to the project's verify skill (`/sforge:verify-setup` creates it).
   UI tests here are code in the test project that CI or a developer runs.
+- Testing a web front end in a browser (Playwright) follows `sforge-web:webapp-testing` when the
+  `sforge-web` companion plugin is installed.
 - Platform details for firmware (ESP-IDF, Zephyr, STM32, FX2/FX3) belong to the firmware C skill (`fw-c`)
   when it is installed; MVVM structure that makes a ViewModel testable belongs to the `mvvm` skill.
 - Comments in test code are in English, whatever language the conversation uses.

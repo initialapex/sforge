@@ -130,6 +130,8 @@ How to ask, what each direction changes, and how to record exceptions:
 - UI tests that drive the screens by AutomationId belong to the `testing` skill.
 - Specs, commit messages, and PR text follow the `writing` skill; UI text and the
   operation manual follow this one.
+- The visual design of a web front end follows `sforge-web:frontend-design` when the
+  `sforge-web` companion plugin is installed.
 - Logo, brand identity, illustration, and marketing graphics are out of scope.
 - Safety functions of machines (emergency stop, interlocks) follow the machine's safety
   requirements; a screen never replaces them.

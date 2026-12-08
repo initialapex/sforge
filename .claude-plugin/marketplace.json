@@ -1,6 +1,6 @@
 {
   "name": "sforge",
-  "description": "Marketplace for the sforge plugin",
+  "description": "Marketplace for the sforge plugin and its companion plugins of third-party skills",
   "owner": {
     "name": "Scott Chang"
   },
@@ -9,6 +9,57 @@
       "name": "sforge",
       "source": "./",
       "description": "Software forge: a spec-first, test-first workflow for Claude Code with worktree tasks, locked acceptance tests, verification evidence, and guard hooks for irreversible actions"
+    },
+    {
+      "name": "sforge-skill-dev",
+      "description": "Companion: skill-creator, for writing, testing, and improving skills (anthropics/skills, Apache-2.0)",
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills",
+        "sha": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/skill-creator"
+      ],
+      "homepage": "https://github.com/anthropics/skills",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "sforge-web",
+      "description": "Companion: frontend-design and webapp-testing, for web front ends (anthropics/skills, Apache-2.0)",
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills",
+        "sha": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/frontend-design",
+        "./skills/webapp-testing"
+      ],
+      "homepage": "https://github.com/anthropics/skills",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "sforge-ui",
+      "description": "Companion: extract-taste for design references, baseline-ui and fixing-accessibility for web pages (ibelick/skills, MIT)",
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "ibelick/skills",
+        "sha": "aa3806d9817883d1c9d7a0a31d14d22d2da06571"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/extract-taste",
+        "./skills/baseline-ui",
+        "./skills/fixing-accessibility"
+      ],
+      "homepage": "https://github.com/ibelick/skills",
+      "license": "MIT"
     }
   ]
 }
