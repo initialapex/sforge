@@ -66,6 +66,7 @@ One or two sentences in your own words: the problem to solve or the outcome want
 |---------|-------|--------|
 | frontmatter | `phase` | `spec`, `target`, `implement`, `verify`, `integrate`, `pr`. Change it only with `sforge phase set <phase>` |
 | Decisions | `by` | `developer` (class B, the developer answered) or `agent` (an implementation choice worth keeping) |
+| Decisions | `evidence` | optional, except for a decision that rests on how an outside program behaves (Claude Code, git, gh or glab, a compiler or SDK, an installer): then the trial run that showed it, as the command and what it printed or did (spec gate, step 1). Documentation and memory are not evidence for such a decision |
 | Acceptance | entry name | the case id `<feature>.<case>`, for example `device-list.reconnect-refresh` (T4-2). The same id tags the tests and appears in the feature map and the PR |
 | Acceptance | `level` | `auto` (unit or integration test), `agent` (the agent drives the real program), `manual` (only a person can act or see; list what the agent observes meanwhile) |
 | Acceptance | `review` | `no`, `needed` (the case meets a low-confidence condition and waits for the developer), `done` (the developer reviewed it) |
