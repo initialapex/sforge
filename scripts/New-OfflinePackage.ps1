@@ -118,7 +118,8 @@ function Add-CompanionPlugins {
     return $rows
 }
 
-$commit = (Invoke-Git rev-parse --short $Ref).Trim()
+# Peel the ref to its commit: an annotated tag has its own object id.
+$commit = (Invoke-Git rev-parse --short "$Ref^{commit}").Trim()
 $pluginJson = (Invoke-Git show "${Ref}:.claude-plugin/plugin.json") -join "`n" | ConvertFrom-Json
 $version = $pluginJson.version
 $tags = @(Invoke-Git tag --points-at $Ref)
