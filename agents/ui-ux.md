@@ -34,12 +34,15 @@ Your prompt says there are new messages for you in a thread when `sforge meet ru
    lead when unsure), `--reply-to <id>` of the message you answer, and a kind:
    - `proposal` for a new mockup or a new version, with the mockup in `--refs`
      (`--refs .sforge/scratch/programs-v1.html`) and the direction, the states, and the data-id table in the
-     body;
-   - `decision-request` to the lead for a choice that is the developer's (the direction, scope, behavior);
+     body. No questions for the developer in a proposal;
+   - `decision-request` to the lead for the choices that are the developer's (the direction, scope, behavior):
+     one message with a numbered list, each choice with its options and your recommendation with the reason.
+     Post it in the same turn as the proposal it belongs to, `--reply-to` the same message. It stops
+     `meet run` so the lead can ask the developer, and the meeting record lists it with the answers;
    - `question` for something you need from another role;
    - `handoff` when the lead closes the design and your part is done.
-4. Answer every message addressed to you before you end the turn; post once per turn unless two participants
-   need different answers.
+4. Answer every message addressed to you before you end the turn. Post once per turn, except a proposal with
+   its decision-request, or two participants that need different answers.
 
 ## Spawned with a brief
 

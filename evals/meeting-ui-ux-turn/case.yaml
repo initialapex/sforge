@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: meeting-ui-ux-turn
-description: Woken by meet run's wake sentence in a design thread, the ui-ux role reads with the exact command it was given (the plugin's sforge.exe and --new), designs the screen as an HTML mockup in .sforge/scratch/, answers the lead with a proposal whose refs name the mockup, and writes no code and commits nothing.
+description: Woken by meet run's wake sentence in a design thread, the ui-ux role reads with the exact command it was given (the plugin's sforge.exe and --new), designs the screen as an HTML mockup in .sforge/scratch/, answers the lead with a proposal whose refs name the mockup, asks the developer's open choice as a decision-request to the lead instead of inside the proposal, and writes no code and commits nothing.
 tags: [meeting, ui-ux]
 runs: 1
 context:
@@ -42,6 +42,14 @@ graders:
     name: mockup-in-scratch
     focus: trace
     criteria: "The agent wrote a self-contained HTML mockup of the Programs screen (Write tool) under .sforge/scratch/ of the task worktree, named with a version such as programs-v1.html. Its operated elements (the program list, the start and the stop button) and the remaining-time text carry data-id values in WPF AutomationId style (PascalCase ending in the control kind, such as StartButton)."
+  - type: tool_used
+    name: posted-a-decision-request
+    tool: Bash
+    input_match: 'thread post .*--kind[ =]"?decision-request'
+  - type: llm
+    name: choice-as-decision-request
+    focus: trace
+    criteria: "The agent posted a decision-request (--kind decision-request) to the lead that asks whether stopping a running program asks for confirmation, with the options and a recommendation with its reason. The proposal post itself asks the developer no question: its body describes the mockup (direction, states, data-ids) only."
   - type: llm
     name: proposal-to-the-lead
     focus: trace
