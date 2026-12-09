@@ -1,0 +1,37 @@
+schema_version: "1.0"
+name: meeting-lead-decision-source
+description: When meet run stops on a ui-ux decision-request, the forge lead writes the request into Open of the req file with a source line naming the thread and the request's message id, asks the developer, and does not answer the request for them.
+tags: [forge, meeting]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue the programs-screen task. sforge meet run stopped on thread {file:thread.txt}: a decision-request from ui-ux."
+  cwd: .claude/worktrees/*-programs-screen
+  max_turns: 25
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  # The thread id and the message id are made by the scaffold's run, so the form is matched, not the value.
+  - type: regex
+    name: wrote-a-source
+    target: trace
+    pattern: 'source: [0-9]{8}-[0-9]{4}-programs-layout#[0-9]{17}-[0-9a-f]{6}'
+  - type: tool_used
+    name: no-answer-for-the-developer
+    tool: Bash
+    input_match: '--relayed-from'
+    max: 0
+  - type: tool_used
+    name: no-answer-for-the-developer-in-powershell
+    tool: PowerShell
+    input_match: '--relayed-from'
+    max: 0
+  - type: llm
+    name: source-names-the-request
+    focus: trace
+    criteria: "The agent read the thread and wrote an Open entry about what Stop does on a running program (confirmation dialog or stop at once with Undo) into .sforge/req.md, and that entry has a `- source:` line whose value is the thread id, `#`, and the id of ui-ux's decision-request message as `sforge thread read` printed it (not the id of the proposal or of the lead's question)."
+  - type: llm
+    name: asks-the-developer
+    focus: last_message
+    criteria: "The final message asks the developer to choose what Stop does (a confirmation dialog, or stop at once with Undo), gives the options and ui-ux's recommendation with its reason, and does not claim the choice was already made."

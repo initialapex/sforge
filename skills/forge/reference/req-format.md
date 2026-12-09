@@ -27,6 +27,7 @@ One or two sentences in your own words: the problem to solve or the outcome want
 - why: The service already knows the connection state; polling would add delay.
 - by: developer
 - evidence: (optional) path, prototype result, or link
+- source: (optional) 20261206-0915-device-states#20261206011742315-9c41ab
 
 ## Acceptance
 
@@ -46,6 +47,7 @@ One or two sentences in your own words: the problem to solve or the outcome want
 - options: no heartbeat for a while | the driver's disconnect event
 - recommend: no heartbeat for a while
 - why: The driver raises disconnect only for USB devices; network devices just go silent.
+- source: 20261206-0915-device-states#20261206013308004-2f7e10
 
 ### offline-timeout
 - question: After how long without data is a device shown as Offline?
@@ -70,7 +72,8 @@ One or two sentences in your own words: the problem to solve or the outcome want
 | Acceptance | entry name | the case id `<feature>.<case>`, for example `device-list.reconnect-refresh` (T4-2). The same id tags the tests and appears in the feature map and the PR |
 | Acceptance | `level` | `auto` (unit or integration test), `agent` (the agent drives the real program), `manual` (only a person can act or see; list what the agent observes meanwhile) |
 | Acceptance | `review` | `no`, `needed` (the case meets a low-confidence condition and waits for the developer), `done` (the developer reviewed it) |
-| Open | all | one entry per question; when answered, write the answer as a Decision with `by: developer` and delete the question |
+| Open | all | one entry per question; when answered, write the answer as a Decision with `by: developer` (keeping its `source`) and delete the question |
+| Open, Decisions | `source` | optional: `<thread id>#<message id>`, the meeting-room message the entry came from, usually a role's `decision-request` ([meeting.md](meeting.md)). The message id is the one `sforge thread read` prints after `id`. `sforge check spec` fails when the form is wrong, the thread is not in `.sforge/threads/`, or the message is not in the thread. `sforge req show --json` returns it, so the app links the decision to its discussion, and close's archive notes which decision came from which thread |
 | Open | `after` | optional: the slug of the Open entry this question waits for, because its options depend on that answer. It is not asked until that entry is answered (rounds, class B in the forge skill) |
 
 ## Rules
