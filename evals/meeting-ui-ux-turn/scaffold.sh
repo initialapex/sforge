@@ -24,4 +24,4 @@ sed -i 's/^<!-- One or two sentences: the problem to solve or the outcome wanted
 thread=$("$SFORGE" thread open --topic "Programs screen layout" --slug programs-layout --with ui-ux --yes --json | sed -n 's/^ *"id": "\([^"]*\)".*/\1/p' | head -1)
 test -n "$thread"
 printf '%s\n' "$thread" > "$work/thread.txt"
-"$SFORGE" thread post "$thread" --to ui-ux --body "Please design the Programs screen described in Goal of .sforge/req.md: a mockup the developer can accept. The settings screen (src/Oven/Views/SettingsView.xaml) shows the current look. Answer me with your proposal." > /dev/null
+"$SFORGE" thread post "$thread" --to ui-ux --body "Please design the Programs screen described in Goal of .sforge/req.md: a mockup the developer can accept. The settings screen (src/Oven/Views/SettingsView.xaml) shows the current look. Whether stopping a running program asks for confirmation is the developer's call, not decided yet. Answer me with your proposal." > /dev/null
