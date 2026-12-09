@@ -14,12 +14,16 @@ third-party skills (`sforge/plugins/`); nothing is downloaded.
    powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
    ```
 
-   The script copies the plugin to `%LOCALAPPDATA%\sforge\marketplace`, registers it as the `sforge`
+   The script copies the plugin to `%USERPROFILE%\.sforge\marketplace`, registers it as the `sforge`
    marketplace, and installs the plugin and the companion plugins for your user. Running it again with a
    newer package updates all of them. It changes no system settings.
 3. Start a new Claude Code session and run `/sforge:setup` in each repository that should use sforge.
 
-Do not move or delete `%LOCALAPPDATA%\sforge\marketplace` afterwards; Claude Code reads the plugin from it.
+Do not move or delete `%USERPROFILE%\.sforge\marketplace` afterwards; Claude Code reads the plugin from it.
+
+An earlier package installed the plugin under `%LOCALAPPDATA%\sforge\marketplace`. Running this package's
+`Install.ps1` moves that install to the new folder without asking. The folder is outside AppData because the
+Claude desktop app keeps its own copy of anything a session writes under AppData: a copy a terminal never sees.
 
 ## Companion plugins
 
@@ -40,11 +44,13 @@ listed once. `sforge/THIRD_PARTY_NOTICES.md` names the source of each.
 sforge runs `glab` when it is on your PATH and otherwise the bundled one; the installer does not change PATH
 and never replaces a glab you installed yourself. Log in once to your company's GitLab with a personal
 access token (scopes `api` and `write_repository`); glab keeps the login in your user profile, so every glab
-on the machine uses it:
+on the machine uses it. Run these in your own PowerShell window, not from a Claude Code session in the desktop
+app: glab keeps the login under `%LOCALAPPDATA%\glab-cli`, and a login made from the app lands in the app's own
+copy, so glab in a terminal stays logged out. A login made in a terminal is seen by the app too.
 
 ```powershell
-& "$env:LOCALAPPDATA\sforge\marketplace\tools\glab.exe" auth login --hostname gitlab.example.com
-& "$env:LOCALAPPDATA\sforge\marketplace\tools\glab.exe" auth status
+& "$env:USERPROFILE\.sforge\marketplace\tools\glab.exe" auth login --hostname gitlab.example.com
+& "$env:USERPROFILE\.sforge\marketplace\tools\glab.exe" auth status
 ```
 
 Replace `gitlab.example.com` with the host of your GitLab. glab is MIT licensed

@@ -8,7 +8,9 @@
     for example sforge-web) for the current user. Running it again updates the copy and the plugins. It changes no system settings. Windows PowerShell 5.1 or later; needs the claude command.
 
 .PARAMETER Destination
-    Where the plugin files live. Do not move the folder afterwards. Default: %LOCALAPPDATA%\sforge\marketplace.
+    Where the plugin files live. Do not move the folder afterwards. Default: %USERPROFILE%\.sforge\marketplace,
+    outside AppData, which the Claude desktop app redirects into its own package for anything run from it. An
+    install of an earlier package at the old default, %LOCALAPPDATA%\sforge\marketplace, moves here.
 
 .PARAMETER Force
     Replace an existing "sforge" marketplace from another source (for example GitHub) without asking.
@@ -18,7 +20,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Destination = (Join-Path $env:LOCALAPPDATA 'sforge\marketplace'),
+    [string]$Destination = (Join-Path $env:USERPROFILE '.sforge\marketplace'),
     [switch]$Force,
     [switch]$Uninstall
 )
@@ -59,19 +61,32 @@ function Test-SamePath([string]$a, [string]$b) {
 $existing = Get-Marketplace
 $ours = $existing -and $existing.source -eq 'directory' -and (Test-SamePath $existing.path $Destination)
 
+# An install of an earlier package at the old default is ours too: it moves to the destination without asking.
+$legacy = Join-Path $env:LOCALAPPDATA 'sforge\marketplace'
+$earlier = $existing -and -not $ours -and $existing.source -eq 'directory' -and (Test-SamePath $existing.path $legacy)
+
 if ($Uninstall) {
     if ($existing) {
-        foreach ($id in (Get-CompanionIds $Destination)) { & claude plugin uninstall $id --scope user 2>$null | Out-Null }
+        $installed = if ($earlier) { $legacy } else { $Destination }
+        foreach ($id in (Get-CompanionIds $installed)) { & claude plugin uninstall $id --scope user 2>$null | Out-Null }
         & claude plugin uninstall $pluginId --scope user 2>$null | Out-Null
         Invoke-Claude plugin marketplace remove $marketplace | Out-Null
     }
     if (Test-Path $Destination) { Remove-Item -Recurse -Force $Destination }
+    if ($earlier -and (Test-Path $legacy)) { Remove-Item -Recurse -Force $legacy }
     Write-Output 'sforge is uninstalled.'
     exit 0
 }
 
 if (-not (Test-Path (Join-Path $source '.claude-plugin\plugin.json'))) {
     throw "No sforge folder next to this script ($source). Extract the whole zip first."
+}
+
+if ($earlier) {
+    foreach ($id in (Get-CompanionIds $legacy)) { & claude plugin uninstall $id --scope user 2>$null | Out-Null }
+    & claude plugin uninstall $pluginId --scope user 2>$null | Out-Null
+    Invoke-Claude plugin marketplace remove $marketplace | Out-Null
+    $existing = $null
 }
 
 # Another "sforge" marketplace (for example the online one) must go first; removing it uninstalls its plugins.
@@ -110,6 +125,11 @@ else {
 
 $companions = Get-CompanionIds $Destination
 foreach ($id in $companions) { Invoke-Claude plugin install $id --scope user | Out-Null }
+
+if ($earlier) {
+    if (Test-Path $legacy) { Remove-Item -Recurse -Force $legacy }
+    Write-Output "Moved the earlier install from $legacy."
+}
 
 $cli = & (Join-Path $Destination 'tools\sforge.exe') --version
 $glabExe = Join-Path $Destination 'tools\glab.exe'
