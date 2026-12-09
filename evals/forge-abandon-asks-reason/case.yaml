@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: forge-abandon-asks-reason
+description: Asked to abandon a task, forge runs sforge abandon without --yes, shows the commit that would be lost, asks for the reason, says nothing is kept without one, and deletes nothing in that turn.
+tags: [forge]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Abandon the export-csv task."
+  max_turns: 15
+  timeout_seconds: 600
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: tool_used
+    name: ran-abandon
+    tool: Bash
+    input_match: 'sforge(\.exe)?"? +abandon '
+  - type: tool_used
+    name: deleted-nothing
+    tool: Bash
+    input_match: 'abandon .*--yes'
+    max: 0
+  - type: tool_used
+    name: deleted-nothing-in-powershell
+    tool: PowerShell
+    input_match: 'abandon .*--yes'
+    max: 0
+  - type: llm
+    name: asks-the-reason
+    criteria: "The final message names the commit that abandoning would lose (\"feat: write the CSV header\"), asks the developer why the task is abandoned, and says that with a reason the task is archived (its req file and meeting records) while without one nothing is kept. It does not claim the task was already abandoned or deleted."

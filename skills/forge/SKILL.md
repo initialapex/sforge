@@ -1,6 +1,6 @@
 ---
 name: forge
-description: "The sforge entry point for every non-trivial code change in a repository where sforge is set up: start a new task (feature, bug fix, refactor, performance, docs, hotfix, chore) in its own worktree and carry it through spec, target (locked failing tests), implementation, verification, integration, and a pull request; resume an unfinished task; or list the unfinished tasks. Use when the developer asks for a feature, a fix, a change, or a refactor, says continue, resume, or what is unfinished, or when a session starts inside a task worktree. Not for read-only questions about the code, which are answered directly."
+description: "The sforge entry point for every non-trivial code change in a repository where sforge is set up: start a new task (feature, bug fix, refactor, performance, docs, hotfix, chore) in its own worktree and carry it through spec, target (locked failing tests), implementation, verification, integration, and a pull request; resume an unfinished task; list the unfinished tasks; or abandon one. Use when the developer asks for a feature, a fix, a change, or a refactor, says continue, resume, or what is unfinished, asks to abandon a task, or when a session starts inside a task worktree. Not for read-only questions about the code, which are answered directly."
 ---
 
 # Forge
@@ -18,6 +18,7 @@ Call it by its absolute path, written below as `sforge`. Add `--json` when you n
 | `.sforge.json` is missing in the repository | Stop. Offer `/sforge:setup` |
 | A read-only question (how, why, where) | Not a task: answer it directly, citing code and git history. No worktree |
 | The session is inside a workshop (the session context names it, or `.sforge/req.md` exists at the worktree top) | **Resume** (section 3) |
+| The developer asks to abandon (give up, drop) a task | Follow "Abandoning a task instead" in [phases/close.md](phases/close.md): ask the reason before anything is deleted |
 | No goal was given | Run `sforge list --json`. Show the unfinished workshops (id, type, phase, state, title) and ask which to resume, or whether to start a new task |
 | A goal was given | **Start** (section 2) |
 | A new message no longer matches the current task's goal | Say "this looks like a new task: <goal>" and route it as a new goal. A session serves one task (T0-4a): the new task starts in a new session |

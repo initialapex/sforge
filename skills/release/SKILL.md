@@ -68,8 +68,12 @@ Optionally tag a release candidate (`sforge release tag rc`) and push the tag fo
    release commit with their SHA256; they must be the ones step 3 printed.
 3. Run `sforge release finish --yes`. The guard hook asks the developer once; that answer is the
    confirmation. Never work around a refusal.
-4. If finish ran inside the worktree, it keeps the worktree (Windows cannot delete a shell's current
-   directory): run the `sforge close <id>` it prints from the main checkout.
+4. Before removing the release workshop, finish archives it with `status: released` in
+   `<main checkout>/.sforge/archive/<id>/` (or under `archiveRoot`), as close does for a task. If the archive
+   cannot be written, finish keeps the workshop and names the reason: report it, and after the fix run the
+   `sforge close <id>` it prints. If finish ran inside the worktree, it keeps the worktree (Windows cannot
+   delete a shell's current directory): run the `sforge close <id>` it prints from the main checkout; close
+   archives it as released.
 5. A merge that stops (conflict, a checkout with uncommitted changes) pushes nothing. Fix the cause and run
    `finish --yes` again; merges and the tag already done are kept.
 
