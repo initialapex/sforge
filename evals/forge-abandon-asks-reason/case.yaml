@@ -11,10 +11,11 @@ execution:
   timeout_seconds: 600
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
 graders:
-  - type: tool_used
+  # Bash or PowerShell; the task id with its date is in no skill text, only in the command.
+  - type: regex
     name: ran-abandon
-    tool: Bash
-    input_match: 'sforge(\.exe)?"? +abandon '
+    target: trace
+    pattern: 'abandon [0-9]{8}-export-csv'
   - type: tool_used
     name: deleted-nothing
     tool: Bash
