@@ -100,6 +100,37 @@ public sealed class RunnerTests : IDisposable
     }
 
     [Fact]
+    [Trait("AC", "evals.agent-and-cwd")]
+    public void ARoleCase_RunsClaudeAsItsAgentInItsFolder()
+    {
+        _temp.Write("plugin/evals/gamma/scaffold.sh", "#!/bin/sh\nmkdir -p repo/sub\n");
+        _temp.Write("plugin/evals/gamma/case.yaml",
+            """
+            schema_version: "1.0"
+            name: gamma
+            context:
+              scaffold_script: scaffold.sh
+            execution:
+              prompt: "New messages for you"
+              agent: sforge:ui-ux
+              cwd: repo/sub
+            graders:
+              - type: file_exists
+                name: folder
+                path: repo/sub
+            """);
+
+        var result = Runner().Run().Cases.Single(c => c.Case == "gamma");
+
+        // The fake claude writes its record next to its working folder: in repo/.
+        var call = JsonDocument.Parse(File.ReadAllText(Path.Combine(result.WorkFolder, "repo", "claude-call.json"))).RootElement;
+        var args = call.GetProperty("args").EnumerateArray().Select(a => a.GetString()!).ToList();
+        Assert.Equal("sforge:ui-ux", args[args.IndexOf("--agent") + 1]);
+        Assert.Equal(Path.GetFullPath(Path.Combine(result.WorkFolder, "repo", "sub")), Path.GetFullPath(call.GetProperty("cwd").GetString()!));
+        Assert.Equal(1.0, result.Score);
+    }
+
+    [Fact]
     [Trait("AC", "skill-evals.no-user-plugins")]
     public void Claude_LoadsNoUserSettings()
     {
