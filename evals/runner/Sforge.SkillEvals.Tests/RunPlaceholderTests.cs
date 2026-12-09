@@ -33,11 +33,17 @@ public sealed class RunPlaceholderTests : IDisposable
         public (string Answer, double CostUsd) Ask(string prompt) => throw new InvalidOperationException("no llm grader here");
     }
 
+    private const string WakeSentence = "New messages for you in thread t: run {plugin}/tools/sforge.exe thread read t --new";
+
     /// <summary>One case "role" whose scaffold makes <paramref name="folders"/> and that starts in <paramref name="cwd"/>.</summary>
-    private CaseResult Run(string cwd, params string[] folders)
+    private CaseResult Run(string cwd, params string[] folders) => RunWith(cwd, WakeSentence, string.Empty, folders);
+
+    /// <summary>As above, with its own prompt and more scaffold lines.</summary>
+    private CaseResult RunWith(string cwd, string prompt, string scaffold, params string[] folders)
     {
         var runs = Path.Combine(_temp.Path, "runs");
-        _temp.Write("plugin/evals/role/scaffold.sh", "#!/bin/sh\n" + string.Join("\n", folders.Select(f => $"mkdir -p {f}")) + "\n");
+        _temp.Write("plugin/evals/role/scaffold.sh",
+            "#!/bin/sh\n" + string.Join("\n", folders.Select(f => $"mkdir -p {f}")) + "\n" + scaffold);
         _temp.Write("plugin/evals/role/case.yaml",
             $$"""
             schema_version: "1.0"
@@ -45,7 +51,7 @@ public sealed class RunPlaceholderTests : IDisposable
             context:
               scaffold_script: scaffold.sh
             execution:
-              prompt: "New messages for you in thread t: run {plugin}/tools/sforge.exe thread read t --new"
+              prompt: "{{prompt}}"
               agent: sforge:ui-ux
               cwd: "{{cwd}}"
               env:
@@ -104,5 +110,26 @@ public sealed class RunPlaceholderTests : IDisposable
         Assert.Contains("b-task", result.Error);
         Assert.False(File.Exists(CallFile));
         Assert.Equal(0, result.Score);
+    }
+
+    [Fact]
+    [Trait("AC", "evals.prompt-plugin-and-cwd-pattern")]
+    public void AFilePlaceholder_TakesWhatTheScaffoldWrote()
+    {
+        var result = RunWith("repo", "New messages for you in thread {file:thread.txt}: run it", "printf '20261209-1345-layout\\n' > thread.txt\n", "repo");
+
+        Assert.Null(result.Error);
+        var prompt = JsonDocument.Parse(File.ReadAllText(CallFile)).RootElement.GetProperty("stdin").GetString()!;
+        Assert.Contains("New messages for you in thread 20261209-1345-layout: run it", prompt);
+    }
+
+    [Fact]
+    [Trait("AC", "evals.prompt-plugin-and-cwd-pattern")]
+    public void AFilePlaceholder_WithoutTheFile_FailsTheCaseWithoutClaude()
+    {
+        var result = RunWith("repo", "thread {file:thread.txt}", string.Empty, "repo");
+
+        Assert.Contains("{file:thread.txt}", result.Error);
+        Assert.False(File.Exists(CallFile));
     }
 }
