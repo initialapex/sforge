@@ -125,8 +125,14 @@ public sealed class SuiteRunner(RunnerOptions options, IJudge judge)
             }
 
             var claudeEnvironment = new Dictionary<string, string>(evalCase.Env) { [LessonsVariable] = lessons };
-            var start = evalCase.WorkingFolder is null ? work : Path.GetFullPath(Path.Combine(work, evalCase.WorkingFolder));
-            var claude = Processes.Run(Options.Claude.Program, ClaudeArguments(evalCase), start, claudeEnvironment, evalCase.Prompt,
+            var (start, cwdProblem) = StartFolder(work, evalCase.WorkingFolder);
+            if (start is null)
+            {
+                return new CaseResult(evalCase.Name, 0, 0, [], string.Empty, cwdProblem, work);
+            }
+
+            var prompt = evalCase.Prompt.Replace("{plugin}", Options.PluginFolder.Replace('\\', '/'), StringComparison.Ordinal);
+            var claude = Processes.Run(Options.Claude.Program, ClaudeArguments(evalCase), start, claudeEnvironment, prompt,
                 TimeSpan.FromSeconds(evalCase.TimeoutSeconds));
             File.WriteAllText(Path.Combine(Options.OutputFolder, "traces", traceName + ".jsonl"), claude.Output);
             var trace = TraceParser.Parse(claude.Output);
@@ -146,6 +152,33 @@ public sealed class SuiteRunner(RunnerOptions options, IJudge judge)
                 TryDelete(runFolder);
             }
         }
+    }
+
+    /// <summary>
+    /// The folder claude starts in: the work folder, or execution.cwd under it. A segment of cwd may hold one
+    /// <c>*</c> (a task worktree's name carries the date); after the scaffold it must match exactly one folder.
+    /// </summary>
+    internal static (string? Folder, string? Problem) StartFolder(string work, string? cwd)
+    {
+        if (cwd is null)
+        {
+            return (work, null);
+        }
+
+        var folders = new List<string> { work };
+        foreach (var segment in cwd.Split(['/', '\\'],StringSplitOptions.RemoveEmptyEntries))
+        {
+            folders = segment.Contains('*', StringComparison.Ordinal)
+                ? folders.SelectMany(f => Directory.Exists(f) ? Directory.GetDirectories(f, segment) : []).ToList()
+                : folders.Select(f => Path.Combine(f, segment)).ToList();
+        }
+
+        folders = folders.Where(Directory.Exists).Select(Path.GetFullPath).ToList();
+        return folders.Count == 1
+            ? (folders[0], null)
+            : (null, folders.Count == 0
+                ? $"execution.cwd {cwd} matches no folder after the scaffold"
+                : $"execution.cwd {cwd} matches {folders.Count} folders: " + string.Join(", ", folders.Select(f => Path.GetRelativePath(work, f))));
     }
 
     private List<string> ClaudeArguments(EvalCase evalCase)
