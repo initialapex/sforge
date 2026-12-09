@@ -125,7 +125,8 @@ public sealed class SuiteRunner(RunnerOptions options, IJudge judge)
             }
 
             var claudeEnvironment = new Dictionary<string, string>(evalCase.Env) { [LessonsVariable] = lessons };
-            var claude = Processes.Run(Options.Claude.Program, ClaudeArguments(evalCase), work, claudeEnvironment, evalCase.Prompt,
+            var start = evalCase.WorkingFolder is null ? work : Path.GetFullPath(Path.Combine(work, evalCase.WorkingFolder));
+            var claude = Processes.Run(Options.Claude.Program, ClaudeArguments(evalCase), start, claudeEnvironment, evalCase.Prompt,
                 TimeSpan.FromSeconds(evalCase.TimeoutSeconds));
             File.WriteAllText(Path.Combine(Options.OutputFolder, "traces", traceName + ".jsonl"), claude.Output);
             var trace = TraceParser.Parse(claude.Output);
@@ -167,6 +168,11 @@ public sealed class SuiteRunner(RunnerOptions options, IJudge judge)
         if (evalCase.Model is not null)
         {
             arguments.AddRange(["--model", evalCase.Model]);
+        }
+
+        if (evalCase.Agent is not null)
+        {
+            arguments.AddRange(["--agent", evalCase.Agent]);
         }
 
         if (evalCase.AppendSystemPrompt is not null)
