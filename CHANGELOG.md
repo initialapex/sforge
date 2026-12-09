@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.2.0 (2026-12-09)
+
+It pins sforge CLI 0.2.0 (#23, #25, #27).
+
+### Features
+
+- The ui-ux role and the lead's meeting room: the lead opens a design thread, `sforge meet run` wakes ui-ux in the background, ui-ux answers with an HTML mockup in `.sforge/scratch/` and asks the developer's choices as decision-requests, and the lead writes the accepted design into the req file (#24, #28)
+- The task archive: `close` keeps the req file, the meeting records, and the mockups in `.sforge/archive/<id>/`; abandoning a task asks for the reason together with the confirmation (#26)
+
+### Fixes
+
+- Name the tagged commit in the offline package (#21)
+- Install the marketplace under `%USERPROFILE%\.sforge`, and log glab in outside the desktop app (#22)
+
 ## v0.1.0 (2026-12-08)
 
 The first release. It pins sforge CLI 0.1.0-alpha6.

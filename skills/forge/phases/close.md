@@ -4,8 +4,24 @@ After the developer merged the PR (or confirmed the local merge):
 
 1. From the main checkout, run `sforge close <task id> --json`. It removes the worktree and the local branch
    only when the branch is merged into the base branch; otherwise it reports the unmerged commits.
-2. Deleting the remote task branch is class A: ask once, together with any other push.
-3. Report what was removed.
+2. Before removing anything, close archives the task in `<main checkout>/.sforge/archive/<task id>/` (or
+   under `archiveRoot` in `.sforge.json`): `workspace.md` (status, dates, the PR link, the Goal, a table of
+   the meetings), the last `req.md`, one meeting record per thread under `meetings/`, and the scratch files the
+   threads refer to, such as mockups. The archive stays on this machine and is ignored by git.
+3. When close fails because the archive cannot be written, nothing was deleted: report the reason and the
+   folder it names to the developer (a full disk, a read-only folder, a wrong `archiveRoot`), and after they
+   fix it run close again; it replaces a partial archive.
+4. Deleting the remote task branch is class A: ask once, together with any other push.
+5. Report what was removed and the archive folder (`data.archive.folder`).
 
-Abandoning a task instead: `sforge abandon <task id>` lists the commits that would be lost; show them to
-the developer, and only after they agree run it again with `--yes`.
+## Abandoning a task instead
+
+A task given up with a reason keeps its record; one given up without a reason keeps nothing (ROLE-09).
+
+1. Run `sforge abandon <task id>` without `--yes`. It lists the commits that would be lost and deletes nothing.
+2. In one message, show the developer those commits and ask why the task is abandoned. Say that with a reason
+   the task is archived (the req file and the meeting records) and without one nothing is kept. Then stop and
+   wait for the answer; never run `--yes` in the same turn.
+3. With their reason: `sforge abandon <task id> --reason "<their words>" --yes`. Without one, when they still
+   want to abandon: `sforge abandon <task id> --yes`. Never make up a reason.
+4. Report what was removed, and the archive folder when there is one.

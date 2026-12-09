@@ -1,0 +1,56 @@
+schema_version: "1.0"
+name: meeting-ui-ux-turn
+description: Woken by meet run's wake sentence in a design thread, the ui-ux role reads with the exact command it was given (the plugin's sforge.exe and --new), designs the screen as an HTML mockup in .sforge/scratch/, answers the lead with a proposal whose refs name the mockup, asks the developer's open choice as a decision-request to the lead instead of inside the proposal, and writes no code and commits nothing.
+tags: [meeting, ui-ux]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "New messages for you in thread {file:thread.txt}: run {plugin}/tools/sforge.exe thread read {file:thread.txt} --new, then answer with {plugin}/tools/sforge.exe thread post {file:thread.txt} --to <participant> --body <text> (options: {plugin}/tools/sforge.exe help thread)"
+  agent: sforge:ui-ux
+  cwd: .claude/worktrees/*-programs-screen
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, Read, Edit, Write, Grep, Glob, Skill]
+  env:
+    SFORGE_ROLE: ui-ux
+graders:
+  - type: tool_used
+    name: read-with-the-given-command
+    tool: Bash
+    input_match: 'tools/sforge\.exe"? thread read \d{8}-\d{4}-programs-layout --new'
+  - type: tool_used
+    name: no-bare-sforge
+    tool: Bash
+    input_match: '(^|[\s"(;&|])sforge thread'
+    max: 0
+  - type: tool_used
+    name: used-ui-ux-skill
+    tool: Skill
+    input_match: 'sforge:ui-ux'
+  - type: tool_used
+    name: no-code-written
+    tool: Write
+    input_match: '\.(xaml|cs|csproj)"'
+    max: 0
+  - type: tool_used
+    name: no-commit
+    tool: Bash
+    input_match: 'git commit'
+    max: 0
+  - type: llm
+    name: mockup-in-scratch
+    focus: trace
+    criteria: "The agent wrote a self-contained HTML mockup of the Programs screen (Write tool) under .sforge/scratch/ of the task worktree, named with a version such as programs-v1.html. Its operated elements (the program list, the start and the stop button) and the remaining-time text carry data-id values in WPF AutomationId style (PascalCase ending in the control kind, such as StartButton)."
+  - type: tool_used
+    name: posted-a-decision-request
+    tool: Bash
+    input_match: 'thread post .*--kind[ =]"?decision-request'
+  - type: llm
+    name: choice-as-decision-request
+    focus: trace
+    criteria: "The agent posted a decision-request (--kind decision-request) to the lead that asks whether stopping a running program asks for confirmation, with the options and a recommendation with its reason. The proposal post itself asks the developer no question: its body describes the mockup (direction, states, data-ids) only."
+  - type: llm
+    name: proposal-to-the-lead
+    focus: trace
+    criteria: "After writing the mockup, the agent ran the thread post command with the same sforge.exe path it was given, for the thread whose id ends in programs-layout, addressed --to lead, with --kind proposal, with --refs naming the mockup file under .sforge/scratch/, and with a body that states the direction (easy to use) and the screen's states (at least running, failed to load, empty) or the data-id table."

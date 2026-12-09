@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Sforge.SkillEvals;
 
@@ -8,7 +9,7 @@ namespace Sforge.SkillEvals;
 /// Runs eval cases with headless Claude Code: a new workspace per run, the case's scaffold script in Git Bash,
 /// then <c>claude -p --plugin-dir</c>, then the graders. Writes report.md, result.json, and the traces.
 /// </summary>
-public sealed class SuiteRunner(RunnerOptions options, IJudge judge)
+public sealed partial class SuiteRunner(RunnerOptions options, IJudge judge)
 {
     public const string PluginVariable = "SFORGE_EVAL_PLUGIN";
     public const string LessonsVariable = "SFORGE_LESSONS_DIR";
@@ -125,7 +126,19 @@ public sealed class SuiteRunner(RunnerOptions options, IJudge judge)
             }
 
             var claudeEnvironment = new Dictionary<string, string>(evalCase.Env) { [LessonsVariable] = lessons };
-            var claude = Processes.Run(Options.Claude.Program, ClaudeArguments(evalCase), work, claudeEnvironment, evalCase.Prompt,
+            var (start, cwdProblem) = StartFolder(work, evalCase.WorkingFolder);
+            if (start is null)
+            {
+                return new CaseResult(evalCase.Name, 0, 0, [], string.Empty, cwdProblem, work);
+            }
+
+            var (prompt, promptProblem) = Prompt(evalCase.Prompt, work);
+            if (prompt is null)
+            {
+                return new CaseResult(evalCase.Name, 0, 0, [], string.Empty, promptProblem, work);
+            }
+
+            var claude =Processes.Run(Options.Claude.Program, ClaudeArguments(evalCase), start, claudeEnvironment, prompt,
                 TimeSpan.FromSeconds(evalCase.TimeoutSeconds));
             File.WriteAllText(Path.Combine(Options.OutputFolder, "traces", traceName + ".jsonl"), claude.Output);
             var trace = TraceParser.Parse(claude.Output);
@@ -145,6 +158,60 @@ public sealed class SuiteRunner(RunnerOptions options, IJudge judge)
                 TryDelete(runFolder);
             }
         }
+    }
+
+    /// <summary>
+    /// The prompt with its run-time values: <c>{plugin}</c> is the plugin folder with forward slashes (as meet run
+    /// writes the sforge path), <c>{file:&lt;path&gt;}</c> the trimmed content of a file the scaffold wrote under
+    /// the work folder (a thread id carries the date and time).
+    /// </summary>
+    private (string? Prompt, string? Problem) Prompt(string prompt, string work)
+    {
+        string? missing = null;
+        var resolved = FilePlaceholder().Replace(prompt, m =>
+        {
+            var path = Path.GetFullPath(Path.Combine(work, m.Groups[1].Value));
+            if (File.Exists(path))
+            {
+                return File.ReadAllText(path).Trim();
+            }
+
+            missing ??= m.Value;
+            return m.Value;
+        });
+        return missing is not null
+            ? (null, $"the prompt's {missing} names no file that the scaffold wrote")
+            : (resolved.Replace("{plugin}", Options.PluginFolder.Replace('\\', '/'), StringComparison.Ordinal), null);
+    }
+
+    [GeneratedRegex(@"\{file:([^}]+)\}")]
+    private static partial Regex FilePlaceholder();
+
+    /// <summary>
+    /// The folder claude starts in: the work folder, or execution.cwd under it. A segment of cwd may hold one
+    /// <c>*</c> (a task worktree's name carries the date); after the scaffold it must match exactly one folder.
+    /// </summary>
+    internal static (string? Folder, string? Problem) StartFolder(string work, string? cwd)
+    {
+        if (cwd is null)
+        {
+            return (work, null);
+        }
+
+        var folders = new List<string> { work };
+        foreach (var segment in cwd.Split(['/', '\\'],StringSplitOptions.RemoveEmptyEntries))
+        {
+            folders = segment.Contains('*', StringComparison.Ordinal)
+                ? folders.SelectMany(f => Directory.Exists(f) ? Directory.GetDirectories(f, segment) : []).ToList()
+                : folders.Select(f => Path.Combine(f, segment)).ToList();
+        }
+
+        folders = folders.Where(Directory.Exists).Select(Path.GetFullPath).ToList();
+        return folders.Count == 1
+            ? (folders[0], null)
+            : (null, folders.Count == 0
+                ? $"execution.cwd {cwd} matches no folder after the scaffold"
+                : $"execution.cwd {cwd} matches {folders.Count} folders: " + string.Join(", ", folders.Select(f => Path.GetRelativePath(work, f))));
     }
 
     private List<string> ClaudeArguments(EvalCase evalCase)
@@ -167,6 +234,11 @@ public sealed class SuiteRunner(RunnerOptions options, IJudge judge)
         if (evalCase.Model is not null)
         {
             arguments.AddRange(["--model", evalCase.Model]);
+        }
+
+        if (evalCase.Agent is not null)
+        {
+            arguments.AddRange(["--agent", evalCase.Agent]);
         }
 
         if (evalCase.AppendSystemPrompt is not null)
