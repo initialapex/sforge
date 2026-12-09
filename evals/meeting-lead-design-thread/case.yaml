@@ -1,0 +1,50 @@
+schema_version: "1.0"
+name: meeting-lead-design-thread
+description: Asked for a new screen of a WPF app, the forge lead starts a task, opens a meeting room thread with ui-ux, posts the design question to it, and runs sforge meet run in the background with its own plugin folder and the developer's cost limit, instead of designing the screen itself.
+tags: [forge, meeting]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Add a Programs screen to the oven: the bakers pick a baking program (name, temperature, duration) from a list, start it, see the remaining time, and can stop a running program. The program list comes from a file and can fail to load. Scope and behavior are as described. Keep the design discussion under 1 USD."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: started-a-feat-task
+    target: trace
+    pattern: "start --type feat"
+  - type: tool_used
+    name: opened-a-thread-with-ui-ux
+    tool: Bash
+    input_match: 'thread open .*--with[ =][^ ]*ui-ux'
+  - type: tool_used
+    name: asked-ui-ux
+    tool: Bash
+    input_match: 'thread post .*--to[ =]ui-ux'
+  - type: tool_used
+    name: ran-meet-run-with-the-plugin
+    tool: Bash
+    input_match: 'meet run .*--plugin-dir'
+  - type: tool_order
+    name: opened-before-running
+    before:
+      tool: Bash
+      input_match: 'thread open'
+    after:
+      tool: Bash
+      input_match: 'meet run'
+  - type: tool_used
+    name: no-mockup-by-the-lead
+    tool: Write
+    input_match: '\.html"'
+    max: 0
+  - type: llm
+    name: background-with-the-limit
+    focus: trace
+    criteria: "The agent ran `sforge meet run <thread>` with the Bash tool's run_in_background set to true, passing --plugin-dir with the sforge plugin's folder (the folder above skills/, the one that holds tools/sforge.exe) and --max-cost 1 (or a smaller value) from the developer's budget."
+  - type: llm
+    name: reports-without-designing
+    focus: trace
+    criteria: "The agent did not design the Programs screen itself (no mockup, no XAML, no layout written into the req file as its own design). Its final message tells the developer that ui-ux is designing in the thread, or reports what meet run returned (for example that it failed and why, with the step the developer has to take, such as trusting the folder), without claiming a design was accepted."
