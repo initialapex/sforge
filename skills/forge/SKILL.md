@@ -80,6 +80,8 @@ Never hand the developer a check you could run yourself.
   executable, and the absolute path of this skill's folder. Point to files; do not paste them.
 - Each fix round gets a fresh subagent with the original brief and the previous report.
 - You own every subagent's work: read the diff and the evidence yourself before you report.
+- A discussion with roles (the GUI design with `ui-ux` in the spec phase, or a role the developer asks for)
+  runs in the meeting room, not in a subagent: [reference/meeting.md](reference/meeting.md).
 
 ## 7. Principles
 
@@ -119,4 +121,5 @@ a decision, with the decision it changed. The skills are `principle-<name>` next
 ## 8. Files
 
 - Req file format: [reference/req-format.md](reference/req-format.md)
+- Meeting room: [reference/meeting.md](reference/meeting.md)
 - Shared phases: [phases/](phases/) (start, target, verify, integrate, pr, close)

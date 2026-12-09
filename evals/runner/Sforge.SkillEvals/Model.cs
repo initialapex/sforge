@@ -14,7 +14,9 @@ public sealed record EvalCase(
     IReadOnlyList<string> AllowedTools,
     IReadOnlyDictionary<string, string> Env,
     string? AppendSystemPrompt,
-    IReadOnlyList<Grader> Graders);
+    IReadOnlyList<Grader> Graders,
+    string? Agent = null,
+    string? WorkingFolder = null);
 
 /// <summary>A case.yaml that this runner cannot run as written.</summary>
 public sealed class CaseFormatException(string message) : Exception(message);

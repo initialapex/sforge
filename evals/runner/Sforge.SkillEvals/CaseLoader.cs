@@ -18,7 +18,7 @@ public static class CaseLoader
     private static readonly string[] ContextFields = ["scaffold_script"];
 
     private static readonly string[] ExecutionFields =
-        ["prompt", "max_turns", "timeout_seconds", "model", "allowed_tools", "env", "append_system_prompt"];
+        ["prompt", "max_turns", "timeout_seconds", "model", "allowed_tools", "env", "append_system_prompt", "agent", "cwd"];
 
     // "arm" only matters for the baseline arm, which this runner never runs.
     private static readonly Dictionary<string, string[]> GraderFields = new()
@@ -90,7 +90,29 @@ public static class CaseLoader
                 ? Map(env, caseName, "execution.env").ToDictionary(p => p.Key, p => Convert.ToString(p.Value, CultureInfo.InvariantCulture) ?? string.Empty)
                 : new Dictionary<string, string>(),
             Text(execution, "append_system_prompt", caseName),
-            graders);
+            graders,
+            Text(execution, "agent", caseName),
+            WorkingFolder(Text(execution, "cwd", caseName), caseName));
+    }
+
+    /// <summary>
+    /// execution.cwd: a folder under the run's work folder (for example a task worktree), where claude starts.
+    /// It is relative and stays inside the work folder.
+    /// </summary>
+    private static string? WorkingFolder(string? cwd, string caseName)
+    {
+        if (cwd is null)
+        {
+            return null;
+        }
+
+        var root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "work")) + Path.DirectorySeparatorChar;
+        if (Path.IsPathRooted(cwd) || !Path.GetFullPath(Path.Combine(root, cwd)).StartsWith(root, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new CaseFormatException($"{caseName}: execution.cwd must be a folder inside the work folder, not {cwd}");
+        }
+
+        return cwd;
     }
 
     /// <summary>Every folder directly under <paramref name="evalsFolder"/> that holds a case.yaml, by folder name.</summary>

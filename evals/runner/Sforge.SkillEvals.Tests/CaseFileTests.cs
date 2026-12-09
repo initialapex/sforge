@@ -107,6 +107,45 @@ public sealed class CaseFileTests : IDisposable
         Assert.Equal("Release a new version.", CaseLoader.Load(Path.Combine(_evals.Path, "from-file")).Prompt);
     }
 
+    [Fact]
+    [Trait("AC", "evals.agent-and-cwd")]
+    public void ACase_CanRunAsAnAgentInAFolderOfTheWorkspace()
+    {
+        _evals.Write("role/case.yaml",
+            """
+            schema_version: "1.0"
+            name: role
+            execution:
+              prompt: "New messages for you"
+              agent: sforge:ui-ux
+              cwd: repo/.claude/worktrees/task
+            graders:
+              - type: regex
+                name: a
+                pattern: x
+            """);
+
+        var evalCase = CaseLoader.Load(Path.Combine(_evals.Path, "role"));
+
+        Assert.Equal("sforge:ui-ux", evalCase.Agent);
+        Assert.Equal("repo/.claude/worktrees/task", evalCase.WorkingFolder);
+    }
+
+    [Theory]
+    [Trait("AC", "evals.agent-and-cwd")]
+    [InlineData("../x")]
+    [InlineData("repo/../../x")]
+    [InlineData("C:/x")]
+    public void AWorkingFolderOutsideTheWorkspace_IsAnError(string cwd)
+    {
+        _evals.Write("outside/case.yaml",
+            $"schema_version: \"1.0\"\nname: outside\nexecution:\n  prompt: x\n  cwd: \"{cwd}\"\ngraders:\n  - type: regex\n    name: a\n    pattern: x\n");
+
+        var error = Assert.Throws<CaseFormatException>(() => CaseLoader.Load(Path.Combine(_evals.Path, "outside")));
+
+        Assert.Contains("execution.cwd", error.Message);
+    }
+
     [Theory]
     [Trait("AC", "skill-evals.case-format")]
     [InlineData("name: broken\nexecution:\n  prompt: x\ngraders:\n  - type: regex\n    name: a\n    pattern: x\n", "schema_version")]

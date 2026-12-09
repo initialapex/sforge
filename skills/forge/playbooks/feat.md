@@ -15,7 +15,8 @@
    `after: <slug>` of that point.
 5. Settle "how" questions that a run can answer with 2-3 prototypes in `.sforge/scratch/`
    (`principle-exhaust-the-design-space`). GUI layouts are HTML mockups whose elements carry `data-id`
-   values; those values become the WPF `AutomationId`s. Implementation choices: decide and record them.
+   values; those values become the WPF `AutomationId`s. A new or changed screen is designed by `ui-ux` in
+   the meeting room ([reference/meeting.md](../reference/meeting.md)), not by you. Implementation choices: decide and record them.
    Choices that change architecture or data flow: add them to Open with the evidence.
 6. Ask the developer the Open questions in rounds (class B in the forge skill): each round asks every
    question without a pending `after:`. Move each answer to Decisions (`by: developer`), then ask the
