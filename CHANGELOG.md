@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.2.0 (2026-12-09)
+
+### Features
+
+- the ui-ux role and the lead's meeting room (#24)
+- the archive at close and the reason at abandon (#26)
+
+### Fixes
+
+- name the tagged commit in the offline package (#21)
+- install the marketplace under %USERPROFILE%\.sforge and log glab in outside the desktop app (#22)
+- ask the developer's choices as a decision-request, not inside the proposal (#28)
+
+### Other changes
+
+- pin sforge-cli v0.2.0-alpha1 (#23)
+- pin sforge-cli v0.2.0-alpha2 (#25)
+- pin sforge-cli v0.2.0 (#27)
+
 ## v0.1.0 (2026-12-08)
 
 The first release. It pins sforge CLI 0.1.0-alpha6.
