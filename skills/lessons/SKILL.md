@@ -11,7 +11,7 @@ A mistake that happens twice is a missing structure, not a missing sentence. Thi
 impossible or loud (`principle-encode-lessons-in-structure`).
 
 The plugin folder is two levels above this skill's folder; the CLI is `<plugin>/tools/sforge.exe`, written
-`sforge` below. The events stay on this machine (`%LOCALAPPDATA%\sforge\lessons`), never in git. This skill
+`sforge` below. The events stay on this machine (`%USERPROFILE%\.sforge\lessons`), never in git. This skill
 never changes the sforge repository by itself.
 
 ## Record a correction, at once
