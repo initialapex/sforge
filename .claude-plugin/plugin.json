@@ -1,7 +1,7 @@
 {
   "name": "sforge",
   "displayName": "sforge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Software forge: a spec-first, test-first workflow for Claude Code with worktree tasks, locked acceptance tests, verification evidence, and guard hooks for irreversible actions",
   "author": {
     "name": "Scott Chang"
