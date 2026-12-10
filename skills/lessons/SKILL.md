@@ -26,6 +26,11 @@ verifications (`verify-fail`, `verify-inconclusive`) and agreed changes of locke
 2. Pick the scope:
    - `project`: the fix belongs in this repository (its code, analyzers, tests, rule table).
    - `sforge`: sforge's process let it happen (a playbook step, a hook, a CLI check, a skill's text).
+
+   Before you blame a hook, check whose it is. sforge's hook messages start with `sforge:` and name a rule
+   as `[rule-id]`, and sforge's Bash hook only asks for confirmation, it never refuses. Any other refusal
+   comes from the host (Claude Code's permissions or worktree isolation) or another plugin: `--where` names
+   that source, never an sforge hook.
 3. Run `sforge lessons add --kind <slug> --scope <project|sforge> --what "<what went wrong, one sentence>"`,
    with `--where "<file, step, or command>"` and `--fix "<where a structural fix would go>"` when known.
 4. A `sforge` lesson leaves the company in an export: write it in general terms, with no customer, product,
