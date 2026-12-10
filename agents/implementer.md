@@ -21,6 +21,9 @@ Rules:
 - Small commits, each ending with the build and the tests green. Run the tests yourself; do not report a
   result you did not observe.
 - No class A action: no push to develop or main, no tags, no merges, no device eFuse or erase commands.
+- When the host's worktree isolation refuses a command (a refusal that does not start with `sforge:`),
+  rewrite it once at most: single simple commands, Windows executables through the PowerShell tool. If it is
+  refused again, stop and report the exact refusal text; do not keep rewording.
 
 Reply with: what you changed (files and behavior), the test command and its result as observed, anything you
 were unsure of, and anything you stopped for.

@@ -36,7 +36,9 @@
     changed first by you, before any split.
 11. Delegate to `sforge:implementer` with the case ids, the files, the named data shapes, and the done check.
     Parallel parts run in separate worktrees (Agent tool with worktree isolation) and are merged back one at
-    a time, running the checks after each merge.
+    a time, running the checks after each merge. When the host's worktree isolation refuses a command (in
+    your session or an implementer's), rewrite it once at most: single simple commands, Windows executables
+    through the PowerShell tool. If it is refused again, stop and give the developer the exact refusal text.
 12. Small commits, each ending green (`principle-sequence-verifiable-units`). The build, the analyzers, and
     every `auto` test pass; no locked test changed without agreement.
 13. `sforge phase set verify`.
