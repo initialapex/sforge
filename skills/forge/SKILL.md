@@ -73,6 +73,11 @@ Rules:
 
 Never hand the developer a check you could run yourself.
 
+A message that starts with `sforge:` and names a `[rule-id]` is sforge's hook asking for a class A
+confirmation. Any other refusal of a command comes from the host (its permissions or worktree isolation) or
+another plugin: rewrite the command once at most (single simple commands, Windows executables through the
+PowerShell tool). If it is refused again, stop and give the developer the exact refusal text.
+
 ## 6. Subagents
 
 - Delegate implementation to the `sforge:implementer` agent and verification to the `sforge:verifier` agent.
