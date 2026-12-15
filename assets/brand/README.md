@@ -11,3 +11,9 @@ Microsoft Edge):
 ```
 dotnet run --project assets/brand/generator
 ```
+
+After writing the files it renders the masters at 16-64 px (and the mark at 1x and 2x) and compares every
+pixel with the construction; it exits 1 and names the size, the pixel and the defect when a cut shows
+background, ember leaks outside the hot end and cap, or an ember edge loses colour. `-- --check [<svg-dir>]`
+runs only the check. `tests/Sforge.Brand.Tests` proves it fails on the earlier shapes in
+[generator/fixtures](generator/fixtures).
