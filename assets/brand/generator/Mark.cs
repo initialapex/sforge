@@ -79,13 +79,16 @@ public static class Mark
     public static Outline Outline { get; } = Silhouette();
     public static Box Bounds { get; } = Outline.Bounds();
 
-    // Where the heat is: the hot end (left of the lower centre, below the middle bar) and the cap (beyond the 45 degree
-    // cut, right of the upper centre, above the top of the lower ring). No ink of the S lies inside either region, and
-    // their edges cross the S only at the two cuts.
+    // Where the heat is: the hot end (left of the lower centre) and the cap (beyond the 45 degree cut, right of the
+    // upper centre). No ink of the S lies inside either region, and their edges cross the S only at the two cuts.
+    // Every other edge runs through empty space, halfway between two parts of the S, never along its outline: an
+    // ember edge on the outline would tint the outline's anti-aliased pixels (the rings touch at y = 28 and y = 36).
+    static readonly double HotTop = (C1.Y + R + TailTip.Y) / 2;          // between the upper ring's bottom and the tail tip
+    static readonly double CapBottom = (Cap.C.Y + Cap.R + C2.Y - R) / 2;  // between the cap's bottom and the lower ring's top
     static readonly Pt[][] EmberRegions =
     [
-        [new(C2.X - 40, C1.Y + R), new(C2.X, C1.Y + R), new(C2.X, Grid + 8), new(C2.X - 40, Grid + 8)],
-        [C1, Pt.Polar(C1, 60, 45), new(Pt.Polar(C1, 60, 45).X, C2.Y - R), new(C1.X, C2.Y - R)],
+        [new(C2.X - 40, HotTop), new(C2.X, HotTop), new(C2.X, Grid + 8), new(C2.X - 40, Grid + 8)],
+        [C1, Pt.Polar(C1, 60, 45), new(Pt.Polar(C1, 60, 45).X, CapBottom), new(C1.X, CapBottom)],
     ];
 
     static int clipCount;
