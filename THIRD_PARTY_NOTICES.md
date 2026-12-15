@@ -117,3 +117,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Sora
+
+The sforge wordmark and the tagline in `assets/brand/source/` are outlines of the Sora typeface
+(https://github.com/sora-xor/sora-font), Copyright 2019 The Sora Project Authors, licensed under the
+SIL Open Font License, Version 1.1 (https://openfontlicense.org). The font files themselves are not included.
