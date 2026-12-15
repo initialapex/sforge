@@ -1,10 +1,43 @@
 # Phase: pr
 
-1. Run `sforge check pr`: every case PASS at HEAD (re-record cases after any later commit), `manual` cases
-   confirmed by the developer, locked tests unchanged, Open empty. Fix what it lists.
-2. Run `sforge pr body`: it drafts `.sforge/pr-body.md` with Why and Verification, and lists the screenshots
+1. Open the submodule PRs first. Run `sforge pr submodules --json`: it lists every direct submodule whose pointer
+   the task changed, with `path`, `commit`, `url`, `platform`, `target` (the branch the commit must be on), and
+   `problem`. None listed: set this step and the next n/a and go on. For each listed submodule, by its problem:
+   - none: the pointer is already on its target branch; nothing to do.
+   - not checked out: run `git submodule update --init <path>`, then run the command again.
+   - mixed GitHub/GitLab: tell the developer that sforge does not support a submodule on another platform than
+     the root (they open that PR and update the pointer by hand), and stop.
+   - not on its target branch: the commit needs a branch in the submodule. Use the submodule's current branch
+     when its tip is the commit and it is not the target branch; otherwise create one with the task branch's
+     name (`git -C <path> branch <task branch> <commit>`). Push that branch to the submodule's remote (class C).
+     Reuse a PR or MR already opened from that branch (`gh pr list --head <branch> --state all --json url,state`,
+     `glab mr list --source-branch <branch> --all`); otherwise open one inside the submodule folder, by the
+     submodule's `platform`, against `target`:
+     - `github`: `gh pr create --base <target> --head <branch> --title "<title>" --body "<body>"`
+     - `gitlab`: `glab mr create --source-branch <branch> --target-branch <target> --title "<title>" --description "<body>" --yes`
+       (`glab` as in step 5).
+     - `none`: tell the developer to merge `<branch>` into `<target>` of that repository by hand.
+     Title: the submodule's own change as `type(scope): subject`; body: its Why and What changed, and the root
+     task it belongs to.
+   List each submodule with its link and target branch, and stop. The developer reviews and merges them (class
+   A); you never merge them.
+2. When the developer says the submodule PRs are merged, point the root at the merged commits:
+   - The merged commit is the one the platform reports, because a squash merge makes a new commit: `github`:
+     `gh pr view <url> --json state,mergeCommit`; `gitlab`: `glab mr view <iid> --output json`, its
+     `merge_commit_sha`, else `squash_commit_sha`. Not merged yet: say which, and stop again. Merged without a
+     reported commit: use the tip of `<remote>/<target>` after a fetch, and tell the developer.
+   - For each submodule: `git -C <path> fetch <remote> <target>`, `git -C <path> checkout --detach <commit>`, and
+     `git add <path>`. Commit the pointers together:
+     `chore(submodules): point <path> at the merged <short commit>`, with the PR or MR links in the body.
+   - Run `sforge pr submodules` again: no submodule has a problem. The commit moved HEAD, so run every `auto`
+     test again and re-record every case at the new HEAD before step 3.
+   - Name the submodule PRs in the root body's What changed (step 4).
+3. Run `sforge check pr`: every case PASS at HEAD (re-record cases after any later commit), `manual` cases
+   confirmed by the developer, locked tests unchanged, Open empty, and every changed submodule pointer on its
+   target branch. Fix what it lists.
+4. Run `sforge pr body`: it drafts `.sforge/pr-body.md` with Why and Verification, and lists the screenshots
    to attach. Fill the marked sections (What changed, Tradeoffs, Blast Radius); delete the empty ones.
-3. Push the task branch (class C) and open the PR or MR (class C), by `platform` in `.sforge.json`:
+5. Push the task branch (class C) and open the PR or MR (class C), by `platform` in `.sforge.json`:
    - `github`: `gh pr create --base <base> --title "<title>" --body-file .sforge/pr-body.md --attach <file>...`
    - `gitlab`: upload each screenshot first with the GitLab uploads API
      (`glab api --method POST projects/:id/uploads --form file=@<file>`), put the returned Markdown into the
@@ -23,8 +56,9 @@
    - `## Verification`: one line per case (id, level, result, evidence), the test command and counts,
      the failing-test commit and the fix commit, the verifier, and any locked test changed after the target
      with its reason. Long logs go in `<details>`.
-4. Report the PR link. The developer reviews and merges it; you never merge (class A).
-5. When the developer asks you to handle review comments or CI failures: judge each on its merits, fix or
+6. Report the PR link. The developer reviews and merges it; you never merge (class A).
+7. When the developer asks you to handle review comments or CI failures: judge each on its merits, fix or
    answer it, verify again, and push. Do not merge.
 
-Done when: the PR is open with the full Verification section.
+Done when: every changed submodule's PR or MR is merged, the root points at the merged commits, and the root PR
+is open with the full Verification section.
