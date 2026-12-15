@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/svg/sforge-logo-on-dark.svg">
+  <img alt="sforge" src="assets/brand/svg/sforge-logo-on-light.svg" height="56">
+</picture>
+
 # sforge
 
 sforge (software forge) is a Claude Code plugin for a spec-first, test-first way of building software
