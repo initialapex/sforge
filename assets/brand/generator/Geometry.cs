@@ -65,6 +65,13 @@ public sealed class Outline(Pt start, IReadOnlyList<Seg> segs)
 
     public Box Bounds()
     {
+        var pts = Points();
+        return new(pts.Min(p => p.X), pts.Min(p => p.Y), pts.Max(p => p.X), pts.Max(p => p.Y));
+    }
+
+    // The outline flattened to a closed polygon (the last point joins the first)
+    public List<Pt> Points()
+    {
         var pts = new List<Pt> { Start };
         var cur = Start;
         foreach (var s in Segs)
@@ -84,7 +91,7 @@ public sealed class Outline(Pt start, IReadOnlyList<Seg> segs)
             pts.Add(s.To);
             cur = s.To;
         }
-        return new(pts.Min(p => p.X), pts.Min(p => p.Y), pts.Max(p => p.X), pts.Max(p => p.Y));
+        return pts;
     }
 
     static double Mod(double a) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);

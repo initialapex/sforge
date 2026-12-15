@@ -1,12 +1,20 @@
 using Sforge.BrandGen;
 
-// Usage: dotnet run --project assets/brand/generator [-- --edge <msedge.exe>]
-// Writes every brand file under assets/brand/ and .claude-plugin/icon.png from the construction in Mark.cs.
+// Usage: dotnet run --project assets/brand/generator [-- --edge <msedge.exe>] [--check [<svg-dir>]]
+// Writes every brand file under assets/brand/ and .claude-plugin/icon.png from the construction in Mark.cs, then
+// runs the small-size render check on the SVG masters. --check only runs the check, on assets/brand/svg or on
+// <svg-dir>. The exit code is 1 when the check finds a defect.
 
 var edgeArg = args.SkipWhile(a => a != "--edge").Skip(1).FirstOrDefault();
 var root = FindRepoRoot(Directory.GetCurrentDirectory());
 var brand = Path.Combine(root, "assets", "brand");
 var work = Path.Combine(Path.GetTempPath(), "sforge-brandgen");
+
+if (args.Contains("--check"))
+{
+    var dir = args.SkipWhile(a => a != "--check").Skip(1).FirstOrDefault(a => !a.StartsWith("--"));
+    return Check(new Raster(Raster.FindEdge(edgeArg), work), dir == null ? Path.Combine(brand, "svg") : Path.GetFullPath(dir));
+}
 
 var word = OutlinedText.Load(Path.Combine(brand, "source", "wordmark.svg"));
 var tagline = OutlinedText.Load(Path.Combine(brand, "source", "tagline.svg"));
@@ -73,6 +81,15 @@ files.Add(new("assets/brand/brand-guide.html", "HTML", "", "This guide"));
 
 File.WriteAllText(Path.Combine(brand, "brand-guide.html"), Guide.Html(art, files).Replace("\r\n", "\n"));
 foreach (var f in files) Console.WriteLine($"{f.Path}  {f.Size}");
+return Check(raster, Path.Combine(brand, "svg"));
+
+static int Check(Raster raster, string svgDir)
+{
+    var findings = RenderCheck.Run(raster, svgDir);
+    foreach (var f in findings) Console.WriteLine(f);
+    Console.WriteLine(findings.Count == 0 ? $"Render check: {svgDir}: clean." : $"Render check: {svgDir}: {findings.Count} defect(s).");
+    return findings.Count == 0 ? 0 : 1;
+}
 
 static string FindRepoRoot(string dir)
 {
