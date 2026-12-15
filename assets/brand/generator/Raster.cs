@@ -18,12 +18,15 @@ public sealed class Raster(string edge, string work)
     }
 
     // Render an SVG document (whose width and height are the pixel size) to a PNG with a transparent background
-    public void Render(string svg, int width, int height, string png)
+    public void Render(string svg, int width, int height, string png) => RenderHtml(svg, width, height, png);
+
+    // Render an HTML body to a width x height PNG with a transparent background
+    public void RenderHtml(string body, int width, int height, string png)
     {
         Directory.CreateDirectory(work);
         var html = Path.Combine(work, "render.html");
         File.WriteAllText(html,
-            $"<!doctype html><html><head><style>html,body{{margin:0;background:transparent}}svg{{display:block}}</style></head><body>{svg}</body></html>");
+            $"<!doctype html><html><head><style>html,body{{margin:0;background:transparent}}svg{{display:block}}</style></head><body>{body}</body></html>");
         if (File.Exists(png)) File.Delete(png);
         var psi = new ProcessStartInfo(edge)
         {
@@ -107,7 +110,8 @@ public sealed class Raster(string edge, string work)
         foreach (var d in data) w.Write(d);
     }
 
-    sealed record Rgba(int W, int H, byte[] Px);
+    // Straight-alpha RGBA pixels, rows top-down
+    public sealed record Rgba(int W, int H, byte[] Px);
 
     // BITMAPINFOHEADER, BGRA rows bottom-up, then the 1-bit AND mask (set where fully transparent)
     static byte[] Dib(Rgba img)
@@ -136,7 +140,7 @@ public sealed class Raster(string edge, string work)
     }
 
     // Decodes the 8-bit RGBA, non-interlaced PNG that Edge writes
-    static Rgba DecodePng(string file)
+    public static Rgba DecodePng(string file)
     {
         var b = File.ReadAllBytes(file);
         int Be(int o) => b[o] << 24 | b[o + 1] << 16 | b[o + 2] << 8 | b[o + 3];
