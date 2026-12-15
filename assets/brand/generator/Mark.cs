@@ -83,7 +83,7 @@ public static class Mark
     // only at the two cuts; every other edge runs through empty space, well clear of the outline, because an edge near
     // the outline tints the outline's anti-aliased pixels.
     // - Hot end: left of the lower centre's vertical, below the line from the lower centre rising (R - r) over 2R to
-    //   the left. That line passes between the upper ring and the crest of the tail, at least 3 units from both.
+    //   the left. That line passes between the upper ring (4.2 units away) and the tail (2.2 units away).
     // - Cap: beyond the 45 degree cut, right of the upper centre, above the line halfway between the cap's bottom and
     //   the lower ring's top.
     static readonly double CapBottom = (Cap.C.Y + Cap.R + C2.Y - R) / 2;
