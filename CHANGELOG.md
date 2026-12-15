@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+It needs a sforge CLI with `sforge pr submodules` (initialapex/sforge-cli, feat/submodule-pr-link).
+
+### Features
+
+- The pr phase opens the submodule PRs or MRs first: it pushes each submodule whose pointer the task changed, opens its PR (gh) or MR (glab) against that submodule's target branch, lists the links, and stops until the developer merges them; then it points the root at the merged commits (squash merges included) and opens the root PR. One level of submodules; mixed GitHub/GitLab is not supported
+
 ## v0.2.0 (2026-12-09)
 
 It pins sforge CLI 0.2.0 (#23, #25, #27).
