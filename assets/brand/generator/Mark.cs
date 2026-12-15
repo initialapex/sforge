@@ -2,7 +2,7 @@ namespace Sforge.BrandGen;
 
 public enum Role { Ink, Ember }
 
-public sealed record Shape(Outline Outline, Role Role);
+public sealed record Shape(Outline Outline, Role Role, bool Underlay = false);
 
 public sealed record Palette(string Name, string Tile, string Ink, string Ember);
 
@@ -15,6 +15,7 @@ public sealed record Palette(string Name, string Tile, string Ink, string Ember)
 //   clockwise to the 225 degree cut. The terminals are cut on the 45 degree axes.
 // - Heat: the lower ring is ink from 90 to -90 degrees and ember from -90 to -135 degrees, where the metal leaves
 //   the fire.
+// - Same-colour parts are single outlines (the ink body; the hot end with its tail), so no seam shows inside them.
 // - Tail: the lower terminal continues into a left-going flame. Its outer edge is the circle tangent to the outer
 //   circle at the outer corner of the cut, its inner edge the circle tangent to the inner circle at the inner corner;
 //   both pass through the tip, 2R left of the lower centre on its horizontal axis.
@@ -40,18 +41,28 @@ public static class Mark
     public static readonly Palette OnDark = new("dark", "#18181B", "#FAFAFA", "#DB7034");
     public static readonly Palette OnLight = new("light", "#FAFAFA", "#18181B", "#D06A2E");
 
-    // Band of a ring between two angles. Pieces drawn later start one degree early so they overlap the piece
-    // underneath and no anti-aliasing seam shows.
-    static Outline Ring(Pt c, double from, double to, bool clockwise)
+    // Band of a ring between two angles, between radii r + inset and R - inset
+    static Outline Band(Pt c, double from, double to, bool clockwise, double inset)
     {
+        var (ro, ri) = (R - inset, r + inset);
         var span = clockwise ? Mod360(from - to) : Mod360(to - from);
         var large = span > 180;
-        return new Outline(Pt.Polar(c, R, from), [
-            new ArcSeg(c, R, Pt.Polar(c, R, to), clockwise, large),
-            new LineSeg(Pt.Polar(c, r, to)),
-            new ArcSeg(c, r, Pt.Polar(c, r, from), !clockwise, large),
+        return new Outline(Pt.Polar(c, ro, from), [
+            new ArcSeg(c, ro, Pt.Polar(c, ro, to), clockwise, large),
+            new LineSeg(Pt.Polar(c, ri, to)),
+            new ArcSeg(c, ri, Pt.Polar(c, ri, from), !clockwise, large),
         ]);
     }
+
+    // The ink body as one outline: upper ring from the 45 degree cut round to the middle bar, lower ring on to
+    // -90 degrees. One outline has no inner joins, so no anti-aliasing seam can show where the rings meet.
+    static Outline InkBody() => new(Pt.Polar(C1, R, 45), [
+        new ArcSeg(C1, R, Pt.Polar(C1, R, 270), false, true),    // upper outer edge, ends on the lower inner circle
+        new ArcSeg(C2, r, Pt.Polar(C2, r, -90), true, false),    // lower inner edge
+        new LineSeg(Pt.Polar(C2, R, -90)),                        // the ink/ember cut
+        new ArcSeg(C2, R, Pt.Polar(C2, R, 90), false, false),    // lower outer edge, ends on the upper inner circle
+        new ArcSeg(C1, r, Pt.Polar(C1, r, 45), true, true),      // upper inner edge
+    ]);
 
     public static (Circle Outer, Circle Inner) TailCircles()
     {
@@ -60,12 +71,18 @@ public static class Mark
         return (Arcs.TangentThrough(co, C2, TailTip), Arcs.TangentThrough(ci, C2, TailTip));
     }
 
-    static Outline Tail()
+    // The hot end as one outline: lower ring from -90 degrees to the 225 degree cut, then on into the tail
+    static Outline HotEnd()
     {
         var co = Pt.Polar(C2, R, 225);
         var ci = Pt.Polar(C2, r, 225);
         var (xo, xi) = TailCircles();
-        return new Outline(co, [Arcs.Minor(co, TailTip, xo.C, xo.R), Arcs.Minor(TailTip, ci, xi.C, xi.R)]);
+        return new Outline(Pt.Polar(C2, R, -90), [
+            new ArcSeg(C2, R, co, true, false),
+            Arcs.Minor(co, TailTip, xo.C, xo.R),
+            Arcs.Minor(TailTip, ci, xi.C, xi.R),
+            new ArcSeg(C2, r, Pt.Polar(C2, r, -90), false, false),
+        ]);
     }
 
     public static (Circle Outer, Circle Inner) CapCircles()
@@ -90,20 +107,26 @@ public static class Mark
         ]);
     }
 
-    // Drawing order matters: ember pieces overlap the ink they follow
+    // Where ink meets ember at a cut, a band of ink continues under the ember past the cut, inset from the band's
+    // edges so it never reaches an outer edge. Anti-aliasing along the cut then blends ink with ember instead of
+    // letting the background show through as a hairline at small sizes.
+    public const double UnderlayInset = 1.5;
+
+    // Drawing order matters: the ember shapes cover the underlays
     public static IReadOnlyList<Shape> Shapes { get; } =
     [
-        new(Ring(C1, 44, 270, clockwise: false), Role.Ink),
-        new(Ring(C2, 91, -90, clockwise: true), Role.Ink),
-        new(Ring(C2, -89, -136, clockwise: true), Role.Ember),
-        new(Tail(), Role.Ember),
+        new(InkBody(), Role.Ink),
+        new(Band(C2, -89, -100, clockwise: true, UnderlayInset), Role.Ink, Underlay: true),
+        new(Band(C1, 46, 35, clockwise: true, UnderlayInset), Role.Ink, Underlay: true),
+        new(HotEnd(), Role.Ember),
         new(Extension(), Role.Ember),
     ];
 
     public static Box Bounds { get; } = Shapes.Select(s => s.Outline.Bounds()).Aggregate((a, b) => a.Union(b));
 
+    // extra: attributes added to the visible shapes only (misuse examples), never to the underlays
     public static string Paths(Palette p, string extra = "") =>
-        string.Concat(Shapes.Select(s => $"<path d=\"{s.Outline.PathData()}\" fill=\"{(s.Role == Role.Ink ? p.Ink : p.Ember)}\"{extra}/>"));
+        string.Concat(Shapes.Select(s => $"<path d=\"{s.Outline.PathData()}\" fill=\"{(s.Role == Role.Ink ? p.Ink : p.Ember)}\"{(s.Underlay ? "" : extra)}/>"));
 
     static double Mod360(double a) => ((a % 360) + 360) % 360;
 }

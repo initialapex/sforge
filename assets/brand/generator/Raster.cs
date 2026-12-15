@@ -80,10 +80,11 @@ public sealed class Raster(string edge, string work)
 
     static int ReadBigEndian(ReadOnlySpan<byte> b) => b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3];
 
-    // ICO with one PNG-compressed 32-bit entry per size (supported by Windows since Vista)
+    // ICO: frames below 256 px as 32-bit BMP with an AND mask, the 256 px frame PNG-compressed (the Vista layout).
+    // .NET Framework's System.Drawing.Icon cannot read PNG frames at the small sizes, so only 256 px uses PNG.
     public static void WriteIco(string ico, IReadOnlyList<(int Size, string Png)> entries)
     {
-        var data = entries.Select(e => File.ReadAllBytes(e.Png)).ToList();
+        var data = entries.Select(e => e.Size >= 256 ? File.ReadAllBytes(e.Png) : Dib(DecodePng(e.Png))).ToList();
         using var f = File.Create(ico);
         using var w = new BinaryWriter(f);
         w.Write((short)0);
@@ -104,5 +105,92 @@ public sealed class Raster(string edge, string work)
             offset += data[i].Length;
         }
         foreach (var d in data) w.Write(d);
+    }
+
+    sealed record Rgba(int W, int H, byte[] Px);
+
+    // BITMAPINFOHEADER, BGRA rows bottom-up, then the 1-bit AND mask (set where fully transparent)
+    static byte[] Dib(Rgba img)
+    {
+        var maskStride = (img.W + 31) / 32 * 4;
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(40); w.Write(img.W); w.Write(img.H * 2);
+        w.Write((short)1); w.Write((short)32);
+        w.Write(0); w.Write(img.W * img.H * 4 + maskStride * img.H);
+        w.Write(0); w.Write(0); w.Write(0); w.Write(0);
+        for (var y = img.H - 1; y >= 0; y--)
+            for (var x = 0; x < img.W; x++)
+            {
+                var i = (y * img.W + x) * 4;
+                w.Write(img.Px[i + 2]); w.Write(img.Px[i + 1]); w.Write(img.Px[i]); w.Write(img.Px[i + 3]);
+            }
+        for (var y = img.H - 1; y >= 0; y--)
+        {
+            var row = new byte[maskStride];
+            for (var x = 0; x < img.W; x++)
+                if (img.Px[(y * img.W + x) * 4 + 3] == 0) row[x / 8] |= (byte)(0x80 >> (x % 8));
+            w.Write(row);
+        }
+        return ms.ToArray();
+    }
+
+    // Decodes the 8-bit RGBA, non-interlaced PNG that Edge writes
+    static Rgba DecodePng(string file)
+    {
+        var b = File.ReadAllBytes(file);
+        int Be(int o) => b[o] << 24 | b[o + 1] << 16 | b[o + 2] << 8 | b[o + 3];
+        int w = 0, h = 0;
+        using var idat = new MemoryStream();
+        for (var o = 8; o < b.Length;)
+        {
+            var len = Be(o);
+            var type = System.Text.Encoding.ASCII.GetString(b, o + 4, 4);
+            if (type == "IHDR")
+            {
+                w = Be(o + 8); h = Be(o + 12);
+                if (b[o + 16] != 8 || b[o + 17] != 6 || b[o + 20] != 0)
+                    throw new NotSupportedException($"{file}: only 8-bit RGBA non-interlaced PNG is supported.");
+            }
+            else if (type == "IDAT") idat.Write(b, o + 8, len);
+            else if (type == "IEND") break;
+            o += 12 + len;
+        }
+        idat.Position = 0;
+        using var z = new System.IO.Compression.ZLibStream(idat, System.IO.Compression.CompressionMode.Decompress);
+        using var raw = new MemoryStream();
+        z.CopyTo(raw);
+        var r = raw.ToArray();
+        const int bpp = 4;
+        var stride = w * bpp;
+        var px = new byte[stride * h];
+        for (var y = 0; y < h; y++)
+        {
+            var filter = r[y * (stride + 1)];
+            var src = y * (stride + 1) + 1;
+            for (var x = 0; x < stride; x++)
+            {
+                int a = x >= bpp ? px[y * stride + x - bpp] : 0;
+                int up = y > 0 ? px[(y - 1) * stride + x] : 0;
+                int c = x >= bpp && y > 0 ? px[(y - 1) * stride + x - bpp] : 0;
+                int pred = filter switch
+                {
+                    0 => 0,
+                    1 => a,
+                    2 => up,
+                    3 => (a + up) / 2,
+                    4 => Paeth(a, up, c),
+                    _ => throw new NotSupportedException($"{file}: PNG filter {filter}."),
+                };
+                px[y * stride + x] = (byte)(r[src + x] + pred);
+            }
+        }
+        return new Rgba(w, h, px);
+    }
+
+    static int Paeth(int a, int b, int c)
+    {
+        int p = a + b - c, pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
+        return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
     }
 }
