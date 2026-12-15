@@ -64,7 +64,7 @@ internal sealed record Finding(string Render, int Size, int X, int Y, double Gri
 /// <summary>Runs the brand generator built next to the tests.</summary>
 internal static class Generator
 {
-    static readonly string RepoRoot = FindRepoRoot();
+    public static readonly string RepoRoot = FindRepoRoot();
 
     public static string Fixture(string commit) => Path.Combine(RepoRoot, "assets", "brand", "generator", "fixtures", commit);
 
@@ -111,7 +111,7 @@ public sealed class RuleTableTests
     [Trait("AC", "brand-check.rule-registered")]
     public void RulesTable_NamesTheRenderCheck()
     {
-        var agents = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Generator.Fixture("x"))!, "..", "..", "..", "AGENTS.md"));
+        var agents = File.ReadAllText(Path.Combine(Generator.RepoRoot, "AGENTS.md"));
         var rules = agents[agents.IndexOf("## Rules", StringComparison.Ordinal)..];
 
         Assert.Contains(rules.Split('\n'), row => row.StartsWith('|') && row.Contains("BrandCheckTests") && row.Contains("--check"));
