@@ -2,6 +2,8 @@
 
 ## v0.3.1 (2026-12-16)
 
+It pins sforge CLI 0.3.0-alpha3 and sets `"preReleases": false` for this repository: from this release on, the plugin is released only as a final version X.Y.Z (#36). The sforge app stays at 0.1.0-alpha1.
+
 ### Other changes
 
 - pin sforge CLI 0.3.0-alpha3 and release the plugin only as final versions (#36)
