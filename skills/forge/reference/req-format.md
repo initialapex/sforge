@@ -66,9 +66,11 @@ One or two sentences in your own words: the problem to solve or the outcome want
 
 | Section | Field | Values |
 |---------|-------|--------|
-| frontmatter | `phase` | `spec`, `target`, `implement`, `verify`, `integrate`, `pr`. Change it only with `sforge phase set <phase>` |
+| frontmatter | `phase` | `spec`, `target`, `implement`, `verify`, `integrate`, `pr`; a study: `plan`, `work`, `report`. Change it only with `sforge phase set <phase>` |
+| frontmatter | `at` | a study only: the commit it started at (`sforge start --at <ref>`, or the base tip). Its close needs no commits beyond it |
 | Decisions | `by` | `developer` (class B, the developer answered) or `agent` (an implementation choice worth keeping) |
 | Decisions | `evidence` | optional, except for a decision that rests on how an outside program behaves (Claude Code, git, gh or glab, a compiler or SDK, an installer): then the trial run that showed it, as the command and what it printed or did (spec gate, step 1). Documentation and memory are not evidence for such a decision |
+| Acceptance | (section) | every type but a study, whose report and its evidence take the place of acceptance cases |
 | Acceptance | entry name | the case id `<feature>.<case>`, for example `device-list.reconnect-refresh` (T4-2). The same id tags the tests and appears in the feature map and the PR |
 | Acceptance | `level` | `auto` (unit or integration test), `agent` (the agent drives the real program), `manual` (only a person can act or see; list what the agent observes meanwhile) |
 | Acceptance | `review` | `no`, `needed` (the case meets a low-confidence condition and waits for the developer), `done` (the developer reviewed it) |
