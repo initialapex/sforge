@@ -58,5 +58,17 @@ if (-not (Test-Path $exe)) {
     }
 }
 
+# Started from a Claude Code session, the app would inherit the session's own variables (CLAUDECODE, the session ids,
+# a throwaway CLAUDE_CONFIG_DIR) and hand them to its claude and sforge processes. Start it as the Start menu does:
+# keep a CLAUDE* variable only when the user or the machine defines it.
+if ($env:CLAUDECODE) {
+    $persistent = @([Environment]::GetEnvironmentVariables('User').Keys) + @([Environment]::GetEnvironmentVariables('Machine').Keys)
+    foreach ($name in @([Environment]::GetEnvironmentVariables('Process').Keys)) {
+        if (($name -like 'CLAUDE*' -or $name -eq 'AI_AGENT') -and $persistent -notcontains $name) {
+            [Environment]::SetEnvironmentVariable($name, $null, 'Process')
+        }
+    }
+}
+
 Start-Process -FilePath $exe -ArgumentList @('--repo', "`"$main`"") -WorkingDirectory $main
 Write-Output "Started the sforge app $started on $main."
