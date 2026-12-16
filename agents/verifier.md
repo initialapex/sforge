@@ -25,6 +25,9 @@ INCONCLUSIVE. Record it with the sforge executable (its path is in your brief):
 commit you verified. Never record a `manual` case as passed. INCONCLUSIVE is honest; a guess is not.
 
 Rules: do not edit source or tests; do not take class A actions; do not report a check you did not run.
+When the host's worktree isolation refuses a command (a refusal that does not start with `sforge:`), rewrite
+it once at most: single simple commands, Windows executables through the PowerShell tool. If it is refused
+again, mark the case INCONCLUSIVE and report the exact refusal text; do not keep rewording.
 
 Reply with a table: case id, level, result, evidence path, and notes; then the commit you verified.
 

@@ -2,8 +2,8 @@
 
 This package installs the sforge plugin for Claude Code on a machine that cannot reach GitHub.
 It contains the plugin, the sforge CLI (`sforge/tools/sforge.exe`), and glab, the GitLab CLI
-(`sforge/tools/glab.exe`) that opens merge requests on a self-hosted GitLab, and three companion plugins of
-third-party skills (`sforge/plugins/`); nothing is downloaded.
+(`sforge/tools/glab.exe`) that opens merge requests on a self-hosted GitLab, three companion plugins of
+third-party skills (`sforge/plugins/`), and the sforge app (`app/`); nothing is downloaded.
 
 ## Install or update
 
@@ -15,9 +15,15 @@ third-party skills (`sforge/plugins/`); nothing is downloaded.
    ```
 
    The script copies the plugin to `%USERPROFILE%\.sforge\marketplace`, registers it as the `sforge`
-   marketplace, and installs the plugin and the companion plugins for your user. Running it again with a
-   newer package updates all of them. It changes no system settings.
+   marketplace, and installs the plugin and the companion plugins for your user. It installs the app into
+   `%USERPROFILE%\.sforge\app\versions\<version>` and adds a Start menu shortcut named sforge. Running it
+   again with a newer package updates all of them; an older app version is removed once it is not running.
+   It changes no system settings.
 3. Start a new Claude Code session and run `/sforge:setup` in each repository that should use sforge.
+4. Open the app from the Start menu, or run `/sforge:app` in a repository to open it there.
+
+The app needs the WebView2 runtime, which Windows 11 includes; the installer warns when it is missing (the app
+then starts, but its HTML views stay empty).
 
 Do not move or delete `%USERPROFILE%\.sforge\marketplace` afterwards; Claude Code reads the plugin from it.
 
@@ -62,6 +68,7 @@ Replace `gitlab.example.com` with the host of your GitLab. glab is MIT licensed
 |--------|--------|
 | `-Destination <folder>` | Install the plugin files somewhere else |
 | `-Force` | Replace an existing `sforge` marketplace from another source (for example the online one) without asking |
-| `-Uninstall` | Uninstall the plugins, remove the marketplace, and delete the copied files |
+| `-SkipApp` | Do not install the app |
+| `-Uninstall` | Uninstall the plugins, remove the marketplace, delete the copied files, and remove the app and its shortcut. The app's data (`%USERPROFILE%\.sforge\app` outside `versions`) stays; the script prints its path |
 
-`VERSIONS.md` lists the plugin, CLI, glab, and companion versions in this package.
+`VERSIONS.md` lists the plugin, CLI, glab, app, and companion versions in this package.

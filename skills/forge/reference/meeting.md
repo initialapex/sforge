@@ -56,7 +56,7 @@ sforge meet run <thread> --plugin-dir <plugin folder> [--max-cost <USD>]
 | Stop | What you do |
 |------|-------------|
 | A message to the lead | Answer it from the spec, or take it to the developer; post the answer and run again |
-| A message to the developer, or a `decision-request` | Class B: ask the developer in the next round. Post their answer as a reply to the request, in their words: `sforge thread post <thread> --to <role> --kind answer --reply-to <request id> --relayed-from developer --body "<answer>"` (only the developer answers a decision-request). Run again |
+| A message to the developer, or a `decision-request` | Class B: write a `decision-request` into Open of the req file as an entry with `- source: <thread>#<request id>` (the id `thread read` prints for it), and ask it in the next round with the other Open entries. Post the developer's answer as a reply to the request, in their words: `sforge thread post <thread> --to <role> --kind answer --reply-to <request id> --relayed-from developer --body "<answer>"` (only the developer answers a decision-request), and move the entry to Decisions with its `source` line. Run again |
 | A role read its messages but posted nothing | Ask it again once, or go on without it |
 | No progress, the message limit, or the cost limit | Summarize where the discussion stands and ask the developer how to go on |
 | `failed` | Report the detail. A folder that is not trusted: the developer runs `claude` once in the worktree and accepts; never accept it for them. Then run again |

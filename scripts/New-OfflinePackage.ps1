@@ -1,14 +1,16 @@
 <#
 .SYNOPSIS
-    Builds the sforge offline package: the plugin with the sforge CLI inside, for machines without GitHub access.
+    Builds the sforge offline package: the plugin with the sforge CLI inside, and the sforge app, for machines without
+    GitHub access.
 
 .DESCRIPTION
     Exports the tracked files of a git ref (git archive, so untracked files such as discussion notes never get in),
     adds tools\sforge.exe and tools\glab.exe (the GitLab CLI, for merge requests on a self-hosted GitLab), puts the
     companion plugins of the marketplace (third-party skills pinned by commit) under plugins\<name> with their
-    licenses and points the packaged marketplace.json at them, and writes sforge-offline-v<version>[-<commit>].zip
-    with Install.ps1, README.md, and VERSIONS.md next to the plugin folder. The packer needs network access to
-    download the CLI, glab, and the companions; installers do not.
+    licenses and points the packaged marketplace.json at them, puts the app's release zip pinned by
+    tools\sforge-app.json in app\ at the top of the package (outside the plugin folder), and writes
+    sforge-offline-v<version>[-<commit>].zip with Install.ps1, README.md, and VERSIONS.md next to the plugin folder.
+    The packer needs network access to download the CLI, glab, the app, and the companions; installers do not.
     Windows PowerShell 5.1 or later.
 
 .PARAMETER Ref
@@ -31,6 +33,14 @@
 .PARAMETER GlabManifest
     Read the glab version, download URL, and SHA256 from this file instead of tools\glab.json of the ref.
 
+.PARAMETER AppPath
+    Use this local app zip instead of downloading the version in tools\sforge-app.json. Its SHA256 must match the
+    manifest unless -AllowUnverifiedApp is given (development builds).
+
+.PARAMETER AllowUnverifiedApp
+    Accept an -AppPath zip whose SHA256 differs from the manifest. The packaged sforge-app.json then pins that zip's
+    hash so the installer accepts it, and the package is marked unverified.
+
 .PARAMETER OutDir
     Output folder. Default: artifacts\offline in the repository.
 #>
@@ -42,6 +52,8 @@ param(
     [string]$GlabPath,
     [switch]$AllowUnverifiedGlab,
     [string]$GlabManifest,
+    [string]$AppPath,
+    [switch]$AllowUnverifiedApp,
     [string]$OutDir
 )
 
@@ -195,10 +207,38 @@ try {
     $glabVersion = (& $glab --version | Select-Object -First 1).Trim()
     $glabHash = (Get-FileHash -Algorithm SHA256 -Path $glab).Hash
 
-    # 4. Companion plugins: the listed skill folders of each pinned upstream commit, with their license.
+    # 4. The app: the pinned release zip, or a local zip, in app\ beside the plugin folder.
+    $appManifestPath = Join-Path $plugin 'tools\sforge-app.json'
+    $appInfo = Get-Content -Raw $appManifestPath | ConvertFrom-Json
+    $appExpected = "$($appInfo.sha256)".ToUpperInvariant()
+    $appFolder = Join-Path $staging 'app'
+    New-Item -ItemType Directory -Path $appFolder | Out-Null
+    $appZip = Join-Path $appFolder "sforge-app-v$($appInfo.version)-win-x64.zip"
+    if ($AppPath) {
+        Copy-Item -Path $AppPath -Destination $appZip
+    }
+    else {
+        if (-not $appExpected) { throw "tools\sforge-app.json at $Ref has no sha256; pass -AppPath." }
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -UseBasicParsing -Uri $appInfo.url.Replace('{version}', $appInfo.version) -OutFile $appZip
+    }
+
+    $appActual = (Get-FileHash -Algorithm SHA256 -Path $appZip).Hash
+    $appVerified = $appExpected -and ($appActual -eq $appExpected)
+    if (-not $appVerified) {
+        if (-not $AllowUnverifiedApp) {
+            throw "The app zip's SHA256 ($appActual) does not match tools\sforge-app.json ($appExpected). Use -AllowUnverifiedApp for a development package."
+        }
+
+        # The installer checks the zip against the packaged manifest: pin the development zip there.
+        $appInfo.sha256 = $appActual
+        [System.IO.File]::WriteAllText($appManifestPath, ($appInfo | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
+    }
+
+    # 5. Companion plugins: the listed skill folders of each pinned upstream commit, with their license.
     $companionRows = Add-CompanionPlugins -Plugin $plugin -Staging $staging
 
-    # 5. Installer, readme, and versions next to the plugin folder.
+    # 6. Installer, readme, and versions next to the plugin folder.
     Copy-Item (Join-Path $PSScriptRoot 'offline\Install.ps1') $staging
     Copy-Item (Join-Path $PSScriptRoot 'offline\README.md') $staging
     $versions = @(
@@ -208,11 +248,12 @@ try {
         '|------|---------|--------|',
         "| sforge plugin | $version | commit $commit |",
         "| sforge CLI | $cliVersion | SHA256 $actual$(if (-not $verified) { ' (not verified against the manifest)' }) |",
-        "| glab (GitLab CLI, MIT license: sforge\tools\glab-LICENSE.txt) | $glabVersion | SHA256 $glabHash; $glabCheck |"
+        "| glab (GitLab CLI, MIT license: sforge\tools\glab-LICENSE.txt) | $glabVersion | SHA256 $glabHash; $glabCheck |",
+        "| sforge app (app\$(Split-Path -Leaf $appZip)) | $($appInfo.version) | SHA256 $appActual$(if (-not $appVerified) { ' (not verified against the manifest)' }) |"
     ) + $companionRows
     Set-Content -Path (Join-Path $staging 'VERSIONS.md') -Value $versions -Encoding UTF8
 
-    # 6. The zip and its checksum.
+    # 7. The zip and its checksum.
     New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
     $zip = Join-Path $OutDir "$name.zip"
     if (Test-Path $zip) { Remove-Item $zip }
@@ -223,7 +264,7 @@ try {
     Write-Output "Built $zip"
     # The line sforge release package reads to find and hash the package.
     Write-Output "Package: $zip"
-    Write-Output "Plugin $version ($commit), CLI $cliVersion$(if (-not $verified) { ' [unverified CLI]' }), $glabVersion$(if (-not $glabVerified) { ' [unverified glab]' })"
+    Write-Output "Plugin $version ($commit), CLI $cliVersion$(if (-not $verified) { ' [unverified CLI]' }), $glabVersion$(if (-not $glabVerified) { ' [unverified glab]' }), app $($appInfo.version)$(if (-not $appVerified) { ' [unverified app]' })"
 }
 finally {
     Remove-Item -Recurse -Force $staging -ErrorAction SilentlyContinue
