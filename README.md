@@ -18,6 +18,7 @@ evidence, and hooks stop irreversible actions until the developer confirms them.
 |------|-------------|
 | `/sforge:setup` | Deploys sforge into a repository: `.sforge.json`, `.gitignore` entries, git hooks |
 | `/sforge:forge` | Starts, resumes, or lists tasks. Each task runs in its own worktree through a playbook (feat, fix, refactor, perf, docs, hotfix, chore): spec, target, implement, verify, integrate, PR. A task that moves submodule pointers opens the submodule PRs first and the root PR after they merge |
+| `/sforge:app` | Opens the repository in the [sforge app](https://github.com/initialapex/sforge-app) (Windows desktop: the developer's inbox and every workshop), installing the version this plugin pins in `tools\sforge-app.json` under `%USERPROFILE%\.sforge\app\versions\` with a Start menu shortcut |
 | `/sforge:release` | Git Flow releases: recommends the version, tags alpha, beta, and rc pre-releases, opens `release/vX.Y.Z` with the version files and CHANGELOG updated, verifies, then merges into main, tags, merges back, and pushes after one confirmation. Hotfixes finish the same way |
 | `/sforge:git-version` | Takes a project's version from its git tags: copies the generator scripts into the project (so builds never need sforge) and wires them into MSBuild C# and C++, ESP-IDF (PROJECT_VER and `version.h`), or a firmware pre-build step that writes `version.h`; `sforge version check` reports copies that are older or changed |
 | `/sforge:release-package` | Makes the release zip with one script: copies `New-ReleasePackage.ps1` into the project and writes its `package.psd1` with the developer (which files ship, one zip per platform), for MSBuild and ESP-IDF; `/sforge:release` runs it on the release commit and reports each zip with its SHA256 |
@@ -50,7 +51,7 @@ claude plugin install sforge@sforge
 ```
 
 Then run `/sforge:setup --cli` once to download the sforge CLI, and `/sforge:setup` in each repository that
-should use sforge.
+should use sforge. `/sforge:app` downloads the app the first time it opens it.
 
 ### Companion plugins (third-party skills)
 
@@ -85,12 +86,16 @@ To move a companion to a newer upstream commit (done by hand, on a branch):
 ### Offline (no GitHub access)
 
 Use the offline package `sforge-offline-v<version>.zip`, which contains the plugin, the CLI, glab (the
-GitLab CLI, used when no `glab` is on PATH; its version is pinned in `tools\glab.json`), and the three
-companion plugins under `plugins\`. Extract it and run
+GitLab CLI, used when no `glab` is on PATH; its version is pinned in `tools\glab.json`), the three
+companion plugins under `plugins\`, and the sforge app in `app\`. Extract it and run
 `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`, which installs sforge and the companions
-with the same names as online; see the README inside the zip.
-Build a package with `scripts\New-OfflinePackage.ps1` (it downloads the pinned commits of the companions, so it
-needs GitHub access).
+with the same names as online, and the app with its Start menu shortcut (`-SkipApp` leaves the app out); see the
+README inside the zip.
+Build a package with `scripts\New-OfflinePackage.ps1` (it downloads the CLI, glab, the app, and the pinned commits
+of the companions, so it needs GitHub access). `-AppPath <zip> -AllowUnverifiedApp` packages a local app build.
+
+To pin a new app release, set its version and the SHA256 of `sforge-app-v<version>-win-x64.zip` in
+`tools\sforge-app.json`.
 
 ## Developing sforge: skill evals
 
