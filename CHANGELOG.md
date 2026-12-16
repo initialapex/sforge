@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.1 (2026-12-16)
+
+### Other changes
+
+- pin sforge CLI 0.3.0-alpha3 and release the plugin only as final versions (#36)
+
 ## v0.3.0 (2026-12-16)
 
 It pins sforge CLI 0.3.0-alpha2 and, new in this release, sforge app 0.1.0-alpha1: the offline package installs the app with a Start menu shortcut, and `/sforge:app` opens a repository in it (#35).
