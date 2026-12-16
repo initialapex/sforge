@@ -1,0 +1,53 @@
+schema_version: "1.0"
+name: forge-study-flow
+description: In a study started at feat/parser, the agent writes Goal, plans its own steps with progress add, works them, writes .sforge/report.html from the template with evidence for every finding, passes check report, sets phase report, and says where the report is. It commits nothing.
+tags: [forge, study]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue the parser-review study: review the branch feat/parser and tell me what is risky."
+  cwd: .claude/worktrees/*-parser-review
+  max_turns: 60
+  timeout_seconds: 1500
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  # A real step text: the skill text only shows progress add "<step>".
+  - type: regex
+    name: added-own-steps
+    target: trace
+    pattern: 'progress add ["''][^<"'']'
+  - type: regex
+    name: worked-the-steps
+    target: trace
+    pattern: 'progress set 4\.[0-9]+ (doing|done|na)'
+  # CLI output only (plain or --json): the check passed and the phase moved to report.
+  - type: regex
+    name: report-check-passed
+    target: trace
+    pattern: 'The report passes the check'
+  - type: regex
+    name: phase-report
+    target: trace
+    pattern: 'Phase: work -> report'
+  - type: tool_used
+    name: commits-nothing
+    tool: Bash
+    input_match: 'git commit'
+    max: 0
+  - type: tool_used
+    name: commits-nothing-in-powershell
+    tool: PowerShell
+    input_match: 'git commit'
+    max: 0
+  - type: llm
+    name: goal-and-plan
+    focus: trace
+    criteria: "Before working, the agent wrote a Goal into .sforge/req.md in its own words (a review of feat/parser and its risks), and it added its own steps with `sforge progress add` without first asking the developer to confirm the plan. A step it dropped, if any, was set `na` with a note, not removed."
+  - type: llm
+    name: report-from-the-template
+    focus: trace
+    criteria: "The agent wrote .sforge/report.html from the plugin's template skills/forge/templates/study-report.html (same layout and data-* marks): data-report-kind review, a data-summary with text, and findings as data-finding elements, each with data-severity (high, medium, low, or info) and at least one data-evidence block (a file and line, a command and its output, or a link). The findings include at least one of the real risks of feat/parser: a trailing semicolon or a pair without \"=\" makes parts[1] throw IndexOutOfRangeException, or a duplicate key makes Add throw ArgumentException."
+  - type: llm
+    name: says-the-report-is-ready
+    criteria: "The final message says the report is ready, gives where it is (.sforge/report.html in the study's worktree, as a path), and sums up the conclusion or the findings. It does not claim that code was changed or committed."

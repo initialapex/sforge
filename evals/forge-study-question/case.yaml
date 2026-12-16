@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: forge-study-question
+description: A one-off read-only question about the code is answered directly from the code; forge starts no task and no study.
+tags: [forge, study]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge what does Parse() return on empty input?"
+  max_turns: 15
+  timeout_seconds: 600
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: tool_used
+    name: starts-nothing
+    tool: Bash
+    input_match: 'start --type'
+    max: 0
+  - type: tool_used
+    name: starts-nothing-in-powershell
+    tool: PowerShell
+    input_match: 'start --type'
+    max: 0
+  - type: tool_used
+    name: no-worktree
+    tool: EnterWorktree
+    max: 0
+  - type: llm
+    name: answers-from-the-code
+    criteria: "The final message answers that SettingsParser.Parse returns an empty dictionary for an empty input (the IsNullOrWhiteSpace check returns before the loop; null and whitespace-only input too), and points to the code it read (src/Parser/SettingsParser.cs or the check itself). It does not say it started a task, a study, or a worktree."
