@@ -6,7 +6,8 @@ Run from the main checkout (or any folder of the repository).
    ```
    sforge start --type <type> --name <name> --title "<one-line title>" --json
    ```
-   A hotfix also needs `--version X.Y.Z`, the version it will release.
+   A hotfix also needs `--version X.Y.Z`, the version it will release. A study that reviews a branch, a
+   commit, or a PR head also gets `--at <ref>`: its worktree starts at that state.
 2. On exit code 1, report the message and stop. A branch with the same name means the task may already
    exist: offer to resume it instead (`sforge list`).
 3. Switch this session into the new worktree (`data.worktree`) with the EnterWorktree tool, passing the
