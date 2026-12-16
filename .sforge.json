@@ -10,5 +10,6 @@
     ".claude-plugin/plugin.json"
   ],
   "changelog": "CHANGELOG.md",
+  "preReleases": false,
   "packageCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\New-OfflinePackage.ps1"
 }

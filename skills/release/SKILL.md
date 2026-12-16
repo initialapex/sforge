@@ -24,6 +24,10 @@ Run `sforge release plan`. It lists the merges since the last release tag, recom
 change: major, a feature: minor, otherwise patch), and drafts the CHANGELOG section. Show the recommendation
 and its reason; the developer decides the version. Do not start the release without that answer.
 
+A repository whose `.sforge.json` sets `"preReleases": false` releases only final versions: the pre-release
+commands exit 1. When the developer asks there for an alpha, beta, or release candidate (for example a build to
+test), say so and recommend the next final version instead (the smallest change bumps the patch).
+
 Before starting, check for open feature workshops (`sforge list`): name the ones that look meant for this
 release, and let the developer decide whether to wait for them.
 
