@@ -20,6 +20,7 @@ Call it by its absolute path, written below as `sforge`. Add `--json` when you n
 | A review, analysis, or investigation that the developer asks for as one, that runs several steps (builds, runs, many files), or whose result is worth keeping | **Start** (section 2) a `study` |
 | The session is inside a workshop (the session context names it, or `.sforge/req.md` exists at the worktree top) | **Resume** (section 3) |
 | The developer asks to abandon (give up, drop) a task | Follow "Abandoning a task instead" in [phases/close.md](phases/close.md): ask the reason before anything is deleted |
+| The developer asks to close a study | The close step of [playbooks/study.md](playbooks/study.md): the 結案總結 first, then `sforge close` |
 | No goal was given | Run `sforge list --json`. Show the unfinished workshops (id, type, phase, state, title) and ask which to resume, or whether to start a new task |
 | A goal was given | **Start** (section 2) |
 | A new message no longer matches the current task's goal | Say "this looks like a new task: <goal>" and route it as a new goal. A session serves one task (T0-4a): the new task starts in a new session |

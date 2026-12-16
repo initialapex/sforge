@@ -33,7 +33,7 @@ steps yourself, commit nothing, and end in an HTML report instead of a PR.
    conclusion), the overview table, one `data-finding` per finding with `data-severity` and its
    `data-evidence` blocks, the scope with the work steps (dropped ones with their reason), and what you did
    not look at. Mark the work step done, run `sforge check report`, and fix what it lists. Then
-   `sforge phase set report` and stop.
+   `sforge phase set report`, mark this step done, and stop.
 
 ## Q&A
 
@@ -48,8 +48,9 @@ steps yourself, commit nothing, and end in an HTML report instead of a PR.
 
 7. When the developer says to close: write the 結案總結 into the `data-close-summary` element with its three
    headings, 問答釐清了什麼, 改過的發現, and 建議的後續任務 (無 under a heading with nothing; the follow-up
-   tasks are proposals, you do not start them), and set the status to 已結案. Mark the Q&A step done, leave
-   the worktree (ExitWorktree, `keep`), and run phase `close` from the main checkout.
+   tasks are proposals, you do not start them), and set the status to 已結案. Mark the Q&A step done. A
+   session inside the worktree leaves it first (ExitWorktree, `keep`); then run phase `close` from the main
+   checkout.
 
 Not run in a study, each n/a: phase `spec-gate` (no acceptance cases; scope questions are settled in step 2),
 phase `target` and phase `verify` (no change to lock or verify; `sforge check report` checks that every
