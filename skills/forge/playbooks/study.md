@@ -28,7 +28,8 @@ steps yourself, commit nothing, and end in an HTML report instead of a PR.
 ## Report
 
 5. Phase `report`: write `.sforge/report.html` from the template
-   [templates/study-report.html](../templates/study-report.html) (copy it, then fill it in; keep its layout
+   [templates/study-report.html](../templates/study-report.html) (read it and write the filled-in copy with the
+   Write tool: a shell copy out of the plugin folder is refused as an edit of a sensitive file; keep its layout
    and its `data-*` marks): `data-report-kind`, the header, the summary (the first sentence is the
    conclusion), the overview table, one `data-finding` per finding with `data-severity` and its
    `data-evidence` blocks, the scope with the work steps (dropped ones with their reason), and what you did
@@ -48,9 +49,8 @@ steps yourself, commit nothing, and end in an HTML report instead of a PR.
 
 7. When the developer says to close: write the 結案總結 into the `data-close-summary` element with its three
    headings, 問答釐清了什麼, 改過的發現, and 建議的後續任務 (無 under a heading with nothing; the follow-up
-   tasks are proposals, you do not start them), and set the status to 已結案. Mark the Q&A step done. A
-   session inside the worktree leaves it first (ExitWorktree, `keep`); then run phase `close` from the main
-   checkout.
+   tasks are proposals, you do not start them), and set the status to 已結案. Mark the Q&A step done. Then
+   run phase `close` from the main checkout, which says how to leave the worktree first.
 
 Not run in a study, each n/a: phase `spec-gate` (no acceptance cases; scope questions are settled in step 2),
 phase `target` and phase `verify` (no change to lock or verify; `sforge check report` checks that every

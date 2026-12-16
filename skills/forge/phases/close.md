@@ -2,7 +2,10 @@
 
 After the developer merged the PR (or confirmed the local merge; a study: after its 結案總結 is written):
 
-1. From the main checkout, run `sforge close <task id> --json`. It removes the worktree and the local branch
+1. Leave the worktree first: Windows cannot remove a folder that a process stands in. A session that entered
+   it with EnterWorktree runs ExitWorktree (`keep`). A shell moved into it (`cd`, `Set-Location`) moves to the
+   main checkout in a command of its own, because the shell tools start each command where the last one ended.
+   Then, in the next command, from the main checkout, run `sforge close <task id> --json`. It removes the worktree and the local branch
    only when the branch is merged into the base branch; otherwise it reports the unmerged commits. A study is
    never merged: close removes it when its branch has no commits beyond its start commit (`at` in the req
    file) and `.sforge/report.html` has its 結案總結, and discards the uncommitted trials; otherwise it lists
