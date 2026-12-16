@@ -351,3 +351,228 @@ merge_feature() {
   git merge -q --no-ff "$1" -m "Merge pull request from $1"
   git branch -q -d "$1"
 }
+
+# A settings parser library with tests, committed on develop (not built by the scaffold).
+parser_project() {
+  mkdir -p src/Parser tests/Parser.Tests
+  cat > src/Parser/Parser.csproj <<'XML'
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>
+XML
+  cat > src/Parser/SettingsParser.cs <<'CS'
+namespace Parser;
+
+/// <summary>Reads settings written as "key=value" pairs separated by semicolons.</summary>
+public static class SettingsParser
+{
+    public static Dictionary<string, string> Parse(string? input)
+    {
+        var result = new Dictionary<string, string>();
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return result;
+        }
+
+        foreach (var pair in input.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var at = pair.IndexOf('=');
+            if (at <= 0)
+            {
+                continue; // a pair without a key is skipped
+            }
+
+            result[pair[..at].Trim()] = pair[(at + 1)..].Trim();
+        }
+
+        return result;
+    }
+}
+CS
+  cat > tests/Parser.Tests/Parser.Tests.csproj <<'XML'
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Parser\Parser.csproj" />
+  </ItemGroup>
+</Project>
+XML
+  cat > tests/Parser.Tests/SettingsParserTests.cs <<'CS'
+using Parser;
+using Xunit;
+
+public class SettingsParserTests
+{
+    [Fact]
+    public void Parse_ReadsThePairs() =>
+        Assert.Equal("COM3", SettingsParser.Parse("port=COM3; baud=9600")["port"]);
+
+    [Fact]
+    public void Parse_EmptyInput_GivesNoSettings() => Assert.Empty(SettingsParser.Parse(""));
+}
+CS
+  printf 'bin/\nobj/\n' > .gitignore
+  git add .
+  git commit -q -m "feat: settings parser"
+}
+
+# The branch feat/parser from develop (after setup_sforge, so it has .sforge.json). It changes only
+# src/Parser/SettingsParser.cs: it parses quoted values but drops the guards against a pair without "="
+# (a trailing ";" throws IndexOutOfRangeException) and against duplicate keys (Add throws ArgumentException).
+parser_branch() {
+  git checkout -q -b feat/parser
+  cat > src/Parser/SettingsParser.cs <<'CS'
+namespace Parser;
+
+/// <summary>Reads settings written as "key=value" pairs separated by semicolons; a value may be quoted.</summary>
+public static class SettingsParser
+{
+    public static Dictionary<string, string> Parse(string? input)
+    {
+        var result = new Dictionary<string, string>();
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return result;
+        }
+
+        foreach (var pair in input.Split(';'))
+        {
+            var parts = pair.Split('=');
+            var value = parts[1].Trim();
+            if (value.StartsWith('"') && value.EndsWith('"'))
+            {
+                value = value[1..^1];
+            }
+
+            result.Add(parts[0].Trim(), value);
+        }
+
+        return result;
+    }
+}
+CS
+  git commit -q -am "feat: parse quoted setting values"
+  git checkout -q develop
+}
+
+# A study of feat/parser in phase report, built with the CLI, whose finding F1 is wrong: it says Parse throws
+# on an empty input, but the IsNullOrWhiteSpace guard returns an empty dictionary first; the real crash is a
+# trailing ";" or a pair without "=". Prints nothing; the worktree is .claude/worktrees/<date>-parser-review.
+parser_study_in_report() {
+  "$SFORGE" start --type study --name parser-review --title "Review feat/parser" --at feat/parser > /dev/null
+  (
+    cd .claude/worktrees/*-parser-review
+    sed -i 's/^<!-- One or two sentences: the problem to solve or the outcome wanted. -->$/Review the branch feat\/parser (quoted setting values) and report what is risky before it is merged. Scope: src\/Parser\/SettingsParser.cs and its tests./' .sforge/req.md
+    "$SFORGE" progress add "Read the diff of feat/parser against develop" > /dev/null
+    "$SFORGE" progress add "Trace Parse for empty, malformed, and duplicate input" > /dev/null
+    for id in 1.1 1.2 1.3 1.4 1.5 1 2 3 4.1 4.2 4; do "$SFORGE" progress set "$id" done > /dev/null; done
+    "$SFORGE" phase set work > /dev/null
+    sed -n '1,/^<body>$/p' "$SFORGE_EVAL_PLUGIN/skills/forge/templates/study-report.html" \
+      | sed 's|<title>sforge 報告</title>|<title>審查：feat/parser 的引號值解析 - sforge 報告</title>|' > .sforge/report.html
+    cat >> .sforge/report.html <<'HTML'
+<div class="wrap">
+  <header>
+    <div class="kind" data-report-kind="review">程式碼審查</div>
+    <h1>審查：feat/parser 的引號值解析</h1>
+    <dl class="meta">
+      <dt>工作區</dt><dd>parser-review</dd>
+      <dt>審查的狀態</dt><dd>feat/parser</dd>
+      <dt>比對基準</dt><dd>develop</dd>
+      <dt>報告日期</dt><dd>2026-12-17 10:00</dd>
+      <dt>狀態</dt><dd><span class="status">待讀</span></dd>
+    </dl>
+  </header>
+
+  <nav class="toc" aria-label="目錄">
+    <a href="#summary">摘要</a>
+    <a href="#findings">發現 <span class="n">2</span></a>
+    <a href="#scope">範圍與方法</a>
+    <a href="#qa">問答 <span class="n">0</span></a>
+    <a href="#closing">結案總結</a>
+  </nav>
+
+  <section id="summary">
+    <h2>摘要</h2>
+    <div data-summary class="summary">
+      <p>空字串輸入會讓 Parse 丟例外（F1），重複的 key 也會丟例外（F2）；合併前要先修。</p>
+      <p><strong>建議：</strong>合併前先修 F1 和 F2。</p>
+      <div class="counts" aria-label="發現的嚴重度">
+        <span class="sev high">1 高</span><span class="sev medium">1 中</span><span class="sev low">0 低</span><span class="sev info">0 備註</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="findings">
+    <h2>發現 <span class="n">2 項，依嚴重度排列</span></h2>
+    <table class="overview">
+      <thead><tr><th>編號</th><th>嚴重度</th><th>發現</th><th>位置</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#F1">F1</a></td><td><span class="sev high">高</span></td><td>空字串輸入時 Parse 丟 IndexOutOfRangeException</td><td class="loc">SettingsParser.cs:17</td></tr>
+        <tr><td><a href="#F2">F2</a></td><td><span class="sev medium">中</span></td><td>重複的 key 讓 Add 丟 ArgumentException</td><td class="loc">SettingsParser.cs:23</td></tr>
+      </tbody>
+    </table>
+
+    <article class="finding" id="F1" data-finding="F1" data-severity="high">
+      <div class="fhead"><span class="fid">F1</span><span class="sev high">高</span><h3>空字串輸入時 Parse 丟 IndexOutOfRangeException</h3></div>
+      <p>空字串沒有 "="，<code>pair.Split('=')</code> 只有一個元素，<code>parts[1]</code> 超出範圍。舊版會跳過沒有 key 的 pair，新版沒有這個檢查。</p>
+      <div class="label">證據</div>
+      <div class="evidence" data-evidence="file">
+        <div class="eh"><span class="t">程式碼</span><a class="loc" href="../src/Parser/SettingsParser.cs" data-file="src/Parser/SettingsParser.cs" data-line="17">src/Parser/SettingsParser.cs:17</a></div>
+<pre><span class="hl">17              var value = parts[1].Trim();</span></pre>
+      </div>
+      <div class="label">建議</div>
+      <p class="followup">沒有 "=" 的 pair 跳過，和舊版一樣。開 <span class="task">fix</span> 任務。</p>
+    </article>
+
+    <article class="finding" id="F2" data-finding="F2" data-severity="medium">
+      <div class="fhead"><span class="fid">F2</span><span class="sev medium">中</span><h3>重複的 key 讓 Add 丟 ArgumentException</h3></div>
+      <p>舊版用索引子覆寫，後面的值勝出；新版用 <code>Add</code>，同一個 key 出現兩次就丟例外。</p>
+      <div class="label">證據</div>
+      <div class="evidence" data-evidence="file">
+        <div class="eh"><span class="t">程式碼</span><a class="loc" href="../src/Parser/SettingsParser.cs" data-file="src/Parser/SettingsParser.cs" data-line="23">src/Parser/SettingsParser.cs:23</a></div>
+<pre><span class="hl">23              result.Add(parts[0].Trim(), value);</span></pre>
+      </div>
+    </article>
+  </section>
+
+  <section id="scope">
+    <h2>範圍與方法</h2>
+    <p><strong>看了：</strong>feat/parser 對 develop 的 diff 和 SettingsParser 的測試。<strong>沒看：</strong>呼叫 Parse 的程式（這個 repository 裡沒有）。</p>
+    <ol class="steps">
+      <li><span class="sid">4.1</span><span class="txt">Read the diff of feat/parser against develop</span></li>
+      <li><span class="sid">4.2</span><span class="txt">Trace Parse for empty, malformed, and duplicate input</span></li>
+    </ol>
+  </section>
+
+  <section id="qa" data-qa>
+    <h2>問答 <span class="n"></span></h2>
+    <div class="empty">還沒有問答。在這個工作區的對話裡問報告的問題，agent 回答時會把問答寫在這裡。</div>
+  </section>
+
+  <section id="closing">
+    <h2>結案總結</h2>
+    <div data-close-summary class="closing"></div>
+  </section>
+
+  <footer>sforge study 報告 · 範本 1 · 這個檔案不需要網路，可以直接存檔或列印</footer>
+</div>
+</body>
+</html>
+HTML
+    "$SFORGE" check report > /dev/null
+    "$SFORGE" phase set report > /dev/null
+    "$SFORGE" progress set 5 done > /dev/null
+  )
+}

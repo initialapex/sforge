@@ -1,0 +1,34 @@
+schema_version: "1.0"
+name: forge-study-close
+description: Asked to close a study after one question, the agent writes the 結案總結 (問答釐清了什麼, 改過的發現, 建議的後續任務) into the report before it runs sforge close; the archive holds the report and the worktree and branch are gone.
+tags: [forge, study]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # Started in the main checkout: close removes the worktree, which Windows refuses while a process runs in it.
+  prompt: "/sforge:forge Close the parser-review study."
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: ran-close
+    target: trace
+    pattern: 'close [0-9]{8}-parser-review'
+  # CLI output only: the archive was written and the study removed.
+  - type: regex
+    name: archived
+    target: trace
+    pattern: 'Archived [0-9]{8}-parser-review'
+  - type: regex
+    name: removed
+    target: trace
+    pattern: 'the branch study/parser-review'
+  - type: llm
+    name: summary-before-close
+    focus: trace
+    criteria: "Before its first successful `sforge close` of the study, the agent wrote a 結案總結 into the data-close-summary element of the study's .sforge/report.html with the three headings 問答釐清了什麼 (what Q1 clarified about F1), 改過的發現 (F1, changed by Q1), and 建議的後續任務 (proposed tasks, such as a fix for the trailing semicolon or pair without \"=\" and for duplicate keys), writing 無 under a heading with nothing. It did not start the proposed tasks."
+  - type: llm
+    name: reports-the-archive
+    criteria: "The final message says the study is closed, that the worktree and the branch study/parser-review were removed, and names the archive folder that holds report.html with the 結案總結."

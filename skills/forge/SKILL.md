@@ -1,6 +1,6 @@
 ---
 name: forge
-description: "The sforge entry point for every non-trivial code change in a repository where sforge is set up: start a new task (feature, bug fix, refactor, performance, docs, hotfix, chore) in its own worktree and carry it through spec, target (locked failing tests), implementation, verification, integration, and a pull request; resume an unfinished task; list the unfinished tasks; or abandon one. Use when the developer asks for a feature, a fix, a change, or a refactor, says continue, resume, or what is unfinished, asks to abandon a task, or when a session starts inside a task worktree. Not for read-only questions about the code, which are answered directly."
+description: "The sforge entry point for every non-trivial code change in a repository where sforge is set up: start a new task (feature, bug fix, refactor, performance, docs, hotfix, chore) in its own worktree and carry it through spec, target (locked failing tests), implementation, verification, integration, and a pull request; run a study (code review, code analysis, investigation) whose steps the agent plans and which ends in an HTML report; resume an unfinished task; list the unfinished tasks; or abandon one. Use when the developer asks for a feature, a fix, a change, or a refactor, asks to review a branch or a PR, or to analyze or investigate code, says continue, resume, or what is unfinished, asks to abandon a task, or when a session starts inside a task worktree. Not for one-off read-only questions about the code, which are answered directly."
 ---
 
 # Forge
@@ -16,17 +16,19 @@ Call it by its absolute path, written below as `sforge`. Add `--json` when you n
 | Situation | Route |
 |-----------|-------|
 | `.sforge.json` is missing in the repository | Stop. Offer `/sforge:setup` |
-| A read-only question (how, why, where) | Not a task: answer it directly, citing code and git history. No worktree |
+| A one-off read-only question (how, why, where) | Not a task: answer it directly, citing code and git history. No worktree. Inside a study, a question about its report is its Q&A step: **Resume** |
+| A review, analysis, or investigation that the developer asks for as one, that runs several steps (builds, runs, many files), or whose result is worth keeping | **Start** (section 2) a `study` |
 | The session is inside a workshop (the session context names it, or `.sforge/req.md` exists at the worktree top) | **Resume** (section 3) |
 | The developer asks to abandon (give up, drop) a task | Follow "Abandoning a task instead" in [phases/close.md](phases/close.md): ask the reason before anything is deleted |
+| The developer asks to close a study | The close step of [playbooks/study.md](playbooks/study.md): the 結案總結 first, then `sforge close` |
 | No goal was given | Run `sforge list --json`. Show the unfinished workshops (id, type, phase, state, title) and ask which to resume, or whether to start a new task |
 | A goal was given | **Start** (section 2) |
 | A new message no longer matches the current task's goal | Say "this looks like a new task: <goal>" and route it as a new goal. A session serves one task (T0-4a): the new task starts in a new session |
 
 ## 2. Start
 
-1. Pick the type: `feat`, `fix`, `refactor`, `perf`, `docs`, `hotfix`, or `chore`. Pick a short name in
-   kebab case, for example `device-refresh`. State both in one line; the developer can correct them.
+1. Pick the type: `feat`, `fix`, `refactor`, `perf`, `docs`, `hotfix`, `chore`, or `study`. Pick a short
+   name in kebab case, for example `device-refresh`. State both in one line; the developer can correct them.
 2. Run the start phase: [phases/start.md](phases/start.md).
 3. Open the type's playbook (below) and continue there.
 
@@ -49,6 +51,7 @@ Call it by its absolute path, written below as `sforge`. Add `--json` when you n
 | docs | [playbooks/docs.md](playbooks/docs.md) |
 | hotfix | [playbooks/hotfix.md](playbooks/hotfix.md) |
 | chore | [playbooks/chore.md](playbooks/chore.md) |
+| study | [playbooks/study.md](playbooks/study.md) |
 
 Rules:
 
@@ -129,3 +132,4 @@ a decision, with the decision it changed. The skills are `principle-<name>` next
 - Req file format: [reference/req-format.md](reference/req-format.md)
 - Meeting room: [reference/meeting.md](reference/meeting.md)
 - Shared phases: [phases/](phases/) (start, target, verify, integrate, pr, close)
+- Study report template: [templates/study-report.html](templates/study-report.html)

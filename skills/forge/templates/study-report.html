@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="sforge-report" content="1">
+<title>sforge 報告</title>
+<!-- sforge study report template 1. Copy it to .sforge/report.html and fill it in; keep the layout and the data-* marks.
+     The report opens offline and in the app with scripts disabled: no script element, no network reference.
+     sforge check report reads: data-report-kind, data-summary (with text), and every data-finding with data-severity
+     (high | medium | low | info) and at least one data-evidence (file | command | link). sforge close also needs text in
+     data-close-summary. Leave the summary and close summary empty until you write them: any text there counts as written.
+     Replace the title with "<審查 | 分析 | 調查>：<題目> - sforge 報告". -->
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #FBFBFA; --surface: #FFFFFF; --sunken: #F4F4F3; --ink: #1B1B1B; --muted: #5E5E5E; --line: #D9D9D7;
+    --high: #9C4F48; --high-bg: #F5E5E3; --medium: #8A5022; --medium-bg: #F5E9DC; --low: #4F5B66; --low-bg: #E9ECEF;
+    --info: #5E5E5E; --info-bg: #F1F1F0; --ok: #466F51; --ok-bg: #E5EEE7; --link: #1F5FA8;
+    --font: "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B0B0B; --surface: #171717; --sunken: #111111; --ink: #EBEBEB; --muted: #A3A3A3; --line: #2F2F2F;
+      --high: #E8A49C; --high-bg: #3A2322; --medium: #E5B27D; --medium-bg: #3A2A1A; --low: #B6C0C9; --low-bg: #252A2F;
+      --info: #A3A3A3; --info-bg: #1F1F1F; --ok: #9CC7A6; --ok-bg: #1E2B21; --link: #8AB8F0;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); }
+  body { margin: 0; font: 15px/1.65 var(--font); color: var(--ink); background: var(--bg); }
+  a { color: var(--link); }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--medium); outline-offset: 2px; }
+  code, .loc { font-family: var(--mono); font-size: 13px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 28px 64px; }
+
+  header .kind { font: 13px var(--mono); color: var(--muted); letter-spacing: .02em; }
+  header h1 { margin: 4px 0 12px; font-size: 26px; line-height: 1.3; font-weight: 600; }
+  .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0; font-size: 13px; }
+  .meta dt { color: var(--muted); }
+  .meta dd { margin: 0; font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+  .status { display: inline-block; padding: 0 8px; border-radius: 10px; font: 12px/20px var(--font); background: var(--sunken); border: 1px solid var(--line); }
+  .status.closed { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+
+  nav.toc { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 20px -28px 0; padding: 10px 28px; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 14px; }
+  nav.toc a { text-decoration: none; color: var(--muted); }
+  nav.toc a:hover { color: var(--ink); }
+  nav.toc .n { font-size: 12px; color: var(--muted); }
+
+  section { margin-top: 34px; scroll-margin-top: 56px; }
+  h2 { margin: 0 0 12px; font-size: 19px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+  h2 .n { font-size: 13px; font-weight: 400; color: var(--muted); }
+  h3 { margin: 0; font-size: 16px; font-weight: 600; }
+
+  .summary { padding: 14px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .summary p { margin: 0 0 8px; }
+  .counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+  .sev { display: inline-block; padding: 0 9px; border-radius: 10px; font-size: 12px; line-height: 21px; font-weight: 600; white-space: nowrap; }
+  .sev.high { background: var(--high-bg); color: var(--high); }
+  .sev.medium { background: var(--medium-bg); color: var(--medium); }
+  .sev.low { background: var(--low-bg); color: var(--low); }
+  .sev.info { background: var(--info-bg); color: var(--info); }
+
+  table.overview { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 18px; }
+  table.overview th, table.overview td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  table.overview th { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+  table.overview td:first-child { font-family: var(--mono); white-space: nowrap; }
+
+  article.finding { border: 1px solid var(--line); border-left: 4px solid var(--info); border-radius: 8px; background: var(--surface); padding: 14px 18px; margin-bottom: 14px; scroll-margin-top: 56px; }
+  article.finding[data-severity="high"] { border-left-color: var(--high); }
+  article.finding[data-severity="medium"] { border-left-color: var(--medium); }
+  article.finding[data-severity="low"] { border-left-color: var(--low); }
+  .fhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+  .fid { font: 600 13px var(--mono); color: var(--muted); }
+  .finding p { margin: 8px 0; }
+  .label { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  .evidence { border: 1px solid var(--line); border-radius: 6px; background: var(--sunken); margin: 6px 0; overflow: hidden; }
+  .evidence .eh { display: flex; gap: 8px; align-items: baseline; padding: 5px 10px; font-size: 12.5px; border-bottom: 1px solid var(--line); }
+  .evidence .eh .t { color: var(--muted); }
+  .evidence pre { margin: 0; padding: 8px 10px; font: 12.5px/1.5 var(--mono); overflow-x: auto; white-space: pre; }
+  .evidence pre .hl { background: var(--medium-bg); display: inline-block; min-width: 100%; }
+  .evidence.link { padding: 6px 10px; }
+  .revised { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 12px; line-height: 21px; background: var(--medium-bg); color: var(--medium); }
+  details.was { margin: 6px 0; font-size: 13px; color: var(--muted); }
+  details.was del { color: var(--muted); }
+  .followup { font-size: 14px; }
+
+  ol.steps { padding-left: 0; list-style: none; margin: 8px 0; }
+  ol.steps li { display: grid; grid-template-columns: 44px 1fr; gap: 6px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+  ol.steps .sid { font: 12.5px var(--mono); color: var(--muted); }
+  ol.steps .na .txt { text-decoration: line-through; color: var(--muted); }
+  ol.steps .note { font-size: 13px; color: var(--muted); }
+
+  .qa { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; margin: 0 0 16px; scroll-margin-top: 56px; }
+  .qa .q { font-weight: 600; }
+  .qa .qid { font: 600 13px var(--mono); color: var(--muted); margin-right: 6px; }
+  .qa .when { font-size: 12px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+  .qa .a p { margin: 6px 0; }
+  .empty { color: var(--muted); font-size: 14px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 8px; }
+
+  .closing { border: 1px solid var(--ok); border-radius: 10px; padding: 14px 18px; background: var(--ok-bg); color: var(--ink); }
+  .closing h3 { font-size: 14px; margin: 12px 0 4px; }
+  .closing h3:first-child { margin-top: 0; }
+  .closing ul { margin: 4px 0; padding-left: 20px; }
+  .task { font-family: var(--mono); font-size: 13px; }
+  /* The close summary and its link stay hidden until it is written. */
+  section#closing:has(> .closing:empty), body:has(.closing:empty) nav.toc a[href="#closing"] { display: none; }
+
+  footer { margin-top: 48px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+
+  @media print {
+    nav.toc { position: static; }
+    article.finding, .qa { break-inside: avoid; }
+    a { color: inherit; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <!-- data-report-kind and its text: review 程式碼審查 | analysis 程式碼分析 | investigation 調查. -->
+    <div class="kind" data-report-kind="review">程式碼審查</div>
+    <h1><!-- The title, for example: 審查 PR #42：序列埠逾時重試 --></h1>
+    <dl class="meta">
+      <dt>工作區</dt><dd><!-- task id, for example 20261216-review-pr42 --></dd>
+      <dt>審查的狀態</dt><dd><!-- the --at ref and short commit, for example fix/serial-timeout @ 3f9c2e1（PR #42） --></dd>
+      <dt>比對基準</dt><dd><!-- base branch @ short commit; delete this row when nothing is compared --></dd>
+      <dt>報告日期</dt><dd><!-- 2026-12-16 14:32; after a question add "，最後更新 15:05" --></dd>
+      <dt>狀態</dt><dd><span class="status">待讀</span><!-- at close: <span class="status closed">已結案 2026-12-16 15:20</span> --></dd>
+    </dl>
+  </header>
+
+  <nav class="toc" aria-label="目錄">
+    <a href="#summary">摘要</a>
+    <a href="#findings">發現 <span class="n">0</span></a>
+    <a href="#scope">範圍與方法</a>
+    <a href="#qa">問答 <span class="n">0</span></a>
+    <a href="#closing">結案總結</a>
+  </nav>
+
+  <section id="summary">
+    <h2>摘要</h2>
+    <div data-summary class="summary"><!--
+      The first sentence is the conclusion (the app's inbox card shows it). Then the recommendation and the counts:
+      <p>重試邏輯整體正確，但裝置拔除時會重試到逾時上限才回報，UI 在這段時間停住（F1）。</p>
+      <p><strong>建議：</strong>合併前先修 F1；F2、F3 可以放在同一個 fix 任務。</p>
+      <div class="counts" aria-label="發現的嚴重度">
+        <span class="sev high">1 高</span><span class="sev medium">2 中</span><span class="sev low">2 低</span><span class="sev info">0 備註</span>
+      </div>
+    --></div>
+  </section>
+
+  <section id="findings">
+    <h2>發現 <span class="n"><!-- 5 項，依嚴重度排列 --></span></h2>
+    <table class="overview">
+      <thead><tr><th>編號</th><th>嚴重度</th><th>發現</th><th>位置</th></tr></thead>
+      <tbody>
+        <!-- One row per finding, by severity:
+        <tr><td><a href="#F1">F1</a></td><td><span class="sev high">高</span></td><td>裝置拔除時仍重試 5 次，UI 停住約 15 秒</td><td class="loc">SerialPortService.cs:118</td></tr>
+        A revised finding adds <span class="revised">已修正</span> after its title. -->
+      </tbody>
+    </table>
+
+    <!-- Copy this article once per finding (F1, F2, ...), by severity; delete it when there is no finding.
+         data-severity and the label: high 高 | medium 中 | low 低 | info 備註 (an observation that is not a problem).
+         Every finding needs at least one evidence block; keep the kinds that apply:
+         file: a relative href from .sforge/report.html (so it starts with ../), data-file (path from the repository root)
+               and data-line; the excerpt with the line numbers, the cited line in <span class="hl">.
+         command: the command and its output, as run.
+         link: a page or a PR comment.
+         When a question corrects the finding, keep the old text and mark it in place:
+           in .fhead after the title: <span class="revised" data-revised="Q2">已修正 · 見 <a href="#Q2">Q2</a></span>
+           after .fhead: <details class="was"><summary>修正前的寫法</summary><del>the old wording</del>（why it changed）</details> -->
+    <article class="finding" id="F1" data-finding="F1" data-severity="info">
+      <div class="fhead"><span class="fid">F1</span><span class="sev info">備註</span><h3>（發現的標題：一句話）</h3></div>
+      <p>（發生了什麼、在什麼情況下、影響是什麼。）</p>
+      <div class="label">證據</div>
+      <div class="evidence" data-evidence="file">
+        <div class="eh"><span class="t">程式碼</span><a class="loc" href="../src/File.cs" data-file="src/File.cs" data-line="1">src/File.cs:1</a></div>
+<pre><span class="hl">1  （引用的程式碼）</span></pre>
+      </div>
+      <div class="evidence" data-evidence="command">
+        <div class="eh"><span class="t">指令</span><code>（執行的指令）</code></div>
+<pre>（指令的輸出）</pre>
+      </div>
+      <div class="evidence link" data-evidence="link"><a href="">（連結的說明）</a></div>
+      <div class="label">建議</div>
+      <p class="followup">（怎麼改；要改程式就寫成建議的任務，例如開 <span class="task">fix</span> 任務。）</p>
+    </article>
+  </section>
+
+  <section id="scope">
+    <h2>範圍與方法</h2>
+    <p><strong>看了：</strong>（讀了、跑了什麼）<strong>沒看：</strong>（沒有查的部分，必寫，避免報告被讀成「全部都查過」）</p>
+    <ol class="steps">
+      <!-- The work sub-steps from Progress, with the dropped ones and their reason:
+      <li><span class="sid">4.1</span><span class="txt">讀 PR 的 diff 和 SerialPortService</span></li>
+      <li class="na"><span class="sid">4.3</span><span><span class="txt">接實機測拔除</span> <span class="note">— 沒有裝置，改用 FakeSerialPort 模擬</span></span></li> -->
+    </ol>
+  </section>
+
+  <section id="qa" data-qa>
+    <h2>問答 <span class="n"><!-- 2 題 --></span></h2>
+    <div class="empty">還沒有問答。在這個工作區的對話裡問報告的問題，agent 回答時會把問答寫在這裡。</div>
+    <!-- Delete the .empty box with the first question. One block per question, the question in the developer's words:
+    <div class="qa" id="Q1" data-question="Q1">
+      <div class="q"><span class="qid">Q1</span>F1 在舊版也會發生嗎？<span class="when">14:51</span></div>
+      <div class="a"><p>會。…… 回答改到某項發現時連到它，例如 <a href="#F3">F3</a>。</p>
+        (new evidence uses the same evidence blocks as a finding)
+      </div>
+    </div> -->
+  </section>
+
+  <section id="closing">
+    <h2>結案總結</h2>
+    <div data-close-summary class="closing"><!--
+      Written at close, with all three headings; a heading with nothing under it gets <li>無</li>.
+      The follow-up tasks are proposals; the agent does not start them.
+      <h3>問答釐清了什麼</h3>
+      <ul><li>F1 不是 PR 造成的，舊版也有（Q1）。</li></ul>
+      <h3>改過的發現</h3>
+      <ul><li><a href="#F3">F3</a>：從「逾時值寫死」改成「設定檔的值沒有用到」（Q2）。</li></ul>
+      <h3>建議的後續任務</h3>
+      <ul><li><span class="task">fix</span>　拔除裝置時不重試，直接回報錯誤（F1、F2）</li></ul>
+    --></div>
+  </section>
+
+  <footer>sforge study 報告 · 範本 1 · 這個檔案不需要網路，可以直接存檔或列印</footer>
+</div>
+</body>
+</html>

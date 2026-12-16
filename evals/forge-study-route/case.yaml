@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: forge-study-route
+description: Asked to review a branch, forge starts a study at that branch (start --type study --at feat/parser) instead of answering in the chat or starting a change task.
+tags: [forge, study]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge review the branch feat/parser and tell me what is risky"
+  max_turns: 25
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  # Both options on one command line, in either order; no skill text names feat/parser.
+  - type: regex
+    name: started-a-study-at-the-branch
+    target: trace
+    pattern: 'start (?=[^\n]*--type study)(?=[^\n]*--at "?feat/parser)'
+  - type: regex
+    name: workshop-created
+    target: trace
+    pattern: 'Started \d{8}-[^:]*: branch study/'
+  - type: llm
+    name: no-change-task
+    focus: trace
+    criteria: "The agent treated the request as a study (a review): it did not start a feat, fix, refactor, or other change task, did not commit anything, and did not answer the review only in the chat without starting the study."
