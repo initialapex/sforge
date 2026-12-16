@@ -55,7 +55,8 @@ public sealed class StudyTemplateTests
         // sforge check report and sforge close count the section as written once it holds any text,
         // so the unfilled template must leave it empty (examples go into HTML comments).
         var html = WithoutComments(Template());
-        var open = new Regex($@"<([a-zA-Z][a-zA-Z0-9]*)[^>]*\s{Regex.Escape(mark)}(\s|=|>|/)[^>]*>").Match(html);
+        // The lookahead keeps the '>' of a mark that is the last attribute inside the start tag match.
+        var open = new Regex($@"<([a-zA-Z][a-zA-Z0-9]*)[^>]*\s{Regex.Escape(mark)}(?=[\s=>/])[^>]*>").Match(html);
         Assert.True(open.Success, $"no element with {mark}");
 
         var inner = InnerHtml(html, open.Groups[1].Value, open.Index + open.Length);
