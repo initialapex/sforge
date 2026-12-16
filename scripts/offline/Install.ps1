@@ -1,11 +1,14 @@
 <#
 .SYNOPSIS
-    Installs, updates, or removes the sforge plugin and its companion plugins from this offline package (user scope).
+    Installs, updates, or removes the sforge plugin, its companion plugins, and the sforge app from this offline
+    package (user scope).
 
 .DESCRIPTION
     Copies the sforge folder of this package to a fixed location, registers it as the "sforge" marketplace
     (a local directory), and installs the plugin and the companion plugins under plugins\ (third-party skills,
-    for example sforge-web) for the current user. Running it again updates the copy and the plugins. It changes no system settings. Windows PowerShell 5.1 or later; needs the claude command.
+    for example sforge-web) for the current user. It then installs the app from app\ into %USERPROFILE%\.sforge\app\versions\<version>\ with
+    a Start menu shortcut (tools\Install-SforgeApp.ps1). Running it again updates the copy, the plugins, and the app.
+    It changes no system settings. Windows PowerShell 5.1 or later; needs the claude command.
 
 .PARAMETER Destination
     Where the plugin files live. Do not move the folder afterwards. Default: %USERPROFILE%\.sforge\marketplace,
@@ -15,13 +18,18 @@
 .PARAMETER Force
     Replace an existing "sforge" marketplace from another source (for example GitHub) without asking.
 
+.PARAMETER SkipApp
+    Do not install the sforge app.
+
 .PARAMETER Uninstall
-    Uninstall the plugins, remove the marketplace, and delete the copied folder.
+    Uninstall the plugins, remove the marketplace, delete the copied folder, and remove the app and its shortcut. The
+    app's data (%USERPROFILE%\.sforge\app outside versions\) stays.
 #>
 [CmdletBinding()]
 param(
     [string]$Destination = (Join-Path $env:USERPROFILE '.sforge\marketplace'),
     [switch]$Force,
+    [switch]$SkipApp,
     [switch]$Uninstall
 )
 
@@ -29,6 +37,7 @@ $ErrorActionPreference = 'Stop'
 $marketplace = 'sforge'
 $pluginId = 'sforge@sforge'
 $source = Join-Path $PSScriptRoot 'sforge'
+$appInstaller = Join-Path $source 'tools\Install-SforgeApp.ps1'
 
 if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
     throw 'The claude command was not found. Install Claude Code first.'
@@ -66,6 +75,7 @@ $legacy = Join-Path $env:LOCALAPPDATA 'sforge\marketplace'
 $earlier = $existing -and -not $ours -and $existing.source -eq 'directory' -and (Test-SamePath $existing.path $legacy)
 
 if ($Uninstall) {
+    if (Test-Path $appInstaller) { & $appInstaller -Uninstall }
     if ($existing) {
         $installed = if ($earlier) { $legacy } else { $Destination }
         foreach ($id in (Get-CompanionIds $installed)) { & claude plugin uninstall $id --scope user 2>$null | Out-Null }
@@ -129,6 +139,19 @@ foreach ($id in $companions) { Invoke-Claude plugin install $id --scope user | O
 if ($earlier) {
     if (Test-Path $legacy) { Remove-Item -Recurse -Force $legacy }
     Write-Output "Moved the earlier install from $legacy."
+}
+
+# The app: the pinned zip in app\, installed by the plugin's own installer, which checks its SHA256.
+$appZip = Get-ChildItem -File -Path (Join-Path $PSScriptRoot 'app') -Filter 'sforge-app-v*-win-x64.zip' -ErrorAction SilentlyContinue |
+    Select-Object -First 1
+if ($SkipApp) {
+    Write-Output 'The sforge app was not installed (-SkipApp).'
+}
+elseif (-not $appZip) {
+    Write-Output 'This package has no app (no app\sforge-app-v*-win-x64.zip); only the plugin was installed.'
+}
+else {
+    & (Join-Path $Destination 'tools\Install-SforgeApp.ps1') -SourcePath $appZip.FullName
 }
 
 $cli = & (Join-Path $Destination 'tools\sforge.exe') --version
