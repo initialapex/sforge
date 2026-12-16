@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.3.0 (2026-12-16)
+
+It pins sforge CLI 0.3.0-alpha2 and, new in this release, sforge app 0.1.0-alpha1: the offline package installs the app with a Start menu shortcut, and `/sforge:app` opens a repository in it (#35).
+
+### Features
+
+- record which meeting message an Open entry came from (#29)
+- open the submodule PRs before the root PR (#34)
+- install the sforge app with the plugin and the offline package (#35)
+
+### Other changes
+
+- tell sforge hook refusals from host refusals (#30)
+- give the lead the host refusal stop rule in every playbook (#31)
+- add the sforge logo, icons, and brand guide (#32)
+- fail the generator when small-size renders break (#33)
+
 ## v0.2.0 (2026-12-09)
 
 It pins sforge CLI 0.2.0 (#23, #25, #27).
