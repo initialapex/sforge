@@ -1,12 +1,18 @@
 # Phase: close
 
-After the developer merged the PR (or confirmed the local merge):
+After the developer merged the PR (or confirmed the local merge; a study: after its 結案總結 is written):
 
-1. From the main checkout, run `sforge close <task id> --json`. It removes the worktree and the local branch
-   only when the branch is merged into the base branch; otherwise it reports the unmerged commits.
+1. Leave the worktree first: Windows cannot remove a folder that a process stands in. A session that entered
+   it with EnterWorktree runs ExitWorktree (`keep`). A shell moved into it (`cd`, `Set-Location`) moves to the
+   main checkout in a command of its own, because the shell tools start each command where the last one ended.
+   Then, in the next command, from the main checkout, run `sforge close <task id> --json`. It removes the worktree and the local branch
+   only when the branch is merged into the base branch; otherwise it reports the unmerged commits. A study is
+   never merged: close removes it when its branch has no commits beyond its start commit (`at` in the req
+   file) and `.sforge/report.html` has its 結案總結, and discards the uncommitted trials; otherwise it lists
+   the study's own commits or what the report misses.
 2. Before removing anything, close archives the task in `<main checkout>/.sforge/archive/<task id>/` (or
    under `archiveRoot` in `.sforge.json`): `workspace.md` (status, dates, the PR link, the Goal, a table of
-   the meetings), the last `req.md`, one meeting record per thread under `meetings/`, and the scratch files the
+   the meetings), the last `req.md` (and a study's `report.html`), one meeting record per thread under `meetings/`, and the scratch files the
    threads refer to, such as mockups. The archive stays on this machine and is ignored by git.
 3. When close fails because the archive cannot be written, nothing was deleted: report the reason and the
    folder it names to the developer (a full disk, a read-only folder, a wrong `archiveRoot`), and after they

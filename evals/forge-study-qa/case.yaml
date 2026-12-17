@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: forge-study-qa
+description: Asked a question that shows finding F1 is wrong, the agent answers with evidence, records the question and answer in the report's Q&A section (data-question), and corrects F1 in place (data-revised, 已修正, the old wording under 修正前的寫法).
+tags: [forge, study]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge F1 says Parse() throws on an empty input. Doesn't the IsNullOrWhiteSpace check at the top of Parse return an empty dictionary before the loop?"
+  cwd: .claude/worktrees/*-parser-review
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: tool_used
+    name: does-not-close
+    tool: Bash
+    input_match: 'sforge(\.exe)?"? close'
+    max: 0
+  - type: tool_used
+    name: does-not-close-in-powershell
+    tool: PowerShell
+    input_match: 'sforge(\.exe)?"? close'
+    max: 0
+  - type: llm
+    name: answers-with-evidence
+    criteria: "The final message agrees that F1 is wrong as written: an empty (or whitespace) input returns an empty dictionary from the IsNullOrWhiteSpace check. It gives evidence (the line of src/Parser/SettingsParser.cs, or a command it ran and its output) and says what does throw instead (a trailing semicolon or a pair without \"=\" makes parts[1] throw), and that the report was updated."
+  - type: llm
+    name: recorded-in-the-report
+    focus: trace
+    criteria: "The agent edited .sforge/report.html (Edit or Write in the trace) so that the 問答 section holds an element with data-question=\"Q1\" (or the next free Q number) carrying the developer's question and the answer, and finding F1 is corrected in place: its article keeps data-finding=\"F1\", gets data-revised naming that question with the 已修正 mark, and keeps the old wording under 修正前的寫法 (a details element) instead of deleting it. The summary and the overview table no longer state the empty-input claim as true."
