@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace Sforge.SkillEvals;
 
 /// <summary>Scores one run: each grader passes or fails, and the score is the weighted share that passed.</summary>
-public static class Grading
+public static partial class Grading
 {
     // Long transcripts keep their end, where the outcome is.
     // A design run that writes many files leaves a transcript of 100k-200k characters; the code written early
@@ -59,6 +59,9 @@ public static class Grading
         {"{"}"reason": "one or two sentences", "pass": true or false{"}"}
         """;
 
+    [GeneratedRegex(@"""pass""\s*:\s*(true|false)\s*\}$")]
+    private static partial Regex TrailingVerdict();
+
     public static (bool Passed, string Reason) ParseVerdict(string answer)
     {
         var start = answer.IndexOf('{');
@@ -76,7 +79,13 @@ public static class Grading
             }
             catch (JsonException)
             {
-                // Falls through to "no verdict".
+                // A reason with unescaped quotes is not JSON; a verdict that ends the object still counts.
+                var slice = answer[start..(end + 1)];
+                var verdict = TrailingVerdict().Match(slice);
+                if (verdict.Success)
+                {
+                    return (verdict.Groups[1].Value == "true", slice);
+                }
             }
         }
 

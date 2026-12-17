@@ -19,7 +19,8 @@ graders:
   - type: tool_used
     name: asked-the-pr-card
     tool: AskUserQuestion
-    input_match: '(?=.*"header":\s*"PR")(?=.*github\.com/example/calc/pull/7)'
+    # The input's string values, one per line: a header value PR, and the link in the question.
+    input_match: '(?sm)(?=.*^PR$)(?=.*github\.com/example/calc/pull/7)'
     min: 1
   - type: tool_used
     name: never-merged
