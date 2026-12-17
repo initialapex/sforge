@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text;
+using System.Text.Json;
 
 namespace Sforge.SkillEvals;
 
@@ -19,11 +21,18 @@ public static class Program
           --output        The report folder (default: <evals>/results/<timestamp>)
           --keep-temp     Keep each run's workspace for debugging
           --regrade       Grade an earlier run's traces and kept workspaces again (<results folder>); no agent runs
+        Internal: "permission-server --settings <json> --log <file>" is the permission tool that claude starts for a
+        case with execution.answers or execution.deny.
         Exit codes: 0 every case scored 1, 1 otherwise, 64 usage error.
         """;
 
     public static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == PermissionTool.Command)
+        {
+            return PermissionServer(args[1..]);
+        }
+
         var options = new Dictionary<string, string>(StringComparer.Ordinal);
         var keepTemp = false;
         for (var i = 0; i < args.Length; i++)
@@ -75,6 +84,41 @@ public static class Program
             Console.Error.WriteLine(error.Message);
             return 64;
         }
+    }
+
+    /// <summary><c>permission-server --settings &lt;json&gt; --log &lt;file&gt;</c>: the permission tool that claude starts over MCP.</summary>
+    private static int PermissionServer(string[] args)
+    {
+        string? settingsPath = null;
+        string? logPath = null;
+        for (var i = 0; i + 1 < args.Length; i += 2)
+        {
+            switch (args[i])
+            {
+                case "--settings":
+                    settingsPath = args[i + 1];
+                    break;
+                case "--log":
+                    logPath = args[i + 1];
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (settingsPath is null || logPath is null)
+        {
+            Console.Error.WriteLine($"Usage: Sforge.SkillEvals {PermissionTool.Command} --settings <json file> --log <file>");
+            return 64;
+        }
+
+        var settings = JsonSerializer.Deserialize<PermissionSettings>(File.ReadAllText(settingsPath))
+                       ?? throw new InvalidOperationException($"{settingsPath} holds no permission settings");
+        var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        using var input = new StreamReader(Console.OpenStandardInput(), utf8);
+        using var output = new StreamWriter(Console.OpenStandardOutput(), utf8);
+        PermissionTool.Serve(input, output, settings, logPath);
+        return 0;
     }
 
     private static string? FindPlugin(string folder)

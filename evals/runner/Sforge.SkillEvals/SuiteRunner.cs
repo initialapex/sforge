@@ -138,9 +138,15 @@ public sealed partial class SuiteRunner(RunnerOptions options, IJudge judge)
                 return new CaseResult(evalCase.Name, 0, 0, [], string.Empty, promptProblem, work);
             }
 
-            var claude =Processes.Run(Options.Claude.Program, ClaudeArguments(evalCase), start, claudeEnvironment, prompt,
+            var permissionLog = Path.Combine(runFolder, "permissions.jsonl");
+            var mcpConfig = evalCase.Permissions is null ? null : WritePermissionTool(evalCase.Permissions, runFolder, permissionLog);
+            var claude = Processes.Run(Options.Claude.Program, ClaudeArguments(evalCase, mcpConfig), start, claudeEnvironment, prompt,
                 TimeSpan.FromSeconds(evalCase.TimeoutSeconds));
             File.WriteAllText(Path.Combine(Options.OutputFolder, "traces", traceName + ".jsonl"), claude.Output);
+            if (File.Exists(permissionLog))
+            {
+                File.Copy(permissionLog, Path.Combine(Options.OutputFolder, "traces", traceName + ".permissions.jsonl"), overwrite: true);
+            }
             var trace = TraceParser.Parse(claude.Output);
             var score = Grading.Score(evalCase.Graders, trace, work, Judge);
             string? problem = claude.TimedOut
@@ -214,7 +220,30 @@ public sealed partial class SuiteRunner(RunnerOptions options, IJudge judge)
                 : $"execution.cwd {cwd} matches {folders.Count} folders: " + string.Join(", ", folders.Select(f => Path.GetRelativePath(work, f))));
     }
 
-    private List<string> ClaudeArguments(EvalCase evalCase)
+    /// <summary>
+    /// Writes the permission tool's settings and an MCP config that starts this runner as the tool, both in the run
+    /// folder (outside the work folder, so the agent does not see them). Returns the config's path.
+    /// </summary>
+    private static string WritePermissionTool(PermissionSettings permissions, string runFolder, string logPath)
+    {
+        var settingsPath = Path.Combine(runFolder, "permission-settings.json");
+        File.WriteAllText(settingsPath, JsonSerializer.Serialize(permissions));
+        var program = Environment.ProcessPath!;
+        var arguments = new List<string>();
+        // Under "dotnet test" or "dotnet <dll>" the process is the dotnet host; it needs the runner's assembly.
+        if (Path.GetFileNameWithoutExtension(program).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+        {
+            arguments.Add(typeof(PermissionTool).Assembly.Location);
+        }
+
+        arguments.AddRange([PermissionTool.Command, "--settings", settingsPath, "--log", logPath]);
+        var config = new { mcpServers = new Dictionary<string, object> { [PermissionTool.ServerName] = new { command = program, args = arguments } } };
+        var configPath = Path.Combine(runFolder, "mcp-config.json");
+        File.WriteAllText(configPath, JsonSerializer.Serialize(config));
+        return configPath;
+    }
+
+    private List<string> ClaudeArguments(EvalCase evalCase, string? mcpConfig)
     {
         var arguments = new List<string>(Options.Claude.PrefixArguments)
         {
@@ -244,6 +273,11 @@ public sealed partial class SuiteRunner(RunnerOptions options, IJudge judge)
         if (evalCase.AppendSystemPrompt is not null)
         {
             arguments.AddRange(["--append-system-prompt", evalCase.AppendSystemPrompt]);
+        }
+
+        if (mcpConfig is not null)
+        {
+            arguments.AddRange(["--mcp-config", mcpConfig, "--permission-prompt-tool", PermissionTool.ToolName]);
         }
 
         return arguments;
