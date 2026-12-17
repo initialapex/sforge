@@ -2,6 +2,8 @@
 
 ## v0.4.1 (2026-12-17)
 
+It pins the final releases sforge CLI 0.3.0 (the same as 0.3.0-alpha5) and sforge app 0.1.0 (adds to 0.1.0-alpha2: quick notes from the tray, abandoning a workspace from the app, and the permission mode of its sessions).
+
 ### Other changes
 
 - test(evals): verify a WPF task by clicking its window with sforge ui (#38)
