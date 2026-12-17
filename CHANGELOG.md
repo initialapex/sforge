@@ -2,6 +2,8 @@
 
 ## v0.4.0 (2026-12-17)
 
+It pins sforge CLI 0.3.0-alpha5 (a close or abandon stopped by a locked worktree folder finishes when run again) and sforge app 0.1.0-alpha2 (start chats from the app's 對話 page, pick the UI language, read-only decision cards).
+
 ### Features
 
 - add the study type for reviews and analyses (#37)
