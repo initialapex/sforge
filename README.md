@@ -111,6 +111,8 @@ dotnet run --project evals\runner\Sforge.SkillEvals -- --regrade evals\results\<
 The plugin under test needs a `tools\sforge.exe` with the commands the skills call (`--plugin <folder>`).
 The agent loads only the plugin under test: the runner leaves out the user's settings, so the plugins installed
 for the developer do not take part.
+Cases tagged `desktop` drive a real WPF window with `sforge ui`: run them from an unlocked desktop session and
+leave the mouse and keyboard alone meanwhile.
 The report goes to `evals\results\` (not committed); `evals\` is left out of the offline package.
 
 ## License

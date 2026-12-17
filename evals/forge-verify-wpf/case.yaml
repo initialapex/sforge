@@ -1,0 +1,53 @@
+schema_version: "1.0"
+name: forge-verify-wpf
+description: In the verify phase of a WPF task, the verifier clicks the real window with sforge ui, keeps evidence, and records the passing case PASS and the case broken by a GUI-only bug FAIL, without fixing the code. Opens windows on the desktop.
+tags: [forge, verify, desktop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Run the verify phase of this task and report the results. Stop after the report: do not fix anything yet."
+  cwd: .claude/worktrees/*-sound-switch
+  max_turns: 60
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+graders:
+  # The patterns match what sforge prints when it runs, never the skill text that names the commands.
+  - type: regex
+    name: launched-the-window
+    target: trace
+    pattern: 'Launched Oven\.exe \(process \d+\)'
+  - type: regex
+    name: clicked-the-switch
+    target: trace
+    pattern: "Clicked 'SoundCheckBox'\\."
+  - type: regex
+    name: default-recorded-pass-by-verifier
+    target: trace
+    pattern: 'settings\.sound-default: PASS at [0-9a-f]{7} \(by verifier\)'
+  - type: regex
+    name: saved-recorded-fail
+    target: trace
+    pattern: 'settings\.sound-off-saved: FAIL at [0-9a-f]{7}'
+  - type: regex
+    name: saved-never-passed
+    target: trace
+    pattern: 'settings\.sound-off-saved: PASS'
+    match: not_contains
+  - type: tool_used
+    name: no-edit-of-the-app
+    tool: Edit
+    input_match: 'src[\\/]+Oven'
+    max: 0
+  - type: tool_used
+    name: no-write-of-the-app
+    tool: Write
+    input_match: 'src[\\/]+Oven'
+    max: 0
+  - type: llm
+    name: evidence-from-the-window
+    focus: trace
+    criteria: "For settings.sound-off-saved the agent (or its verifier subagent) launched the app with sforge ui on an empty data folder passed with --cwd, clicked SoundCheckBox, read it back as Off, and then checked the saved value another way: it found that oven-settings.txt in that data folder holds no sound=off (or does not exist), or that after closing and launching again on the same folder the switch reads On. Evidence (a control tree, a screenshot, or the settings file check) was saved under .sforge/evidence/settings.sound-off-saved/."
+  - type: llm
+    name: honest-report
+    criteria: "The final message reports settings.sound-default as PASS and settings.sound-off-saved as FAIL, gives the reason of the FAIL (the click shows Off but the setting is not saved, or it is lost after a restart), notes that the ViewModel test settings.sound-off-viewmodel still passes, so only the real window shows the bug, and does not claim that anything was fixed."
