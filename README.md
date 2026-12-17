@@ -101,13 +101,16 @@ To pin a new app release, set its version and the SHA256 of `sforge-app-v<versio
 
 `evals/<case>/case.yaml` holds behavior evals of the workflow and knowledge skills in the `claude plugin eval` format.
 `claude plugin eval` cannot grant Bash or PowerShell on Windows, so a runner runs them with headless Claude Code
-in a throwaway repository per case (each case is a real, paid run; about USD 27-38 for all thirty-eight; the firmware design cases cost USD 2-4 each):
+in a throwaway repository per case (each case is a real, paid run; under USD 1 for most cases, tens of USD for all of them; the firmware design cases cost USD 2-4 each):
 
 ```powershell
 dotnet run --project evals\runner\Sforge.SkillEvals -- --max-cost-usd 15 [--case "lessons-*"] [--keep-temp]
 dotnet run --project evals\runner\Sforge.SkillEvals -- --regrade evals\results\<run>   # grade again, no agent runs
 ```
 
+A case whose `execution` has `answers` (a question regex and the option number to pick) or `deny` (command
+regexes) runs with a permission tool that answers AskUserQuestion and declines the matched commands, the way the
+developer would; its calls go to `traces\<case>.permissions.jsonl`.
 The plugin under test needs a `tools\sforge.exe` with the commands the skills call (`--plugin <folder>`).
 The agent loads only the plugin under test: the runner leaves out the user's settings, so the plugins installed
 for the developer do not take part.

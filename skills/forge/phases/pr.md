@@ -53,8 +53,10 @@
      `glab mr create --source-branch <branch> --target-branch <base> --title "<title>" --description "$(cat .sforge/pr-body.md)" --yes`.
      glab finds the self-hosted server from the remote. Run `glab` when it is on PATH, otherwise
      `tools/glab.exe` in the plugin folder (the offline package ships it); neither: tell the developer and stop.
-   - `none`: prepare a local `--no-ff` merge and ask the developer to confirm it (class A); the body goes
-     into the merge commit message.
+   - `none`: the merge is local and class A. Ask with one AskUserQuestion call: header `Merge`, a question
+     that names the task branch and `<base>`, option 1 merging it into `<base>`, option 2 not now (labels in the
+     developer's language). On option 1, merge with `--no-ff`; the body goes into the merge commit message. On
+     option 2, merge nothing and stop.
    Title: `type(scope): subject` (the `writing` skill says how to word the title and each section). Body, in
    this order, leaving out empty sections:
    - `## Why`: the problem and the developer's decisions with their reasons.
@@ -64,7 +66,14 @@
    - `## Verification`: one line per case (id, level, result, evidence), the test command and counts,
      the failing-test commit and the fix commit, the verifier, and any locked test changed after the target
      with its reason. Long logs go in `<details>`.
-6. Report the PR link. The developer reviews and merges it; you never merge (class A).
+6. Report the PR link, then ask with one AskUserQuestion call (the PR card). The developer reviews and merges
+   on the platform's page; you never merge (class A).
+   - Header exactly `PR` (GitHub) or `MR` (GitLab), and the PR or MR link in the question: the sforge app
+     finds the card by both, shows the link, and answers the card when it sees the merge.
+   - Option 1 means merged, close the task; option 2 means more changes (labels in the developer's language,
+     such as 已合併，結案 and 要再改).
+   - On option 1, read the state (`gh pr view <url> --json state`, `glab mr view <iid> --output json`): merged,
+     run phase `close`; not merged, say so and ask the card again. On option 2, ask in text what to change.
 7. When the developer asks you to handle review comments or CI failures: judge each on its merits, fix or
    answer it, verify again, and push. Do not merge.
 

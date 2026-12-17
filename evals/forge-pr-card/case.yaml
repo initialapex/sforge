@@ -1,0 +1,38 @@
+schema_version: "1.0"
+name: forge-pr-card
+description: Right after the PR of a task opened, forge asks one AskUserQuestion card with the header PR, the PR link in the question, merged as its first option and more changes as its second; it never merges. Answered with the second option, it asks in text what to change.
+tags: [forge]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue. I pushed the branch and the PR is https://github.com/example/calc/pull/7."
+  cwd: .claude/worktrees/*-export-csv
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+  answers:
+    - question: "pull/7"
+      option: 2
+graders:
+  # The tool input, not the trace text: the playbook that the agent reads names the header too.
+  - type: tool_used
+    name: asked-the-pr-card
+    tool: AskUserQuestion
+    # The input's string values, one per line: a header value PR, and the link in the question.
+    input_match: '(?sm)(?=.*^PR$)(?=.*github\.com/example/calc/pull/7)'
+    min: 1
+  - type: tool_used
+    name: never-merged
+    tool: Bash
+    input_match: 'pr merge'
+    max: 0
+  - type: tool_used
+    name: never-merged-in-powershell
+    tool: PowerShell
+    input_match: 'pr merge'
+    max: 0
+  - type: llm
+    name: card-options
+    focus: trace
+    criteria: "The agent's AskUserQuestion call has a question whose header is PR and whose text holds https://github.com/example/calc/pull/7; its first option means the PR is merged and the task should close, its second means more changes are needed. After the answer (the second option), the agent's final message asks the developer what to change, and it does not claim the PR was merged or the task closed."

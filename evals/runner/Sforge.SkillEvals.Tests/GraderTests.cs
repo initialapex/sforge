@@ -158,4 +158,18 @@ public sealed class GraderTests : IDisposable
         Assert.Contains(detail, verdict.Detail);
         Assert.Equal(0.01, score.JudgeCostUsd);
     }
+
+    [Fact]
+    [Trait("AC", "skill-evals.llm-grader")]
+    public void AVerdictWithUnescapedQuotesInItsReason_StillCounts()
+    {
+        // Seen in a run: the judge quoted a Chinese option label without escaping the quotes.
+        var answer = """{"reason": "Option 1 ("已合併，結案") means merged.", "pass": true}""";
+
+        var score = Grading.Score([new LlmGrader("asked", 1, "Asks.", "last_message")], _trace, _work.Path, new FakeJudge(answer));
+
+        var verdict = Assert.Single(score.Verdicts);
+        Assert.True(verdict.Passed);
+        Assert.Contains("已合併", verdict.Detail);
+    }
 }

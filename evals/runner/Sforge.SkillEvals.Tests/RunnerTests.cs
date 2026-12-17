@@ -131,6 +131,42 @@ public sealed class RunnerTests : IDisposable
     }
 
     [Fact]
+    [Trait("AC", "evals.permission-tool")]
+    public void ACaseWithAnswers_RunsClaudeWithThePermissionTool()
+    {
+        _temp.Write("plugin/evals/delta/case.yaml",
+            """
+            schema_version: "1.0"
+            name: delta
+            execution:
+              prompt: "/sforge:forge continue"
+              answers:
+                - question: "pull/7"
+                  option: 2
+              deny:
+                - "push .*--delete"
+            graders:
+              - type: tool_used
+                name: started
+                tool: Bash
+            """);
+
+        var suite = Runner().Run();
+        var args = Call(suite.Cases.Single(c => c.Case == "delta")).GetProperty("args").EnumerateArray().Select(a => a.GetString()!).ToList();
+
+        Assert.Equal(PermissionTool.ToolName, args[args.IndexOf("--permission-prompt-tool") + 1]);
+        var config = JsonDocument.Parse(File.ReadAllText(args[args.IndexOf("--mcp-config") + 1])).RootElement;
+        var server = config.GetProperty("mcpServers").GetProperty(PermissionTool.ServerName);
+        var serverArgs = server.GetProperty("args").EnumerateArray().Select(a => a.GetString()!).ToList();
+        Assert.True(File.Exists(server.GetProperty("command").GetString()));
+        Assert.Contains(PermissionTool.Command, serverArgs);
+        // A case without answers or deny runs as before.
+        var plain = Call(suite.Cases.Single(c => c.Case == "alpha")).GetProperty("args").EnumerateArray().Select(a => a.GetString()!).ToList();
+        Assert.DoesNotContain("--permission-prompt-tool", plain);
+        Assert.DoesNotContain("--mcp-config", plain);
+    }
+
+    [Fact]
     [Trait("AC", "skill-evals.no-user-plugins")]
     public void Claude_LoadsNoUserSettings()
     {

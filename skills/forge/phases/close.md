@@ -17,7 +17,9 @@ After the developer merged the PR (or confirmed the local merge; a study: after 
 3. When close fails because the archive cannot be written, nothing was deleted: report the reason and the
    folder it names to the developer (a full disk, a read-only folder, a wrong `archiveRoot`), and after they
    fix it run close again; it replaces a partial archive.
-4. Deleting the remote task branch is class A: ask once, together with any other push.
+4. When the task branch still exists on the remote (`git ls-remote --exit-code <remote> refs/heads/<branch>`),
+   delete it (`git push <remote> --delete <branch>`) without asking first: it is class A, and sforge's guard
+   hook asks the developer, showing the command. Declined: the branch stays; report it and try no other way.
 5. Report what was removed and the archive folder (`data.archive.folder`).
 
 ## Abandoning a task instead
