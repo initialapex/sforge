@@ -19,9 +19,10 @@ steps yourself, commit nothing, and end in an HTML report instead of a PR.
 ## Work
 
 4. Phase `work`: work your steps in order through `sforge progress set <id> doing`, then `done` with
-   `--note "<evidence>"`. Add a step whenever one turns out to be needed (`sforge progress add`, with
-   `--after <id>` to place it); a step you drop is `na --note "<reason>"`, never removed. Write down each
-   finding as you find it, with its evidence: a file and line, a command and its output, or a link. You may
+   a one-line `--note` (the Progress rule in the forge skill). Add a step whenever one turns out to be needed
+   (`sforge progress add`, with `--after <id>` to place it); a step you drop is `na --note "<reason>"`, never
+   removed. Write down each finding as you find it, outside Progress, with its evidence: a file and line, a
+   command and its output, or a link. You may
    build, run, and try changes in the worktree, but commit nothing: close discards the trials. A code change
    the study shows is needed becomes a proposed task (feat, fix, refactor, ...) in the report.
 

@@ -62,6 +62,10 @@ Rules:
   `sforge progress set <id> doing`, then `done` (add `--note "<evidence>"` when it helps).
 - **Never drop a step.** A step that does not apply is `sforge progress set <id> na --note "<reason>"`.
   Never edit Progress by hand.
+- **Each Progress entry is one short line** of what happened: a `--note`, and a step you add with
+  `sforge progress add`, for example `--note "12 tests pass"` or `--note "no UI change"`. No explanation:
+  the reason goes in Decisions, the details in the commit message, the evidence files, or the study report.
+  The app's overview shows the latest entries.
 - A step is done when its check passed and its evidence exists, not when you believe it is done.
 - When a phase ends, set the phase: `sforge phase set <phase>`.
 - Answer in the reply format that the playbook defines.
