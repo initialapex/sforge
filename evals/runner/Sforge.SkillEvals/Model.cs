@@ -16,7 +16,17 @@ public sealed record EvalCase(
     string? AppendSystemPrompt,
     IReadOnlyList<Grader> Graders,
     string? Agent = null,
-    string? WorkingFolder = null);
+    string? WorkingFolder = null,
+    PermissionSettings? Permissions = null);
+
+/// <summary>An answer of the eval's permission tool: an AskUserQuestion question that matches picks option <c>Option</c> (from 1).</summary>
+public sealed record QuestionAnswer(string QuestionPattern, int Option);
+
+/// <summary>
+/// execution.answers and execution.deny: with either, claude runs with the runner's permission tool, which answers
+/// AskUserQuestion calls and denies the tool calls whose input matches a deny pattern.
+/// </summary>
+public sealed record PermissionSettings(IReadOnlyList<QuestionAnswer> Answers, IReadOnlyList<string> Deny);
 
 /// <summary>A case.yaml that this runner cannot run as written.</summary>
 public sealed class CaseFormatException(string message) : Exception(message);

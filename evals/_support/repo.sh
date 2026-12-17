@@ -576,3 +576,34 @@ HTML
     "$SFORGE" progress set 5 done > /dev/null
   )
 }
+
+# The export-csv feat task with one commit on its branch (no hooks: the scaffold is not the agent).
+export_csv_task() {
+  "$SFORGE" start --type feat --name export-csv --title "Export results as CSV" > /dev/null
+  worktree=$(git worktree list --porcelain | sed -n 's/^worktree //p' | grep -- '-export-csv$')
+  printf 'id,result\n' > "$worktree/export.csv"
+  git -C "$worktree" add export.csv
+  git -C "$worktree" commit -q --no-verify -m "feat: write the CSV header"
+}
+
+# Marks every Progress step of the export-csv task done, in order, up to and including step $1,
+# and sets the phase to $2.
+export_csv_at_step() {
+  worktree=$(git worktree list --porcelain | sed -n 's/^worktree //p' | grep -- '-export-csv$')
+  (
+    cd "$worktree"
+    for id in $(sed -n 's/^ *- \[ \] \([0-9][0-9.]*\) .*/\1/p' .sforge/req.md); do
+      "$SFORGE" progress set "$id" done > /dev/null
+      [ "$id" = "$1" ] && break
+    done
+    "$SFORGE" phase set "$2" > /dev/null
+  )
+}
+
+# A bare repository at remote.git (ignored by the checkout) as origin, holding develop and main.
+local_origin() {
+  git init -q --bare remote.git
+  echo "remote.git/" >> .git/info/exclude
+  git remote add origin "$(pwd)/remote.git"
+  git push -q origin develop main
+}
