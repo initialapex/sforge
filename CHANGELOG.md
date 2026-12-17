@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4.2 (2026-12-17)
+
+### Fixes
+
+- the offline package no longer carries the whole source archives of the companion skills (`upstream-0`, `upstream-1` at the top of the zip since v0.1.0); the installer never used them
+
 ## v0.4.1 (2026-12-17)
 
 It pins the final releases sforge CLI 0.3.0 (the same as 0.3.0-alpha5) and sforge app 0.1.0 (adds to 0.1.0-alpha2: quick notes from the tray, abandoning a workspace from the app, and the permission mode of its sessions).

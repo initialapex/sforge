@@ -68,7 +68,7 @@ function Invoke-Git {
 }
 
 function Add-CompanionPlugins {
-    param([string]$Plugin, [string]$Staging)
+    param([string]$Plugin, [string]$DownloadFolder)
     # Every marketplace entry with a git-subdir source is a companion plugin pinned by sha. Download that commit,
     # copy only the entry's skill folders (relative to the source path) to plugins\<name>, give each folder a
     # license file, and point the entry of the packaged marketplace.json at the local folder. Returns the
@@ -91,8 +91,8 @@ function Add-CompanionPlugins {
         $key = "$repoName@$($src.sha)"
         if (-not $downloads.ContainsKey($key)) {
             $index = $downloads.Count
-            $zip = Join-Path $Staging "upstream-$index.zip"
-            $dir = Join-Path $Staging "upstream-$index"
+            $zip = Join-Path $DownloadFolder "upstream-$index.zip"
+            $dir = Join-Path $DownloadFolder "upstream-$index"
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
             Invoke-WebRequest -UseBasicParsing -Uri "https://codeload.github.com/$repoName/zip/$($src.sha)" -OutFile $zip
             Expand-Archive -Path $zip -DestinationPath $dir
@@ -139,6 +139,9 @@ $name = if ($tags -contains "v$version") { "sforge-offline-v$version" } else { "
 
 $staging = Join-Path ([System.IO.Path]::GetTempPath()) ("sforge-offline-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $staging | Out-Null
+# The companion source archives go outside the staging folder: everything in staging ships in the zip.
+$downloadFolder = Join-Path ([System.IO.Path]::GetTempPath()) ("sforge-offline-upstream-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $downloadFolder | Out-Null
 try {
     # 1. Tracked files of the ref only.
     $archive = Join-Path $staging 'export.zip'
@@ -236,7 +239,7 @@ try {
     }
 
     # 5. Companion plugins: the listed skill folders of each pinned upstream commit, with their license.
-    $companionRows = Add-CompanionPlugins -Plugin $plugin -Staging $staging
+    $companionRows = Add-CompanionPlugins -Plugin $plugin -DownloadFolder $downloadFolder
 
     # 6. Installer, readme, and versions next to the plugin folder.
     Copy-Item (Join-Path $PSScriptRoot 'offline\Install.ps1') $staging
@@ -268,4 +271,5 @@ try {
 }
 finally {
     Remove-Item -Recurse -Force $staging -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force $downloadFolder -ErrorAction SilentlyContinue
 }
