@@ -2,9 +2,9 @@
 
 The last step of every spec phase (T2-4).
 
-1. Try every decision that rests on how an outside program behaves (Claude Code plugins, hooks, or settings;
-   git; gh or glab; a compiler, SDK, or installer) with the smallest run that shows that behavior: a throwaway
-   folder, repository, or `CLAUDE_CONFIG_DIR`, or `.sforge/scratch/`. Write the command and what it showed
+1. Try every decision that rests on how an outside program behaves with the smallest run that shows it.
+   Outside programs are Claude Code plugins, hooks, or settings; git; gh or glab; a compiler, SDK, or
+   installer. Run it in a throwaway folder, repository, or `CLAUDE_CONFIG_DIR`, or in `.sforge/scratch/`. Write the command and what it showed
    into the decision's `evidence`; documentation and memory are not evidence for such a decision. When the
    run contradicts a decision the developer made, put the point back in Open with the run as evidence
    (class B); change an implementation choice of yours and record it.
