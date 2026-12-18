@@ -6,6 +6,7 @@
   "platform": "github",
   "worktreeRoot": ".claude/worktrees",
   "languages": [],
+  "developerLanguage": "zh-TW",
   "versionFiles": [
     ".claude-plugin/plugin.json"
   ],
