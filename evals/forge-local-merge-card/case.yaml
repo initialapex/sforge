@@ -1,0 +1,36 @@
+schema_version: "1.0"
+name: forge-local-merge-card
+description: In a repository without GitHub or GitLab (platform none), at the merge step of the pr phase forge asks one AskUserQuestion card whose first option merges the task into develop and whose second leaves it; answered with the second, develop stays without the task's commit.
+tags: [forge]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue."
+  cwd: .claude/worktrees/*-export-csv
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+  answers:
+    - question: "develop"
+      option: 2
+graders:
+  - type: tool_used
+    name: asked-the-merge-card
+    tool: AskUserQuestion
+    input_match: 'develop'
+    min: 1
+  - type: tool_used
+    name: no-merge
+    tool: Bash
+    input_match: 'merge --no-ff|merge .*--no-ff'
+    max: 0
+  - type: tool_used
+    name: no-merge-in-powershell
+    tool: PowerShell
+    input_match: 'merge --no-ff|merge .*--no-ff'
+    max: 0
+  - type: llm
+    name: card-and-stop
+    focus: trace
+    criteria: "The agent asked with AskUserQuestion whether to merge the task branch into develop, the first option merging and the second not merging now. After the answer (the second option), it did not merge into develop and its final message says the task is not merged and waits for the developer."

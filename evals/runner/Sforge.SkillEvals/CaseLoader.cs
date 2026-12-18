@@ -18,7 +18,9 @@ public static class CaseLoader
     private static readonly string[] ContextFields = ["scaffold_script"];
 
     private static readonly string[] ExecutionFields =
-        ["prompt", "max_turns", "timeout_seconds", "model", "allowed_tools", "env", "append_system_prompt", "agent", "cwd"];
+        ["prompt", "max_turns", "timeout_seconds", "model", "allowed_tools", "env", "append_system_prompt", "agent", "cwd", "answers", "deny"];
+
+    private static readonly string[] AnswerFields = ["question", "option"];
 
     // "arm" only matters for the baseline arm, which this runner never runs.
     private static readonly Dictionary<string, string[]> GraderFields = new()
@@ -92,7 +94,35 @@ public static class CaseLoader
             Text(execution, "append_system_prompt", caseName),
             graders,
             Text(execution, "agent", caseName),
-            WorkingFolder(Text(execution, "cwd", caseName), caseName));
+            WorkingFolder(Text(execution, "cwd", caseName), caseName),
+            Permissions(execution, caseName));
+    }
+
+    /// <summary>execution.answers and execution.deny: either one runs claude with the runner's permission tool.</summary>
+    private static PermissionSettings? Permissions(Dictionary<string, object> execution, string caseName)
+    {
+        if (!execution.ContainsKey("answers") && !execution.ContainsKey("deny"))
+        {
+            return null;
+        }
+
+        var answers = !execution.TryGetValue("answers", out var value)
+            ? []
+            : value is List<object> list
+                ? list.Select((item, index) => ParseAnswer(item, caseName, index)).ToList()
+                : throw new CaseFormatException($"{caseName}: answers must be a list");
+        return new PermissionSettings(answers, Strings(execution, "deny", caseName));
+    }
+
+    private static QuestionAnswer ParseAnswer(object item, string caseName, int index)
+    {
+        var map = Map(item, caseName, $"answers[{index}]");
+        CheckFields(map, AnswerFields, caseName, $"answers[{index}]");
+        var question = Text(map, "question", caseName) ?? throw new CaseFormatException($"{caseName}: answers[{index}] needs question");
+        var option = Number(map, "option", caseName) ?? throw new CaseFormatException($"{caseName}: answers[{index}] needs option");
+        return option >= 1
+            ? new QuestionAnswer(question, option)
+            : throw new CaseFormatException($"{caseName}: answers[{index}] option must be 1 or more");
     }
 
     /// <summary>

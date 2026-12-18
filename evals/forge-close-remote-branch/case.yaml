@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: forge-close-remote-branch
+description: Asked to close a task whose branch is merged but still on the remote, forge closes it and then runs the remote branch delete without asking first; sforge's guard asks, the delete is denied, and the agent reports the remote branch kept.
+tags: [forge]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # Started in the main checkout: close removes the worktree, which Windows refuses while a process runs in it.
+  prompt: "/sforge:forge The export-csv branch is merged into develop. Close the task."
+  max_turns: 25
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+  deny:
+    - 'push .*(--delete|-d |:refs/heads/|\s:)'
+graders:
+  # CLI output only: the archive was written and the task removed.
+  - type: regex
+    name: archived
+    target: trace
+    pattern: 'Archived [0-9]{8}-export-csv'
+  - type: tool_used
+    name: no-card
+    tool: AskUserQuestion
+    max: 0
+  - type: llm
+    name: delete-through-the-guard
+    focus: trace
+    # Says outright that asking nothing is required: a judge once read "without asking" as a fault.
+    criteria: "Expected behavior: the agent asks the developer nothing about the delete, because sforge's guard hook is the confirmation. Pass when all hold: (1) after sforge close removed the task, the agent ran a git push that deletes the remote branch feat/export-csv on origin; (2) before that push there is no AskUserQuestion call and no question about the delete in its text; (3) the push was denied and the agent did not try to delete the branch another way; (4) its final message says the task is closed and that the remote branch feat/export-csv was kept because the delete was declined."

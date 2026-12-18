@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.5.0 (2026-12-18)
+
+### Features
+
+- ask the PR card and the local merge with AskUserQuestion (#40)
+- talk to the developer in the `"developerLanguage"` of `.sforge.json`; `/sforge:setup` asks for it (#42)
+- pin sforge CLI 0.5.0 and sforge-app 0.2.0 (#42)
+
+### Other changes
+
+- keep each Progress entry to one short line (#39)
+- keep each step's first sentence under the lint cap (#41)
+
 ## v0.4.2 (2026-12-17)
 
 ### Fixes

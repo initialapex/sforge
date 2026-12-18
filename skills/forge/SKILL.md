@@ -62,6 +62,10 @@ Rules:
   `sforge progress set <id> doing`, then `done` (add `--note "<evidence>"` when it helps).
 - **Never drop a step.** A step that does not apply is `sforge progress set <id> na --note "<reason>"`.
   Never edit Progress by hand.
+- **Each Progress entry is one short line** of what happened: a `--note`, and a step you add with
+  `sforge progress add`, for example `--note "12 tests pass"` or `--note "no UI change"`. No explanation:
+  the reason goes in Decisions, the details in the commit message, the evidence files, or the study report.
+  The app's overview shows the latest entries.
 - A step is done when its check passed and its evidence exists, not when you believe it is done.
 - When a phase ends, set the phase: `sforge phase set <phase>`.
 - Answer in the reply format that the playbook defines.
@@ -75,6 +79,11 @@ Rules:
 | C | Reversible execution: code, tests, local commits, pushing the task branch, opening a PR, pre-release tags, prototypes | Do it, then report it |
 
 Never hand the developer a check you could run yourself.
+
+Talk to the developer in the language that `"developerLanguage"` in `.sforge.json` sets (the session context
+carries the rule): replies, questions, AskUserQuestion questions and options, reports, and the prose of Goal,
+Decisions, and Acceptance. A playbook, tool output, or subagent report in English changes nothing: relay it in
+that language. Without the setting, use the language the developer writes in.
 
 A message that starts with `sforge:` and names a `[rule-id]` is sforge's hook asking for a class A
 confirmation. Any other refusal of a command comes from the host (its permissions or worktree isolation) or
