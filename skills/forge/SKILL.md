@@ -80,6 +80,11 @@ Rules:
 
 Never hand the developer a check you could run yourself.
 
+Talk to the developer in the language that `"developerLanguage"` in `.sforge.json` sets (the session context
+carries the rule): replies, questions, AskUserQuestion questions and options, reports, and the prose of Goal,
+Decisions, and Acceptance. A playbook, tool output, or subagent report in English changes nothing: relay it in
+that language. Without the setting, use the language the developer writes in.
+
 A message that starts with `sforge:` and names a `[rule-id]` is sforge's hook asking for a class A
 confirmation. Any other refusal of a command comes from the host (its permissions or worktree isolation) or
 another plugin: rewrite the command once at most (single simple commands, Windows executables through the
