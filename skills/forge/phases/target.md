@@ -5,7 +5,7 @@ Set the target before the arrow (P-02, P-04). Read `principle-target-before-arro
 
 1. Create the interfaces and types that the Decisions name, with stub bodies
    (`throw new NotImplementedException()` in C#, a stub that returns an error code in C), so the tests compile.
-2. For every `auto` case, write at least one test and tag it with the case id:
+2. For every `auto` case, write at least one test and tag it with the case id. The tags:
    xUnit `[Trait("AC", "<id>")]`, MSTest `[TestCategory("<id>")]`, NUnit `[Property("AC", "<id>")]`,
    C test names containing the id, such as `test_device_list_reconnect_refresh`.
    Derive every expected value from the acceptance case, never from code. The `testing` skill has the

@@ -40,9 +40,9 @@
    - The commit moved HEAD, and every case result covers one HEAD: run phase `verify` again at the new HEAD
      before step 3.
    - Name the submodule PRs in the root body's What changed (step 4).
-3. Run `sforge check pr`: every case PASS at HEAD (re-record cases after any later commit), `manual` cases
-   confirmed by the developer, locked tests unchanged, Open empty, and every changed submodule pointer on its
-   target branch. Fix what it lists.
+3. Run `sforge check pr` and fix what it lists. It checks: every case PASS at HEAD (re-record cases after any
+   later commit), `manual` cases confirmed by the developer, locked tests unchanged, Open empty, and every
+   changed submodule pointer on its target branch.
 4. Run `sforge pr body`: it drafts `.sforge/pr-body.md` with Why and Verification, and lists the screenshots
    to attach. Fill the marked sections (What changed, Tradeoffs, Blast Radius); delete the empty ones.
 5. Push the task branch (class C) and open the PR or MR (class C), by `platform` in `.sforge.json`:
