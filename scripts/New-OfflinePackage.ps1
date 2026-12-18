@@ -260,7 +260,35 @@ try {
     New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
     $zip = Join-Path $OutDir "$name.zip"
     if (Test-Path $zip) { Remove-Item $zip }
-    Compress-Archive -Path (Join-Path $staging '*') -DestinationPath $zip
+    # Explicit entry names with '/' (ZIP APPNOTE 4.4.17): Compress-Archive under Windows PowerShell 5.1 writes '\'.
+    # One entry per file, in ordinal order of the name; folders are implied by the file paths.
+    Add-Type -AssemblyName System.IO.Compression
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $root = (Get-Item -LiteralPath $staging).FullName.TrimEnd('\') + '\'
+    $entries = @{}
+    foreach ($file in Get-ChildItem -LiteralPath $root -Recurse -Force -File) {
+        $entries[$file.FullName.Substring($root.Length).Replace('\', '/')] = $file.FullName
+    }
+    $entryNames = [string[]]$entries.Keys
+    [Array]::Sort($entryNames, [StringComparer]::Ordinal)
+    $stream = $null
+    $zipArchive = $null
+    try {
+        $stream = [System.IO.File]::Open($zip, [System.IO.FileMode]::CreateNew)
+        $zipArchive = New-Object System.IO.Compression.ZipArchive($stream, [System.IO.Compression.ZipArchiveMode]::Create)
+        foreach ($entryName in $entryNames) {
+            [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zipArchive, $entries[$entryName], $entryName,
+                [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+        }
+    } catch {
+        if ($zipArchive) { $zipArchive.Dispose(); $zipArchive = $null }
+        if ($stream) { $stream.Dispose(); $stream = $null }
+        Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+        throw
+    } finally {
+        if ($zipArchive) { $zipArchive.Dispose() }
+        if ($stream) { $stream.Dispose() }
+    }
     $zipHash = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash
     Set-Content -Path "$zip.sha256" -Value "$zipHash  $name.zip" -Encoding ASCII
 
