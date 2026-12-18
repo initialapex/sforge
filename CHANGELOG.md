@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.5.0 (2026-12-18)
+
+### Features
+
+- ask the PR card and the local merge with AskUserQuestion (#40)
+
+### Fixes
+
+- keep the companion source archives out of the package
+
+### Other changes
+
+- v0.4.2
+- keep each Progress entry to one short line (#39)
+- keep each step's first sentence under the lint cap (#41)
+- pin sforge CLI 0.5.0 and app 0.2.0; forge follows developerLanguage (#42)
+
 ## v0.4.2 (2026-12-17)
 
 ### Fixes
