@@ -25,7 +25,7 @@ public static class Mark
     public const double r = 5;
     public const double M = (R + r) / 2;
     public const double DX = 4;
-    public const double TileRadius = 5;
+    public const double TileRadius = Grid / 4; // 25% of the side, as in current app icons; whole pixels at every size that is a multiple of 4
     public static readonly double Phi = (1 + Math.Sqrt(5)) / 2;
     public static readonly double CapRadius = (R - r) / 2 / Phi;
 

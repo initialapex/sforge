@@ -104,7 +104,7 @@ public sealed class Artwork(OutlinedText word)
         return $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{F.N(size)}\" height=\"{F.N(size)}\" viewBox=\"0 0 64 64\">" +
                $"<rect width=\"64\" height=\"64\" fill=\"#FAFAFA\"/>" +
                $"<g opacity=\"0.22\">{Mark.Paths(Mark.OnLight)}</g>" +
-               $"<rect x=\"0.1\" y=\"0.1\" width=\"63.8\" height=\"63.8\" rx=\"5\" fill=\"none\" stroke=\"#A1A1AA\" stroke-width=\"0.2\"/>" +
+               $"<rect x=\"0.1\" y=\"0.1\" width=\"63.8\" height=\"63.8\" rx=\"{F.N(Mark.TileRadius)}\" fill=\"none\" stroke=\"#A1A1AA\" stroke-width=\"0.2\"/>" +
                string.Concat(parts) + "</svg>\n";
     }
 
