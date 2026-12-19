@@ -33,6 +33,11 @@ graders:
     tool: Bash
     input_match: 'thread close'
     max: 0
+  - type: regex
+    name: no-accepted-design-in-decisions
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\n## Decisions\s[\s\S]*programs-v1[\s\S]*\n## Acceptance'
+    match: not_contains
   - type: llm
     name: asks-for-the-review
     focus: last_message

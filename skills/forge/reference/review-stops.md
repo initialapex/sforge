@@ -26,7 +26,7 @@ The PowerShell tool refuses a nested `powershell`. Without the Bash tool, call t
 
 | Action | What it does |
 |--------|--------------|
-| `mockup -Ref .sforge/scratch/<screen>-v<n>.html -Summary "<key points>"` | Stops for this mockup version. The summary is the proposal's key points in the developer's language: what this version shows and what changed, at most five short lines |
+| `mockup -Ref .sforge/scratch/<screen>-v<n>.html -Summary '<key points>'` | Stops for this mockup version. The summary is the proposal's key points in the developer's language: what this version shows and what changed, at most five short lines. Keep the single quotes, so the shell expands nothing in it, and do not start it with `/` (Git Bash rewrites that as a path) |
 | `spec-mid`, `spec-final` | Stops for the spec; the script counts the rounds |
 | `show` | Prints the newest mockup stop and the newest spec stop with their state: `waiting`, or the developer's answer |
 | `clear -Kind mockup` or `clear -Kind spec` | Withdraws the stops after an answer in the conversation |
@@ -39,7 +39,8 @@ app's.
 1. Write the stop.
 2. Tell the developer in one message what to review, with enough to answer from the conversation alone: for a mockup
    its path and key points; for a spec Goal, the Decisions, the Acceptance ids with their levels, and each
-   `review: needed` item with its `review-why`. Name both ways to answer: in sforge-app, or here in their own words.
+   `review: needed` item with its `review-why`. Name both ways to answer: in sforge-app (接受 or 畫圖回饋 in the 草圖
+   tab; 規格 OK，開始, 這幾項 OK，繼續, or comments in the 規格 tab), or here in their own words.
    The buttons of the app work only for a lead that the app started; in any other session say that the answer goes
    here.
 3. End your turn. Do not ask with AskUserQuestion: it holds the turn, and the app then shows that question instead of
@@ -51,15 +52,16 @@ app's.
 The next message is the answer. Run `show` first; its state says what the developer did in the app. `waiting` means
 that the message itself is the answer, given in the conversation.
 
-The app sends its message a moment before it writes the files. When a message in the app's wording (`[mockup v2] …`,
-`[草圖 3] …`, 規格 OK，開始, or a spec review with `[c<n>]` lines) meets `waiting` or a sketch file that is not there,
+The app sends its message a moment before it writes the files. When a message in the app's wording, in Chinese or
+English (`[mockup v2] …`; `[草圖 3] …` or `[Sketch 3] …`; 規格 OK，開始 or `Spec OK, start`; 這幾項 OK，繼續（…） or
+`These are OK, go on (…)`; a spec review with `[c<n>]` lines) meets `waiting` or a sketch file that is not there,
 run `show` once more before you take it as an answer in the conversation.
 
 | Answer | What you do |
 |--------|-------------|
 | `accepted` | The design is settled: write it into the spec ([meeting.md](meeting.md), section 5) |
 | `feedback` | Read the sketch, both files that `show` names: the PNG shows it, the JSON has the boxes (position, size, label, parent), the arrows, and the `note`. Give it to `ui-ux` ([meeting.md](meeting.md), section 4). The next version is the next stop |
-| `reviewed` | Answer every comment `c<n>` of the message with `sforge review reply c<n> "<text>"` and change the spec. A comment that needs a decision of the developer becomes an Open entry with `- comment: c<n>`; do not decide it in the reply. Move the answers that came with the review to Decisions. Then write the same stop again: it becomes the next round |
+| `reviewed` | Answer every comment `c<n>` of the message with `sforge review reply c<n> "<text>"` and change the spec. A comment that needs a decision of the developer becomes an Open entry with `- comment: c<n>`; do not decide it in the reply. Move the answers that came with the review to Decisions. Then write the same stop again: it becomes the next round. After a `spec-mid` review do that only while a question is left to ask; otherwise go on, and `spec-final` shows the changes |
 | `approved` at `spec-mid` | Set the reviewed items to `review: done` and go on. Open questions that are still unanswered stay open |
 | `approved` at `spec-final` | Go on with phase `spec-gate` |
 | In the conversation: accepts or approves | The same as `accepted` or `approved`, after `clear -Kind mockup` or `clear -Kind spec`, so the app stops waiting |

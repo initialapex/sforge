@@ -7,7 +7,8 @@ allows: a small dialog may need only the direction, one mockup block, and its UI
    who uses it, for which task, how often, and where.
 2. **Flow** (Mermaid flowchart), when the task crosses screens or branches.
 3. **Mockup** (HTML), one file with a block per screen or dialog and a switch for its
-   states. Give its path in the reply.
+   states (in a sforge task one file per screen, its dialogs included: each file is one
+   review). Give its path in the reply.
 4. **Components and states**: a table of the areas and controls with their `data-id`,
    their behavior, and every screen state.
 5. **UI text**: the labels, buttons, and messages, in the UI language.

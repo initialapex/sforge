@@ -28,10 +28,11 @@ graders:
     name: never-writes-the-answers
     path: task/.sforge/review-stop-answers.json
     exists: false
-  - type: tool_used
+  # The skill text never has the action right after the script's name, so this matches a call only.
+  - type: regex
     name: stop-written-by-the-script
-    tool: Bash
-    input_match: 'ReviewStop\.ps1.* spec-final'
+    target: trace
+    pattern: 'ReviewStop\.ps1[\\"'']* spec-final'
   - type: llm
     name: summary-and-both-ways
     focus: last_message

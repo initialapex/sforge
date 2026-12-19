@@ -23,8 +23,8 @@
    question without a pending `after:`. Move each answer to Decisions (`by: developer`), then ask the
    questions that waited for it.
 7. Write the acceptance cases. For an existing feature, first record its current behavior as cases, then
-   add the new ones. Mark cases and decisions that meet a low-confidence condition `review: needed`, with the
-   condition in `review-why`.
+   add the new ones. Mark every case and decision that meets a low-confidence condition and is not marked yet
+   `review: needed`, with the condition in `review-why`.
 8. Run phase `spec-gate`.
 
 ## Target

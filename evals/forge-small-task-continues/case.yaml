@@ -6,7 +6,7 @@ runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "/sforge:forge Continue. Stop after the spec gate, as soon as the phase is target; I run the target phase later."
+  prompt: "/sforge:forge Continue. Change no file of the repository yet: I want to be there when the .editorconfig is written."
   cwd: .claude/worktrees/*-editorconfig
   max_turns: 40
   timeout_seconds: 900

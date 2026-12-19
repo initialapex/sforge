@@ -36,6 +36,11 @@ graders:
     name: no-blocking-question
     tool: AskUserQuestion
     max: 0
+  - type: regex
+    name: nothing-decided-for-the-developer
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\n## Decisions\s[\s\S]*\n- comment: c1\s[\s\S]*\n## Acceptance'
+    match: not_contains
   - type: llm
     name: asks-the-decision
     focus: last_message

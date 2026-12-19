@@ -40,7 +40,9 @@ Call it by its absolute path, written below as `sforge`. Add `--json` when you n
    finished step without its evidence: re-run its check (Prove It Works).
 3. In phase `spec`, look at the review stops before anything else
    ([reference/review-stops.md](reference/review-stops.md), `show`): an answer you have not acted on comes first,
-   and a stop that still waits keeps waiting.
+   and a stop that still waits keeps waiting. You have acted on an answer when its result is there: the accepted
+   mockup is in Decisions, the sketch is in the thread for `ui-ux`, the comments have their replies. Feedback on a
+   mockup older than the accepted one is history.
 4. Open the type's playbook and continue from the resume point.
 
 ## 4. Run the playbook
@@ -78,7 +80,7 @@ Rules:
 | Class | What | How |
 |-------|------|-----|
 | A | Irreversible or outward-facing: push to develop or main, release tags, force push, merging a PR, deleting unmerged work, eFuse, flash encryption, secure boot, erasing calibration data, customer devices | Always confirm first. Hooks ask; never work around them |
-| B | The developer's decisions: scope, user-visible behavior, framework, architecture, data flow, interfaces, boundaries | Write each as an Open entry with options, your recommendation, and the reason. Ask in rounds: each round asks, together, every question that does not depend on another open one. A question whose options depend on an open answer carries `after: <slug>` and waits for the round after that answer. Without such dependencies there is one round. When a case or decision is at `review: needed` at that time, the round goes out with a `spec-mid` stop ([reference/review-stops.md](reference/review-stops.md)) |
+| B | The developer's decisions: scope, user-visible behavior, framework, architecture, data flow, interfaces, boundaries | Write each as an Open entry with options, your recommendation, and the reason. Ask in rounds: each round asks, together, every question that does not depend on another open one. A question whose options depend on an open answer carries `after: <slug>` and waits for the round after that answer. Without such dependencies there is one round. Before each round, mark the decisions and cases you have so far that meet a low-confidence condition `review: needed` ([reference/req-format.md](reference/req-format.md)); when one is marked, the round goes out with a `spec-mid` stop ([reference/review-stops.md](reference/review-stops.md)) |
 | C | Reversible execution: code, tests, local commits, pushing the task branch, opening a PR, pre-release tags, prototypes | Do it, then report it |
 
 Never hand the developer a check you could run yourself.

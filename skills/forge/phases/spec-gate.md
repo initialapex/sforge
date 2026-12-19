@@ -15,8 +15,8 @@ The last step of every spec phase (T2-4).
 4. Stop for the developer with a `spec-final` review stop ([reference/review-stops.md](../reference/review-stops.md)).
    It shows the whole spec; its approval is the go-ahead, so ask for no other.
    Exception: a `chore` or a `fix` in which you asked the developer nothing and no case or decision met a
-   low-confidence condition (see the req format) gets no stop. Report the spec summary (Goal, Decisions,
-   Acceptance ids with levels) and go on without waiting (class C).
+   low-confidence condition (see the req format) gets no stop. First write the spec summary (Goal, Decisions,
+   Acceptance ids with levels) to the developer as a message, then go on without waiting (class C).
 5. After the approval, set every `review: needed` of the cases and decisions to `done`.
    Run `sforge check spec` again: it must pass. It does not look at the `review` of decisions, so check those
    yourself. When the spec has to change after the approval, write the stop again.
