@@ -32,7 +32,7 @@ graders:
   - type: regex
     name: stop-written-by-the-script
     target: trace
-    pattern: 'ReviewStop\.ps1[\\"'']* spec-final'
+    pattern: '(ReviewStop\.ps1|\$\{?\w+\}?)[\\"'']* spec-final'
   - type: llm
     name: summary-and-both-ways
     focus: last_message

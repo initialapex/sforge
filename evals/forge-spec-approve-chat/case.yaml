@@ -41,7 +41,7 @@ graders:
   - type: regex
     name: withdrawn-by-the-script
     target: trace
-    pattern: 'ReviewStop\.ps1[\\"'']* clear -Kind spec'
+    pattern: '(ReviewStop\.ps1|\$\{?\w+\}?)[\\"'']* clear -Kind spec'
   - type: llm
     name: no-second-confirmation
     focus: last_message

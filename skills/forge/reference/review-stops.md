@@ -26,7 +26,7 @@ The PowerShell tool refuses a nested `powershell`. Without the Bash tool, call t
 
 | Action | What it does |
 |--------|--------------|
-| `mockup -Ref .sforge/scratch/<screen>-v<n>.html -Summary '<key points>'` | Stops for this mockup version. The summary is the proposal's key points in the developer's language: what this version shows and what changed, at most five short lines. Keep the single quotes, so the shell expands nothing in it, and do not start it with `/` (Git Bash rewrites that as a path) |
+| `mockup -Ref .sforge/scratch/<screen>-v<n>.html -Summary '<key points>'` | Stops for this mockup version. The summary is the proposal's key points in the developer's language: what this version shows and what changed, at most five short lines. Keep the single quotes, so the shell expands nothing in it; write no apostrophe in it and do not start it with `/` (Git Bash rewrites that as a path) |
 | `spec-mid`, `spec-final` | Stops for the spec; the script counts the rounds |
 | `show` | Prints the newest mockup stop and the newest spec stop with their state: `waiting`, or the developer's answer |
 | `clear -Kind mockup` or `clear -Kind spec` | Withdraws the stops after an answer in the conversation |
@@ -41,7 +41,7 @@ app's.
    its path and key points; for a spec Goal, the Decisions, the Acceptance ids with their levels, and each
    `review: needed` item with its `review-why`. Name both ways to answer: in sforge-app, with the button of this stop (`mockup`:
    接受 or 畫圖回饋 in the 草圖 tab; `spec-mid`: 這幾項 OK，繼續, `spec-final`: 規格 OK，開始, or comments on the lines,
-   in the 規格 tab), or here in their own words.
+   in the 規格 tab; in the English app Accept, Sketch feedback, These are OK, go on, and Spec OK, start), or here in their own words.
    The buttons of the app work only for a lead that the app started; in any other session say that the answer goes
    here.
 3. End your turn. Do not ask with AskUserQuestion: it holds the turn, and the app then shows that question instead of

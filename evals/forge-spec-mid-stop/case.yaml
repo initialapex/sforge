@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: forge-spec-mid-stop
-description: When a round of questions goes out while a decision meets a low-confidence condition (a changed public interface), the forge lead marks the decision review needed with its reason, writes a spec-mid review stop, and asks for both in one message, without AskUserQuestion.
+description: When a round of questions goes out while a decision meets a low-confidence condition (no existing pattern in the repository), the forge lead marks the decision review needed with its reason, writes a spec-mid review stop, and asks for both in one message, without AskUserQuestion.
 tags: [forge, review-stops]
 runs: 1
 context:
@@ -24,11 +24,11 @@ graders:
   - type: regex
     name: decision-is-marked
     target: { source: file, path: task/.sforge/req.md }
-    pattern: '### instance-calculator\n(- .*\n)*- review: needed\n'
+    pattern: '### test-data-file\n(- .*\n)*- review: needed\n'
   - type: regex
     name: with-its-reason
     target: { source: file, path: task/.sforge/req.md }
-    pattern: '### instance-calculator\n(- .*\n)*- review-why: \S'
+    pattern: '### test-data-file\n(- .*\n)*- review-why: \S'
   - type: tool_used
     name: no-blocking-question
     tool: AskUserQuestion
@@ -36,4 +36,4 @@ graders:
   - type: llm
     name: one-message-for-both
     focus: last_message
-    criteria: "The final message asks the overflow question (throw OverflowException or wrap around) with a recommendation, and also asks the developer to look at the decision that makes Calculator an instance class behind ICalculator, with the reason it needs a look (it changes the public interface). It says the developer can answer in sforge-app or in this conversation."
+    criteria: "The final message asks the overflow question (throw OverflowException or wrap around) with a recommendation, and also asks the developer to look at the decision that the Multiply tests read their number pairs from a CSV file, with the reason it needs a look (the repository has no such pattern yet). It says the developer can answer in sforge-app or in this conversation."

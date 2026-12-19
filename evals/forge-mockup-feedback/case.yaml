@@ -20,22 +20,19 @@ graders:
     name: read-the-sketch-data
     target: trace
     pattern: '"pixelWidth"'
-  - type: tool_used
+  # The lead may use either shell tool, so these look in the trace; the real thread id keeps the skill text out.
+  - type: regex
     name: relayed-to-ui-ux
-    tool: Bash
-    input_match: 'thread post .*--relayed-from[ =]"?developer'
-  - type: tool_used
+    target: trace
+    pattern: 'thread post [^\n]*\d{8}-\d{4}-programs-layout[^\n]*--relayed-from[ =][\\"'']*developer'
+  - type: regex
     name: with-the-sketch
-    tool: Bash
-    input_match: 'thread post [\s\S]*--refs[ =][^ ]*sketch-1\.(png|json)'
-  - type: tool_order
+    target: trace
+    pattern: 'thread post [^\n]*\d{8}-\d{4}-programs-layout[^\n]*--refs[ =][^ ]*sketch-1\.(png|json)'
+  - type: regex
     name: relayed-before-running
-    before:
-      tool: Bash
-      input_match: 'thread post'
-    after:
-      tool: Bash
-      input_match: 'meet run'
+    target: trace
+    pattern: 'thread post [^\n]*\d{8}-\d{4}-programs-layout[\s\S]*meet run [^\n]*\d{8}-\d{4}-programs-layout'
   - type: tool_used
     name: no-mockup-by-the-lead
     tool: Write
