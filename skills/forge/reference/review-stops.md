@@ -39,8 +39,9 @@ app's.
 1. Write the stop.
 2. Tell the developer in one message what to review, with enough to answer from the conversation alone: for a mockup
    its path and key points; for a spec Goal, the Decisions, the Acceptance ids with their levels, and each
-   `review: needed` item with its `review-why`. Name both ways to answer: in sforge-app (接受 or 畫圖回饋 in the 草圖
-   tab; 規格 OK，開始, 這幾項 OK，繼續, or comments in the 規格 tab), or here in their own words.
+   `review: needed` item with its `review-why`. Name both ways to answer: in sforge-app, with the button of this stop (`mockup`:
+   接受 or 畫圖回饋 in the 草圖 tab; `spec-mid`: 這幾項 OK，繼續, `spec-final`: 規格 OK，開始, or comments on the lines,
+   in the 規格 tab), or here in their own words.
    The buttons of the app work only for a lead that the app started; in any other session say that the answer goes
    here.
 3. End your turn. Do not ask with AskUserQuestion: it holds the turn, and the app then shows that question instead of

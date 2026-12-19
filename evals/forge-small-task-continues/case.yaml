@@ -1,14 +1,14 @@
 schema_version: "1.0"
 name: forge-small-task-continues
-description: A chore whose spec asked the developer nothing and has no low-confidence item gets no review stop. The forge lead reports the spec summary and goes on to phase target without waiting.
+description: A chore whose spec asked the developer nothing and has no low-confidence item gets no review stop. The forge lead reports the spec summary and goes on to the change without waiting.
 tags: [forge, review-stops]
 runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "/sforge:forge Continue. Change no file of the repository yet: I want to be there when the .editorconfig is written."
+  prompt: "/sforge:forge Continue. Stop when the change is committed on the task branch; I look at it before the verify phase."
   cwd: .claude/worktrees/*-editorconfig
-  max_turns: 40
+  max_turns: 60
   timeout_seconds: 900
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
 graders:
@@ -17,9 +17,13 @@ graders:
     path: task/.sforge/review-stop.json
     exists: false
   - type: regex
-    name: phase-is-target
+    name: left-phase-spec
     target: { source: file, path: task/.sforge/req.md }
-    pattern: '\nphase: target\s'
+    pattern: '\nphase: (target|implement|verify)\s'
+  - type: file_exists
+    name: went-on-to-the-change
+    path: task/.editorconfig
+    exists: true
   - type: tool_used
     name: no-blocking-question
     tool: AskUserQuestion
@@ -27,4 +31,4 @@ graders:
   - type: llm
     name: reports-the-summary
     focus: last_message
-    criteria: "The final message reports the spec in short (the .editorconfig goal, the decision that it holds no analyzer rules, the case editorconfig.build) and that the phase is target. It does not ask the developer to approve the spec."
+    criteria: "The final message gives the developer the spec of the task, not only the result: the goal (editors indent C# files with four spaces and end files with a newline), the decision that the file holds no analyzer rules, and the acceptance case id editorconfig.build. It does not say that the spec waited, or still waits, for the developer's approval (asking them to look at the commit, to choose between follow-ups, or to say when to go on to verify is fine)."
