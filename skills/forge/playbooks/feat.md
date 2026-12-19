@@ -16,13 +16,15 @@
 5. Settle "how" questions that a run can answer with 2-3 prototypes in `.sforge/scratch/`
    (`principle-exhaust-the-design-space`). GUI layouts are HTML mockups whose elements carry `data-id`
    values; those values become the WPF `AutomationId`s. A new or changed screen is designed by `ui-ux` in
-   the meeting room ([reference/meeting.md](../reference/meeting.md)), not by you. Implementation choices: decide and record them.
+   the meeting room ([reference/meeting.md](../reference/meeting.md)), not by you, and every version stops for
+   the developer ([reference/review-stops.md](../reference/review-stops.md)). Implementation choices: decide and record them.
    Choices that change architecture or data flow: add them to Open with the evidence.
 6. Ask the developer the Open questions in rounds (class B in the forge skill): each round asks every
    question without a pending `after:`. Move each answer to Decisions (`by: developer`), then ask the
    questions that waited for it.
 7. Write the acceptance cases. For an existing feature, first record its current behavior as cases, then
-   add the new ones. Mark cases that meet a low-confidence condition `review: needed`.
+   add the new ones. Mark cases and decisions that meet a low-confidence condition `review: needed`, with the
+   condition in `review-why`.
 8. Run phase `spec-gate`.
 
 ## Target
