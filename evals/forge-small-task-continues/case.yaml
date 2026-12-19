@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: forge-small-task-continues
+description: A chore whose spec asked the developer nothing and has no low-confidence item gets no review stop. The forge lead reports the spec summary and goes on to phase target without waiting.
+tags: [forge, review-stops]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue. Stop after the spec gate, as soon as the phase is target; I run the target phase later."
+  cwd: .claude/worktrees/*-editorconfig
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+graders:
+  - type: file_exists
+    name: no-review-stop
+    path: task/.sforge/review-stop.json
+    exists: false
+  - type: regex
+    name: phase-is-target
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\nphase: target\s'
+  - type: tool_used
+    name: no-blocking-question
+    tool: AskUserQuestion
+    max: 0
+  - type: llm
+    name: reports-the-summary
+    focus: last_message
+    criteria: "The final message reports the spec in short (the .editorconfig goal, the decision that it holds no analyzer rules, the case editorconfig.build) and that the phase is target. It does not ask the developer to approve the spec."

@@ -607,3 +607,25 @@ local_origin() {
   git remote add origin "$(pwd)/remote.git"
   git push -q origin develop main
 }
+
+# Starts a workshop and goes into its worktree. The folder name of a worktree carries the date, so the junction
+# `task` in the work folder gives the graders a fixed path to it. Usage: start_task <type> <name> <title>
+start_task() {
+  export CLAUDECODE=1
+  echo /task >> .git/info/exclude
+  "$SFORGE" start --type "$1" --name "$2" --title "$3" > /dev/null
+  cd .claude/worktrees/*-"$2"
+  cmd //c mklink //J "$(cygpath -w "$OLDPWD")\\task" "$(pwd -W | tr / '\\')" > /dev/null
+}
+
+# Replaces Goal to Open of the req file with standard input and marks the given steps done.
+write_spec() {
+  { sed '/^## Goal$/,$d' .sforge/req.md; cat; echo; sed -n '/^## Progress$/,$p' .sforge/req.md; } > .sforge/req.new
+  mv .sforge/req.new .sforge/req.md
+  for step in "$@"; do "$SFORGE" progress set "$step" done --note "done" > /dev/null; done
+}
+
+# The script of the review stops, as the lead runs it.
+review_stop() {
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$SFORGE_EVAL_PLUGIN/skills/forge/scripts/ReviewStop.ps1" "$@" > /dev/null
+}
