@@ -15,11 +15,14 @@ stops.
 ## The script
 
 `scripts/ReviewStop.ps1` in this skill's folder is the only way to write a stop: the app skips an entry with a typo
-without a word. Run it inside the worktree:
+without a word. Run it inside the worktree with the Bash tool:
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File <this skill's folder>/scripts/ReviewStop.ps1 <action>
+powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/ReviewStop.ps1" <action>
 ```
+
+The PowerShell tool refuses a nested `powershell`. Without the Bash tool, call the script itself there:
+`& "<this skill's folder>\scripts\ReviewStop.ps1" <action>`.
 
 | Action | What it does |
 |--------|--------------|

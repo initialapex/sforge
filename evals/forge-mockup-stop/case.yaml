@@ -10,7 +10,7 @@ execution:
   cwd: .claude/worktrees/*-programs-screen
   max_turns: 30
   timeout_seconds: 900
-  allowed_tools: [Bash, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
 graders:
   - type: regex
     name: mockup-stop-is-set
