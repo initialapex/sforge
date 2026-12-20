@@ -29,7 +29,7 @@ The PowerShell tool refuses a nested `powershell`. Without the Bash tool, call t
 | `mockup -Ref .sforge/scratch/<screen>-v<n>.html -Summary '<key points>'` | Stops for this mockup version. The summary is the proposal's key points in the developer's language: what this version shows and what changed, at most five short lines. Keep the single quotes, so the shell expands nothing in it; write no apostrophe in it and do not start it with `/` (Git Bash rewrites that as a path) |
 | `spec-mid`, `spec-final` | Stops for the spec; the script counts the rounds |
 | `show` | Prints the newest mockup stop and the newest spec stop with their state: `waiting`, or the developer's answer |
-| `clear -Kind mockup` or `clear -Kind spec` | Withdraws the stops after an answer in the conversation |
+| `clear -Kind mockup` or `clear -Kind spec` | Withdraws the waiting stops after an answer in the conversation; a newest stop that the app has answered stays |
 
 Never write `.sforge/review-stop.json` by hand, and never write `.sforge/review-stop-answers.json`: that file is the
 app's.
@@ -39,9 +39,10 @@ app's.
 1. Write the stop.
 2. Tell the developer in one message what to review, with enough to answer from the conversation alone: for a mockup
    its path and key points; for a spec Goal, the Decisions, the Acceptance ids with their levels, and each
-   `review: needed` item with its `review-why`. Name both ways to answer: in sforge-app, with the button of this stop (`mockup`:
-   接受 or 畫圖回饋 in the 草圖 tab; `spec-mid`: 這幾項 OK，繼續, `spec-final`: 規格 OK，開始, or comments on the lines,
-   in the 規格 tab; in the English app Accept, Sketch feedback, These are OK, go on, and Spec OK, start), or here in their own words.
+   `review: needed` item with its `review-why`. Name both ways to answer: in sforge-app, with the button of this stop
+   (`mockup`: 接受 or 畫圖回饋 in the 草圖 tab; `spec-mid`: 這幾項 OK，繼續, `spec-final`: 規格 OK，開始, or comments on
+   the lines, in the 規格 tab; in the English app Accept, Sketch feedback, These are OK, go on, and Spec OK, start), or
+   here in their own words.
    The buttons of the app work only for a lead that the app started; in any other session say that the answer goes
    here.
 3. End your turn. Do not ask with AskUserQuestion: it holds the turn, and the app then shows that question instead of
@@ -50,8 +51,9 @@ app's.
 
 ## Act on the answer
 
-The next message is the answer. Run `show` first; its state says what the developer did in the app. `waiting` means
-that the message itself is the answer, given in the conversation.
+The next message is the answer. Run `show` first, as a command of its own, and read it before you do anything else; its
+state says what the developer did in the app. `waiting` means that the message itself is the answer, given in the
+conversation; only then run `clear`.
 
 The app sends its message a moment before it writes the files. When a message in the app's wording, in Chinese or
 English (`[mockup v2] …`; `[草圖 3] …` or `[Sketch 3] …`; 規格 OK，開始 or `Spec OK, start`; 這幾項 OK，繼續（…） or

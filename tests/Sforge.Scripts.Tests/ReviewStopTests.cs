@@ -266,6 +266,24 @@ public sealed class ReviewStopTests
         Assert.Equal(answers, File.ReadAllBytes(task.AnswersPath));
     }
 
+    [Theory]
+    [InlineData("mockup", "accepted")]
+    [InlineData("spec", "approved")]
+    [Trait("AC", "review-stop.clear")]
+    public void Clear_AfterAnAnswerInTheApp_KeepsTheStops(string kind, string state)
+    {
+        using var task = new TaskFolder();
+        task.WriteStops(MockupStop(1, V2.Replace("v2", "v1")), MockupStop(2, V2), SpecStop("spec-final", 1, "2026-12-19T10:00:00+08:00"));
+        task.WriteAnswers(
+            """{ "stopId": "mockup-v2", "state": "accepted" }""",
+            """{ "stopId": "spec-final", "state": "approved", "round": 1 }""");
+
+        task.Ok("clear", "-Kind", kind);
+
+        Assert.Equal(["mockup-v1", "mockup-v2", "spec-final"], task.StopIds());
+        Assert.Equal(state, (string)task.Show()[kind]!["state"]!);
+    }
+
     private static DateTimeOffset RequestedAt(JsonObject stop) =>
         DateTimeOffset.Parse((string)stop["requestedAt"]!, CultureInfo.InvariantCulture);
 

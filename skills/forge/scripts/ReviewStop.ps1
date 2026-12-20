@@ -14,7 +14,8 @@
     spec-mid    A stop for the low-confidence items while the discussion goes on.
     show        Prints the newest mockup stop and the newest spec stop with their answers, as JSON. The state is
                 waiting, accepted or feedback (mockup), reviewed or approved (spec).
-    clear       Withdraws the stops of -Kind after the developer answered in the conversation.
+    clear       Withdraws the stops of -Kind after the developer answered in the conversation. Changes nothing when the
+                newest of them already has an answer from the app.
 
     Writing a stop that has no answer yet replaces it, its summary included. After an answer, a spec stop gets the next
     round, and a mockup needs a new version.
@@ -26,7 +27,7 @@
     The key points of this mockup version, from the proposal.
 
 .PARAMETER Kind
-    For clear: mockup (the stops without an answer) or spec (every spec stop).
+    For clear: mockup (the stops without an answer) or spec (every spec stop, when the newest one has no answer).
 
 .PARAMETER Extra
     Not for use: catches misspelled parameters and unquoted text, so they are refused with a plain message.
@@ -230,15 +231,22 @@ function Show-Stop {
 
 function Clear-Stop {
     $stops = @(Read-Stop)
+    $answers = @(Read-Answer)
     switch -CaseSensitive ($Kind) {
         'mockup' {
-            $answers = @(Read-Answer)
+            $newest = Select-Newest (Select-Kind $stops 'mockup') { param($stop) [int]$stop.version }
             $withdrawn = @(Select-Kind $stops 'mockup' | Where-Object { -not (Find-Answer $answers $_) })
         }
-        'spec' { $withdrawn = @(Select-Kind $stops $specKinds) }
+        'spec' {
+            $newest = Select-Newest (Select-Kind $stops $specKinds) { param($stop) Get-RequestTime $stop }
+            $withdrawn = @(Select-Kind $stops $specKinds)
+        }
         default { throw 'clear needs -Kind mockup or -Kind spec.' }
     }
 
+    # An answered stop stays: the app shows the developer's answer on it.
+    $answer = if ($newest) { Find-Answer $answers $newest }
+    if ($answer) { return "Withdrew nothing: the app already has the answer '$($answer.state)' to $($newest.id)." }
     if (-not $withdrawn) { return "There was no $Kind stop to withdraw." }
     Write-Stop @($stops | Where-Object { $withdrawn -notcontains $_ })
     Write-Output "Withdrew $($withdrawn.Count) $Kind stop(s): $($withdrawn.id -join ', ')."

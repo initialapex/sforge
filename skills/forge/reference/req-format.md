@@ -90,4 +90,5 @@ One or two sentences in your own words: the problem to solve or the outcome want
 - Low-confidence conditions (P-03): vague wording in the requirement (what it leaves open about visible behavior or
   an interface is a question for Open first); no existing pattern in the repository;
   hardware, external devices, or services that the agent cannot run; a crossed module boundary or a changed
-  public interface; prototypes without a clear winner; the same problem failed twice.
+  public interface that the developer settled or that follows an existing pattern (a new method with the signature of
+  its neighbors; any other one is a question for Open); prototypes without a clear winner; the same problem failed twice.
