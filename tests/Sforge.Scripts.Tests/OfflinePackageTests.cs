@@ -57,6 +57,20 @@ public sealed class OfflinePackageTests : IDisposable
         }
     }
 
+    [Fact]
+    [Trait("AC", "offline-package.forward-slashes")]
+    public void test_offline_package_forward_slashes_NamesEveryEntryWithForwardSlashes()
+    {
+        using var zip = ZipFile.OpenRead(BuildPackage());
+
+        // APPNOTE 4.4.17: the path separator in a zip entry name is '/'; a backslash breaks non-Windows extractors.
+        var withBackslash = zip.Entries.Select(e => e.FullName).Where(n => n.Contains('\\')).ToList();
+
+        Assert.NotEmpty(zip.Entries);
+        Assert.True(withBackslash.Count == 0,
+            $"{withBackslash.Count} of {zip.Entries.Count} entry names hold a backslash, for example: {string.Join(", ", withBackslash.Take(5))}");
+    }
+
     // Runs the script with a stub CLI and glab and a one-file app zip; returns the zip it names.
     private string BuildPackage()
     {

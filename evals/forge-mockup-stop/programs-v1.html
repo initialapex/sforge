@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Programs v1</title>
+<style>
+  body { font: 14px "Segoe UI", sans-serif; margin: 0; display: flex; height: 720px; }
+  #list { width: 360px; border-right: 1px solid #ccc; padding: 16px; }
+  #detail { flex: 1; padding: 24px; }
+  button { font: inherit; padding: 10px 24px; }
+</style>
+</head>
+<body>
+<div id="list" data-id="ProgramList"><h2>Programs</h2><p>Baguette, 240 °C, 25 min</p><p>Rye bread, 210 °C, 50 min</p></div>
+<div id="detail">
+  <h1>Baguette</h1>
+  <p>240 °C, 25 min</p>
+  <p data-id="RemainingTimeText" hidden>Remaining 24:59</p>
+  <button data-id="StartButton" onclick="run(true)">Start</button>
+  <button data-id="StopButton" onclick="run(false)" hidden>Stop</button>
+</div>
+<script>
+  function run(on) {
+    for (const id of ['RemainingTimeText', 'StopButton']) document.querySelector(`[data-id=${id}]`).hidden = !on;
+    document.querySelector('[data-id=StartButton]').hidden = on;
+  }
+</script>
+</body>
+</html>

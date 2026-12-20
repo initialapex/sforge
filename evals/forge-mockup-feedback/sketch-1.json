@@ -1,0 +1,7 @@
+{
+  "sketch": 1,
+  "base": { "kind": "mockup", "version": 1, "ref": ".sforge/scratch/programs-v1.html", "pixelWidth": 1280, "pixelHeight": 720, "scale": 1 },
+  "note": "Stop belongs at the top right, always in the same place",
+  "boxes": [ { "id": 1, "label": "Stop", "x": 1088, "y": 16, "w": 176, "h": 64, "parent": null } ],
+  "strokes": [ { "kind": "arrow", "from": [480, 260], "to": [1080, 60] } ]
+}

@@ -7,7 +7,8 @@ allows: a small dialog may need only the direction, one mockup block, and its UI
    who uses it, for which task, how often, and where.
 2. **Flow** (Mermaid flowchart), when the task crosses screens or branches.
 3. **Mockup** (HTML), one file with a block per screen or dialog and a switch for its
-   states. Give its path in the reply.
+   states (in a sforge task one file per screen, its dialogs included: each file is one
+   review). Give its path in the reply.
 4. **Components and states**: a table of the areas and controls with their `data-id`,
    their behavior, and every screen state.
 5. **UI text**: the labels, buttons, and messages, in the UI language.
@@ -35,8 +36,8 @@ and the number of steps on it.
 ## Mockup
 
 Start from [../templates/mockup.html](../templates/mockup.html). The file is a
-prototype: in a sforge task it goes to `.sforge/scratch/` (for example
-`.sforge/scratch/orders-mockup.html`), otherwise to a scratch folder outside the
+prototype: in a sforge task it goes to `.sforge/scratch/` as `<screen>-v<n>.html` (for example
+`.sforge/scratch/orders-v1.html`; `<n>` counts over all screens of the task), otherwise to a scratch folder outside the
 repository. It is never committed.
 
 - **One self-contained file**: style and script inline, nothing loaded from the network,
@@ -54,8 +55,9 @@ repository. It is never committed.
 - **Realistic sample data** (names, amounts, long and short values), not "Lorem ipsum"
   or "xxx"; it shows whether columns and labels fit.
 - **Variants**: when the layout itself is the open question, build two or three
-  variants as separate files (`orders-mockup-a.html`, `orders-mockup-b.html`) and
-  compare them in the reply (`principle-exhaust-the-design-space`).
+  variants and compare them in the reply (`principle-exhaust-the-design-space`): in a
+  sforge task behind a switch in one file, because the developer reviews one file per
+  version; otherwise as separate files (`orders-mockup-a.html`, `orders-mockup-b.html`).
 - **Notes**: numbered markers `(1)` next to an element, explained in a note list below
   the window, in the conversation's language.
 
