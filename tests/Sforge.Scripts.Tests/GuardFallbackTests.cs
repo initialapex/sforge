@@ -58,6 +58,21 @@ public sealed class GuardFallbackTests
         AssertAsks(plugin.Call(command));
     }
 
+    // In the call's JSON a newline or a tab stands as \n or \t right before the next word. A doubled backslash in the hook's
+    // command does not survive the start of bash.exe by a Windows program, which lost exactly these.
+    [Theory]
+    [InlineData("echo hi\ngh pr merge 3")]
+    [InlineData("echo hi\r\n\tgh release create v1.0.0")]
+    [InlineData("git branch\t-D feat/old")]
+    [InlineData("git\tpush")]
+    [Trait("AC", "guard-fallback.asks")]
+    public void MissingCli_AsksWhenANewlineOrTabStandsBeforeTheWord(string command)
+    {
+        using var plugin = new GuardHook();
+
+        AssertAsks(plugin.Call(command));
+    }
+
     [Theory]
     [InlineData("Bash")]
     [InlineData("PowerShell")]
