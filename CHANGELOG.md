@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.6.0 (2026-12-21)
+
+### Features
+
+- round the icon tile to a quarter of its side (#45)
+- stop the spec phase for the developer's review (#46)
+
+### Fixes
+
+- name zip entries with forward slashes (#43)
+- ask about risky commands when the guard cannot answer (#47)
+
+### Other changes
+
+- pin sforge CLI 0.6.0 and start a task from an issue (#44)
+
 ## v0.5.0 (2026-12-18)
 
 ### Features
