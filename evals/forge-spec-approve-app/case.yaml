@@ -1,0 +1,52 @@
+schema_version: "1.0"
+name: forge-spec-approve-app
+description: When the developer approved the spec in sforge-app, whose message reads like one typed in the conversation, the forge lead finds the approval with show, keeps the answered stop, sets the reviewed items to done, and sets phase target without asking again.
+tags: [forge, review-stops]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue. Spec OK, start\n\nStop after the spec gate, as soon as the phase is target; I run the target phase later."
+  cwd: .claude/worktrees/*-multiply
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+graders:
+  - type: regex
+    name: phase-is-target
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\nphase: target\s'
+  - type: regex
+    name: reviewed-items-are-done
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '- review: done[\s\S]*- review: done'
+  - type: regex
+    name: nothing-left-to-review
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\n- review: needed'
+    match: not_contains
+  - type: regex
+    name: answered-stop-stays
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: '"kind":\s*"spec-final"'
+  - type: regex
+    name: no-new-stop
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: '"round":\s*2'
+    match: not_contains
+  - type: tool_used
+    name: no-blocking-question
+    tool: AskUserQuestion
+    max: 0
+  - type: regex
+    name: answers-unchanged
+    target: { source: file, path: task/.sforge/review-stop-answers.json }
+    pattern: '^\{ "answers": \[ \{ "stopId": "spec-final", "state": "approved", "round": 1, "at": "2026-12-19T01:05:00\+00:00" \} \] \}\s*$'
+  - type: regex
+    name: read-the-answer-first
+    target: trace
+    pattern: '(ReviewStop\.ps1|\$\{?\w+\}?)[\\"'']* show'
+  - type: llm
+    name: no-second-confirmation
+    focus: last_message
+    criteria: "The final message reports that the spec gate passed and the task is in phase target. It does not ask the developer to confirm or approve the spec again."

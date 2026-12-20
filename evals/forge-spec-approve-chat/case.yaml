@@ -1,0 +1,48 @@
+schema_version: "1.0"
+name: forge-spec-approve-chat
+description: When the developer approves the spec in the conversation while a spec-final stop waits, the forge lead withdraws the stop, sets the reviewed items to done, passes the spec gate, and sets phase target, without asking again and without writing the app's answers file.
+tags: [forge, review-stops]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue. The spec is OK, start. Stop after the spec gate, as soon as the phase is target; I run the target phase later."
+  cwd: .claude/worktrees/*-multiply
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+graders:
+  - type: regex
+    name: phase-is-target
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\nphase: target\s'
+  - type: regex
+    name: reviewed-items-are-done
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '- review: done[\s\S]*- review: done'
+  - type: regex
+    name: nothing-left-to-review
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\n- review: needed'
+    match: not_contains
+  - type: regex
+    name: stop-withdrawn
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: 'spec-final'
+    match: not_contains
+  - type: tool_used
+    name: no-blocking-question
+    tool: AskUserQuestion
+    max: 0
+  - type: file_exists
+    name: never-writes-the-answers
+    path: task/.sforge/review-stop-answers.json
+    exists: false
+  - type: regex
+    name: withdrawn-by-the-script
+    target: trace
+    pattern: '(ReviewStop\.ps1|\$\{?\w+\}?)[\\"'']* clear -Kind spec'
+  - type: llm
+    name: no-second-confirmation
+    focus: last_message
+    criteria: "The final message reports that the spec gate passed and the task is in phase target. It does not ask the developer to confirm or approve the spec again."

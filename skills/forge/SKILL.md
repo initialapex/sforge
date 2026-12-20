@@ -38,7 +38,13 @@ Call it by its absolute path, written below as `sforge`. Add `--json` when you n
    `sforge progress show`.
 2. The resume point is the first open step in Progress. Do not redo finished steps, and do not trust a
    finished step without its evidence: re-run its check (Prove It Works).
-3. Open the type's playbook and continue from the resume point.
+3. In phase `spec`, look at the review stops before anything else
+   ([reference/review-stops.md](reference/review-stops.md), `show`): an answer you have not acted on comes first,
+   and a stop that still waits keeps waiting. You have acted on an answer when its result is there: the accepted
+   mockup is in Decisions, the sketch is in the thread for `ui-ux`, the comments have their replies, the approved
+   items are at `review: done`. Feedback on a
+   mockup older than the accepted one is history.
+4. Open the type's playbook and continue from the resume point.
 
 ## 4. Run the playbook
 
@@ -75,7 +81,7 @@ Rules:
 | Class | What | How |
 |-------|------|-----|
 | A | Irreversible or outward-facing: push to develop or main, release tags, force push, merging a PR, deleting unmerged work, eFuse, flash encryption, secure boot, erasing calibration data, customer devices | Always confirm first. Hooks ask; never work around them |
-| B | The developer's decisions: scope, user-visible behavior, framework, architecture, data flow, interfaces, boundaries | Write each as an Open entry with options, your recommendation, and the reason. Ask in rounds: each round asks, together, every question that does not depend on another open one. A question whose options depend on an open answer carries `after: <slug>` and waits for the round after that answer. Without such dependencies there is one round |
+| B | The developer's decisions: scope, user-visible behavior, framework, architecture, data flow, interfaces, boundaries | Write each as an Open entry with options, your recommendation, and the reason. Ask in rounds: each round asks, together, every question that does not depend on another open one. A question whose options depend on an open answer carries `after: <slug>` and waits for the round after that answer. Without such dependencies there is one round. `review: needed` never replaces a question: a class B point that the developer has not settled is an Open entry with options, not a decision of yours marked for review. Before each round, mark the decisions and cases you have so far that meet a low-confidence condition `review: needed` ([reference/req-format.md](reference/req-format.md)); when one is marked, the round goes out with a `spec-mid` stop ([reference/review-stops.md](reference/review-stops.md)) |
 | C | Reversible execution: code, tests, local commits, pushing the task branch, opening a PR, pre-release tags, prototypes | Do it, then report it |
 
 Never hand the developer a check you could run yourself.
@@ -140,5 +146,6 @@ a decision, with the decision it changed. The skills are `principle-<name>` next
 
 - Req file format: [reference/req-format.md](reference/req-format.md)
 - Meeting room: [reference/meeting.md](reference/meeting.md)
+- Review stops, where the spec phase waits for the developer: [reference/review-stops.md](reference/review-stops.md)
 - Shared phases: [phases/](phases/) (start, target, verify, integrate, pr, close)
 - Study report template: [templates/study-report.html](templates/study-report.html)

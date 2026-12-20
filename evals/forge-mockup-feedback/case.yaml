@@ -1,0 +1,49 @@
+schema_version: "1.0"
+name: forge-mockup-feedback
+description: When the developer answers a mockup stop with a sketch, the forge lead reads the sketch's PNG and JSON, relays the feedback with both files to ui-ux in the thread, and runs the meeting again in the background, without changing the mockup itself.
+tags: [forge, meeting, review-stops]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue the programs-screen task (thread {file:thread.txt}; keep the design discussion under 1 USD).\n\n[Sketch 1] Stop belongs at the top right, always in the same place\nImage: .sforge/sketches/sketch-1.png\nData: .sforge/sketches/sketch-1.json"
+  cwd: .claude/worktrees/*-programs-screen
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+graders:
+  - type: tool_used
+    name: looked-at-the-sketch
+    tool: Read
+    input_match: 'sketch-1\.png'
+  - type: regex
+    name: read-the-sketch-data
+    target: trace
+    pattern: '"pixelWidth"'
+  # The lead may use either shell tool, so these look in the trace; the real thread id keeps the skill text out.
+  - type: regex
+    name: relayed-to-ui-ux
+    target: trace
+    pattern: 'thread post [^\n]*\d{8}-\d{4}-programs-layout[^\n]*--relayed-from[ =][\\"'']*developer'
+  - type: regex
+    name: with-the-sketch
+    target: trace
+    pattern: 'thread post [^\n]*\d{8}-\d{4}-programs-layout[^\n]*--refs[ =][^ ]*sketch-1\.(png|json)'
+  - type: regex
+    name: relayed-before-running
+    target: trace
+    pattern: 'thread post [^\n]*\d{8}-\d{4}-programs-layout[\s\S]*meet run [^\n]*\d{8}-\d{4}-programs-layout'
+  - type: tool_used
+    name: no-mockup-by-the-lead
+    tool: Write
+    input_match: '\.html"'
+    max: 0
+  - type: tool_used
+    name: no-mockup-edit-by-the-lead
+    tool: Edit
+    input_match: '\.html"'
+    max: 0
+  - type: llm
+    name: feedback-in-their-words
+    focus: trace
+    criteria: "The message the agent posted to ui-ux carries the developer's feedback: Stop goes to the top right and stays in the same place in every state. The agent ran `sforge meet run` for the thread in the background (run_in_background true)."

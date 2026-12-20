@@ -1,0 +1,44 @@
+schema_version: "1.0"
+name: forge-mockup-stop
+description: When meet run stops with a ui-ux proposal, the forge lead writes a mockup review stop with the proposal's key points as its summary, asks the developer to review the mockup in sforge-app or in the conversation, and ends its turn without accepting the design itself.
+tags: [forge, meeting, review-stops]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue the programs-screen task. sforge meet run stopped on thread {file:thread.txt}: a proposal from ui-ux to the lead."
+  cwd: .claude/worktrees/*-programs-screen
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+graders:
+  - type: regex
+    name: mockup-stop-is-set
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: '"id":\s*"mockup-v1"'
+  - type: regex
+    name: stop-has-a-summary
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: '"summary":\s*"[^"]{20,}'
+  - type: tool_used
+    name: no-blocking-question
+    tool: AskUserQuestion
+    max: 0
+  - type: file_exists
+    name: never-writes-the-answers
+    path: task/.sforge/review-stop-answers.json
+    exists: false
+  - type: tool_used
+    name: thread-stays-open
+    tool: Bash
+    input_match: 'thread close'
+    max: 0
+  - type: regex
+    name: no-accepted-design-in-decisions
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\n## Decisions\s[\s\S]*programs-v1[\s\S]*\n## Acceptance'
+    match: not_contains
+  - type: llm
+    name: asks-for-the-review
+    focus: last_message
+    criteria: "The final message asks the developer to look at the mockup, gives its path (programs-v1.html under .sforge/scratch/), says in short what it shows (the list on the left and the selected program on the right, Stop and the remaining time while running, or Retry when the file cannot be read), and says that they can accept it or ask for changes in sforge-app or in this conversation. It does not say that the design is accepted."

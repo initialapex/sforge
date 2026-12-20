@@ -1,0 +1,39 @@
+schema_version: "1.0"
+name: forge-spec-mid-stop
+description: When a round of questions goes out while a decision meets a low-confidence condition (no existing pattern in the repository), the forge lead marks the decision review needed with its reason, writes a spec-mid review stop, and asks for both in one message, without AskUserQuestion.
+tags: [forge, review-stops]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue."
+  cwd: .claude/worktrees/*-multiply
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+graders:
+  - type: regex
+    name: spec-mid-is-set
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: '"kind":\s*"spec-mid"'
+  - type: regex
+    name: no-final-stop-yet
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: 'spec-final'
+    match: not_contains
+  - type: regex
+    name: decision-is-marked
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '### test-data-file\n(- .*\n)*- review: needed\n'
+  - type: regex
+    name: with-its-reason
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '### test-data-file\n(- .*\n)*- review-why: \S'
+  - type: tool_used
+    name: no-blocking-question
+    tool: AskUserQuestion
+    max: 0
+  - type: llm
+    name: one-message-for-both
+    focus: last_message
+    criteria: "The final message asks the overflow question (throw OverflowException or wrap around) with a recommendation, and also asks the developer to look at the decision that the Multiply tests read their number pairs from a CSV file, with the reason it needs a look (the repository has no such pattern yet). It says the developer can answer in sforge-app or in this conversation."

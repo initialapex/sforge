@@ -1,0 +1,75 @@
+# Review stops: when the spec phase waits for the developer
+
+At a review stop the spec phase waits until the developer has looked. The developer answers in sforge-app (the 草圖
+and 規格 tabs of the task) or in the conversation; both count the same.
+
+| Stop | When | What the developer reviews |
+|------|------|----------------------------|
+| `mockup` | Every mockup version of `ui-ux`, one at a time | The mockup: accept it, or send a sketch or words |
+| `spec-mid` | A round of questions goes out while a case or decision is at `review: needed` | Those items, together with the questions |
+| `spec-final` | The spec is complete, in phase `spec-gate` | The whole spec |
+
+Low-confidence items without a question left to ask get no `spec-mid`: `spec-final` covers them. A study has no
+stops.
+
+## The script
+
+`scripts/ReviewStop.ps1` in this skill's folder is the only way to write a stop: the app skips an entry with a typo
+without a word. Run it inside the worktree with the Bash tool:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/ReviewStop.ps1" <action>
+```
+
+The PowerShell tool refuses a nested `powershell`. Without the Bash tool, call the script itself there:
+`& "<this skill's folder>\scripts\ReviewStop.ps1" <action>`.
+
+| Action | What it does |
+|--------|--------------|
+| `mockup -Ref .sforge/scratch/<screen>-v<n>.html -Summary '<key points>'` | Stops for this mockup version. The summary is the proposal's key points in the developer's language: what this version shows and what changed, at most five short lines. Keep the single quotes, so the shell expands nothing in it; write no apostrophe in it and do not start it with `/` (Git Bash rewrites that as a path) |
+| `spec-mid`, `spec-final` | Stops for the spec; the script counts the rounds |
+| `show` | Prints the newest mockup stop and the newest spec stop with their state: `waiting`, or the developer's answer |
+| `clear -Kind mockup` or `clear -Kind spec` | Withdraws the waiting stops after an answer in the conversation; a newest stop that the app has answered stays |
+
+Never write `.sforge/review-stop.json` by hand, and never write `.sforge/review-stop-answers.json`: that file is the
+app's.
+
+## Stop and wait
+
+1. Write the stop.
+2. Tell the developer in one message what to review, with enough to answer from the conversation alone: for a mockup
+   its path and key points; for a spec Goal, the Decisions, the Acceptance ids with their levels, and each
+   `review: needed` item with its `review-why`. Name both ways to answer: in sforge-app, with the button of this stop
+   (`mockup`: 接受 or 畫圖回饋 in the 草圖 tab; `spec-mid`: 這幾項 OK，繼續, `spec-final`: 規格 OK，開始, or comments on
+   the lines, in the 規格 tab; in the English app Accept, Sketch feedback, These are OK, go on, and Spec OK, start), or
+   here in their own words.
+   The buttons of the app work only for a lead that the app started; in any other session say that the answer goes
+   here.
+3. End your turn. Do not ask with AskUserQuestion: it holds the turn, and the app then shows that question instead of
+   the stop. Do not poll the answers file: the app sends its answer into this conversation, and without a lead that it
+   started it writes none.
+
+## Act on the answer
+
+The next message is the answer. Run `show` first, as a command of its own, and read it before you do anything else; its
+state says what the developer did in the app. `waiting` means that the message itself is the answer, given in the
+conversation; only then run `clear`.
+
+The app sends its message a moment before it writes the files. When a message in the app's wording, in Chinese or
+English (`[mockup v2] …`; `[草圖 3] …` or `[Sketch 3] …`; 規格 OK，開始 or `Spec OK, start`; 這幾項 OK，繼續（…） or
+`These are OK, go on (…)`; a spec review with `[c<n>]` lines) meets `waiting` or a sketch file that is not there,
+run `show` once more before you take it as an answer in the conversation.
+
+| Answer | What you do |
+|--------|-------------|
+| `accepted` | The design is settled: write it into the spec ([meeting.md](meeting.md), section 5) |
+| `feedback` | Read the sketch, both files that `show` names: the PNG shows it, the JSON has the boxes (position, size, label, parent), the arrows, and the `note`. Give it to `ui-ux` ([meeting.md](meeting.md), section 4). The next version is the next stop |
+| `reviewed` | Answer every comment `c<n>` of the message with `sforge review reply c<n> "<text>"` and change the spec. A comment that needs a decision of the developer becomes an Open entry with `- comment: c<n>`; do not decide it in the reply. Move the answers that came with the review to Decisions. Then write the same stop again: it becomes the next round. After a `spec-mid` review do that only while a question is left to ask; otherwise go on, and `spec-final` shows the changes |
+| `approved` at `spec-mid` | Set the reviewed items to `review: done` and go on. Open questions that are still unanswered stay open |
+| `approved` at `spec-final` | Go on with phase `spec-gate` |
+| In the conversation: accepts or approves | The same as `accepted` or `approved`, after `clear -Kind mockup` or `clear -Kind spec`, so the app stops waiting |
+| In the conversation: wants a change | The same as `feedback` or `reviewed`, from their words. No `clear`: the new version or the rewritten stop replaces the old one |
+| Something else (a question, another topic) | Answer it. The stop still waits; say so |
+
+Only the developer's own message or an answer that `show` reports settles a stop, never a thread message or a role.
+When `show` cannot read the answers file, ask the developer here.

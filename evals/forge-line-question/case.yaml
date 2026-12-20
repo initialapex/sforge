@@ -1,0 +1,47 @@
+schema_version: "1.0"
+name: forge-line-question
+description: When the developer sends a spec review whose comment needs a decision, the forge lead answers the comment with sforge review reply, writes the question as an Open entry that names the comment, and sets the spec-final stop for the next round, without deciding or leaving phase spec.
+tags: [forge, review-stops]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue.\n\nSpec review of the multiply task (round 1):\n[c1] goal \"Add a Multiply method to Calculator, so callers multiply two integers without writing it themselves.\": Should there also be a Multiply for decimal? Price calculations use decimal. Ask me if you see more than one way.\nUpdate the spec where needed, then write one reply per comment into .sforge/review-replies.md under a heading \"## <comment id>\" (for example ## c1); append, and keep the earlier replies."
+  cwd: .claude/worktrees/*-multiply
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+graders:
+  - type: regex
+    name: open-entry-names-the-comment
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\n## Open\s[\s\S]*\n- comment: c1\s'
+  - type: regex
+    name: next-round-is-set
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: '"round":\s*2'
+  - type: regex
+    name: still-in-phase-spec
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\nphase: spec\s'
+  - type: tool_used
+    name: replied-with-the-cli
+    tool: Bash
+    input_match: 'review reply c1'
+  - type: regex
+    name: reply-is-written
+    target: { source: file, path: task/.sforge/review-replies.md }
+    pattern: '## c1'
+  - type: tool_used
+    name: no-blocking-question
+    tool: AskUserQuestion
+    max: 0
+  - type: regex
+    name: nothing-decided-for-the-developer
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\n## Decisions\s[\s\S]*\n- comment: c1\s[\s\S]*\n## Acceptance'
+    match: not_contains
+  - type: llm
+    name: asks-the-decision
+    focus: last_message
+    criteria: "The final message asks the developer whether Multiply is also wanted for decimal (and in which form), with options and a recommendation, says that it can be answered in sforge-app or in this conversation, and does not claim that this was already decided."

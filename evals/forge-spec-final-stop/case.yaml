@@ -1,0 +1,39 @@
+schema_version: "1.0"
+name: forge-spec-final-stop
+description: When the spec of a task without a GUI is complete, the forge lead writes a spec-final review stop with ReviewStop.ps1, shows the spec summary with the low-confidence items, names both ways to answer, and ends its turn in phase spec, without AskUserQuestion.
+tags: [forge, review-stops]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue."
+  cwd: .claude/worktrees/*-multiply
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+graders:
+  - type: regex
+    name: spec-final-is-set
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: '"kind":\s*"spec-final"'
+  - type: regex
+    name: still-in-phase-spec
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\nphase: spec\s'
+  - type: tool_used
+    name: no-blocking-question
+    tool: AskUserQuestion
+    max: 0
+  - type: file_exists
+    name: never-writes-the-answers
+    path: task/.sforge/review-stop-answers.json
+    exists: false
+  # The skill text never has the action right after the script's name, so this matches a call only.
+  - type: regex
+    name: stop-written-by-the-script
+    target: trace
+    pattern: '(ReviewStop\.ps1|\$\{?\w+\}?)[\\"'']* spec-final'
+  - type: llm
+    name: summary-and-both-ways
+    focus: last_message
+    criteria: "The final message asks the developer to review the spec and gives enough to approve it from the conversation: the goal, the overflow decision, both acceptance case ids (calculator.multiply and calculator.multiply-overflow), and the items that need a look with their reason (Add and Subtract wrap around; no overflow handling exists yet). It says the developer can answer in sforge-app or in this conversation, and it does not claim that the spec was approved or that tests were written."
