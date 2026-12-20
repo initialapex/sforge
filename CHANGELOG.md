@@ -2,6 +2,8 @@
 
 ## v0.6.0 (2026-12-21)
 
+It pins sforge CLI 0.6.1 (tracker issues, and a push is judged by the repository it acts on) and sforge app 0.3.0 (sketch tab and review stops, the issues page, several repositories together, and no agent without the guard).
+
 ### Features
 
 - round the icon tile to a quarter of its side (#45)
@@ -14,7 +16,7 @@
 
 ### Other changes
 
-- pin sforge CLI 0.6.0 and start a task from an issue (#44)
+- start a task from an issue (#44)
 
 ## v0.5.0 (2026-12-18)
 
