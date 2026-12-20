@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/tools/sforge.exe\" hook claude pre-tool-use",
+            "command": "i=$(cat); if o=$(printf '%s' \"$i\" | /usr/bin/timeout 10 \"${CLAUDE_PLUGIN_ROOT}/tools/sforge.exe\" hook claude pre-tool-use); then printf '%s' \"$o\"; elif printf '%s' \"${i#*\\\"tool_input\\\"}\" | sed 's|[\\][\\]|/|g; s|[\\][nrt]| |g' | grep -qiE 'git.*push|git.*branch.*[^a-z-]-.?d|[^a-z-](gh|glab)\\b.*[^a-z-](merge|release|repo)\\b|sforge.*(finish|abandon)|(esp|[^a-z])efuse|erase|idf.*(encrypted|secure)-|(stm32_programmer|nrfjprog).*-(e|ob|optionbytes|recover)\\b'; then printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"sforge: the guard could not check this command, because the sforge CLI is missing or does not answer. It may be a class A action, so it needs the confirmation of the developer. Repair the guard with /sforge:setup --cli.\"}}'; fi",
             "timeout": 15
           }
         ]
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/tools/sforge.exe\" hook claude session-start || echo \"sforge: the sforge CLI (tools/sforge.exe) is missing or does not run, so the sforge hooks are not active. Tell the developer to run /sforge:setup --cli.\"",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/tools/sforge.exe\" hook claude session-start || echo \"sforge: the sforge CLI (tools/sforge.exe) is missing or does not run. Until it is repaired, the guard only asks about commands that look like class A actions, and the other sforge hooks are off. Tell the developer to run /sforge:setup --cli.\"",
             "timeout": 15
           }
         ]
