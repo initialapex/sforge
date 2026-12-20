@@ -96,6 +96,19 @@ public sealed class GuardFallbackTests
         Assert.InRange(answer.Elapsed, TimeSpan.Zero, plugin.TimeLimit - TimeSpan.FromSeconds(2));
     }
 
+    // The CLI hangs when its git does. The git that it started outlives it and keeps its output open.
+    [Fact]
+    [Trait("AC", "guard-fallback.asks")]
+    public void HangingCliThatLeavesAProcessBehind_AsksBeforeTheHookRunsOutOfTime()
+    {
+        using var plugin = new GuardHook("cd /c/Windows\ncmd //c 'start /b ping -n 31 127.0.0.1'\nsleep 40");
+
+        var answer = plugin.Call("git push origin develop");
+
+        AssertAsks(answer);
+        Assert.InRange(answer.Elapsed, TimeSpan.Zero, plugin.TimeLimit - TimeSpan.FromSeconds(2));
+    }
+
     [Theory]
     [MemberData(nameof(OrdinaryCommands))]
     [Trait("AC", "guard-fallback.others-run")]
