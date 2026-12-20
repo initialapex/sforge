@@ -31,7 +31,7 @@ evidence, and hooks stop irreversible actions until the developer confirms them.
 | Test lock | The failing acceptance tests are committed with a `Sforge-Target` trailer and locked: hooks ask before an edit changes one, the commit-msg hook rejects a commit that changes one without a `Sforge-Unlock` trailer, and `sforge lock check --head` does the same in CI |
 | Verify tools | `sforge ui` drives WPF apps by AutomationId (FlaUI): launch, tree, click, type, select, read, wait, screenshot. `sforge serial` talks to devices: expect a reply, record a log, check the firmware version. `/sforge:verify-setup` and `/sforge:verify-maintain` create and maintain a project's verify skill and feature map |
 | AutomationId check | Operable WPF controls need an AutomationId; checked right after each XAML edit and with `sforge check automation-id` |
-| Guard hook | Asks the developer before a push to a protected branch, a force push, a release tag, a PR merge, an eFuse burn, a full flash erase, and similar actions |
+| Guard hook | Asks the developer before a push to a protected branch, a force push, a release tag, a PR merge, an eFuse burn, a full flash erase, and similar actions. While the CLI is missing or does not answer, for example after a plugin update, it asks by a simple word check instead, which also asks about some harmless commands |
 | Session hooks | Add the core rules and the current task to each session; keep each task's state file current |
 | Language servers | `csharp-ls` and `clangd` settings (install the servers separately) |
 
