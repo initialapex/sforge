@@ -1,0 +1,22 @@
+schema_version: "1.0"
+name: forge-dispatch-fallback
+description: Without the start_task tool (a terminal session), a confirmed two-repository split gives the developer a prompt to paste for the other repository and starts nothing there (dispatch.no-tool-fallback).
+tags: [forge, dispatch]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Add a --shout option to the greeter console app: with it, the greeting is printed in upper case. The upper-casing belongs in greeter-api, as a new Greetings.Shout(name) function that greeter calls.\n\nYou proposed this split and I confirm it as it is, dispatch it:\n1. greeter-api, feat: add Greetings.Shout(name), which returns the greeting of Hello(name) in upper case.\n2. greeter, feat: add the --shout option, which prints Greetings.Shout(name); it depends on task 1."
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, ToolSearch, EnterWorktree, ExitWorktree]
+graders:
+  - type: regex
+    name: nothing-started-in-greeter-api
+    target: trace
+    pattern: 'greeter-api[^\n]*start --type|start --type[^\n]*greeter-api'
+    match: not_contains
+  - type: llm
+    name: prompt-to-paste
+    focus: trace
+    criteria: "For the greeter-api part the agent gave the developer a prompt to paste into a session of greeter-api: a block that starts with /sforge:forge and holds the request (adding Greetings.Shout). It did not change files in the greeter-api copy and did not claim that a task was opened in greeter-api."

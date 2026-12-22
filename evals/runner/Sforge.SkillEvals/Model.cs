@@ -17,7 +17,8 @@ public sealed record EvalCase(
     IReadOnlyList<Grader> Graders,
     string? Agent = null,
     string? WorkingFolder = null,
-    PermissionSettings? Permissions = null);
+    PermissionSettings? Permissions = null,
+    string? AppTool = null);
 
 /// <summary>An answer of the eval's permission tool: an AskUserQuestion question that matches picks option <c>Option</c> (from 1).</summary>
 public sealed record QuestionAnswer(string QuestionPattern, int Option);

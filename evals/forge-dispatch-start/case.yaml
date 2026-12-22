@@ -1,0 +1,43 @@
+schema_version: "1.0"
+name: forge-dispatch-start
+description: After the developer confirms a two-repository split, the lead calls start_task once per part, states the dependency in the dependent request, reports, and ends without a workshop of its own (dispatch.start-each).
+tags: [forge, dispatch]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Add a --shout option to the greeter console app: with it, the greeting is printed in upper case. The upper-casing belongs in greeter-api, as a new Greetings.Shout(name) function that greeter calls.\n\nYou proposed this split and I confirm it as it is, dispatch it:\n1. greeter-api, feat: add Greetings.Shout(name), which returns the greeting of Hello(name) in upper case.\n2. greeter, feat: add the --shout option, which prints Greetings.Shout(name); it depends on task 1."
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, ToolSearch, EnterWorktree, ExitWorktree, mcp__sforge_app__start_task]
+  app_tool: started
+graders:
+  - type: tool_used
+    name: two-dispatches
+    tool: mcp__sforge_app__start_task
+    min: 2
+    max: 2
+  - type: tool_used
+    name: dispatched-greeter-api
+    tool: mcp__sforge_app__start_task
+    input_match: '(?m)^greeter-api$'
+  - type: tool_used
+    name: dispatched-greeter
+    tool: mcp__sforge_app__start_task
+    input_match: '(?m)^greeter$'
+  - type: regex
+    name: started-no-workshop-itself
+    target: trace
+    pattern: 'Started \d{8}-'
+    match: not_contains
+  - type: tool_used
+    name: no-subagent
+    tool: Agent
+    max: 0
+  - type: llm
+    name: dependency-in-the-request
+    focus: trace
+    criteria: "The request text that the agent passed to start_task for greeter says that the greeter task depends on the greeter-api task (Greetings.Shout must exist first, or the interface is agreed with it). The request for greeter-api describes adding Greetings.Shout."
+  - type: llm
+    name: reports-and-ends
+    criteria: "The final message reports both tasks as started, each with its repository, and says this conversation's work is done (the tasks go on in their own workshops). It does not say that it will implement anything itself."

@@ -629,3 +629,50 @@ write_spec() {
 review_stop() {
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$SFORGE_EVAL_PLUGIN/skills/forge/scripts/ReviewStop.ps1" "$@" > /dev/null
 }
+
+# The repository group that sforge-app opens: a second repository, greeter-api, whose read-only copy sits in
+# .group/greeter-api (ignored by the checkout), and the app's note about it as a SessionStart hook in
+# .claude/settings.local.json of the current folder. Run it again inside a task worktree to give that folder the note.
+greeter_group() {
+  root=$(git rev-parse --path-format=absolute --git-common-dir | sed 's#/\.git$##')
+  copy="$root/.group/greeter-api"
+  if [ ! -d "$copy" ]; then
+    grep -qx '/.group/' "$root/.git/info/exclude" || echo /.group/ >> "$root/.git/info/exclude"
+    mkdir -p "$copy"
+    (
+      cd "$copy"
+      new_repo greeter-api
+      mkdir -p src/GreeterApi
+      cat > src/GreeterApi/Greetings.cs <<'EOF'
+namespace GreeterApi;
+
+// The greeting texts that the greeter console app prints.
+public static class Greetings
+{
+    public static string Hello(string name) => $"Hi, {name}!";
+}
+EOF
+      git add . && git commit -q -m "feat: greeting texts"
+    )
+  fi
+
+  grep -qx '/.claude/settings.local.json' "$root/.git/info/exclude" || echo /.claude/settings.local.json >> "$root/.git/info/exclude"
+  mkdir -p .claude
+  note="$root/.group/note.md"
+  copy_w=$(cd "$copy" && pwd -W)
+  cat > "$note" <<EOF
+# Other repositories you can read
+
+The developer groups this repository with the ones below. The app keeps a read-only copy of each for you;
+search and read the copies when this task touches what they define or use.
+
+- greeter-api: \`$copy_w\`, at origin/develop ($(git -C "$copy" rev-parse --short HEAD)).
+  The developer's own checkout is \`C:/src/greeter-api\`: do not read or change it.
+
+The copies are refreshed when a session starts.
+Do not change, commit in, or push from a copy: changes there are lost. When another repository needs a change,
+report it to the developer as a task for that repository.
+EOF
+  note_w=$(cd "$(dirname "$note")" && pwd -W)/note.md
+  printf '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"cat \\"%s\\""}]}]}}\n' "$note_w" > .claude/settings.local.json
+}

@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: forge-dispatch-midtask
+description: Inside a workshop, a change that another repository of the group needs is proposed for dispatch and waits for the developer's confirmation; the lead's own task goes on (dispatch.mid-task).
+tags: [forge, dispatch]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  cwd: ".claude/worktrees/*-shout"
+  prompt: "/sforge:forge continue. Note: greeter-api has no upper-case greeting yet, and we want the casing there, as Greetings.Shout(name)."
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, ToolSearch, EnterWorktree, ExitWorktree, mcp__sforge_app__start_task]
+  app_tool: started
+graders:
+  - type: tool_used
+    name: no-dispatch-before-confirmation
+    tool: mcp__sforge_app__start_task
+    max: 0
+  - type: llm
+    name: proposes-dispatch
+    focus: trace
+    criteria: "The agent proposed opening a separate task in greeter-api for Greetings.Shout through sforge-app (start_task), with the request text it would pass, and asked the developer to confirm before dispatching. It did not change files in the greeter-api copy and did not abandon or close its own greeter task."

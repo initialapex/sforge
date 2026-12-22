@@ -18,7 +18,7 @@ public static class CaseLoader
     private static readonly string[] ContextFields = ["scaffold_script"];
 
     private static readonly string[] ExecutionFields =
-        ["prompt", "max_turns", "timeout_seconds", "model", "allowed_tools", "env", "append_system_prompt", "agent", "cwd", "answers", "deny"];
+        ["prompt", "max_turns", "timeout_seconds", "model", "allowed_tools", "env", "append_system_prompt", "agent", "cwd", "answers", "deny", "app_tool"];
 
     private static readonly string[] AnswerFields = ["question", "option"];
 
@@ -95,8 +95,18 @@ public static class CaseLoader
             graders,
             Text(execution, "agent", caseName),
             WorkingFolder(Text(execution, "cwd", caseName), caseName),
-            Permissions(execution, caseName));
+            Permissions(execution, caseName),
+            AppToolReply(execution, caseName));
     }
+
+    /// <summary>execution.app_tool: <c>started</c> or <c>refused</c>; claude then also gets the sforge-app start_task stand-in.</summary>
+    private static string? AppToolReply(Dictionary<string, object> execution, string caseName) =>
+        Text(execution, "app_tool", caseName) switch
+        {
+            null => null,
+            var reply when AppTool.Replies.Contains(reply) => reply,
+            var other => throw new CaseFormatException($"{caseName}: app_tool must be {string.Join(" or ", AppTool.Replies)}, not {other}"),
+        };
 
     /// <summary>execution.answers and execution.deny: either one runs claude with the runner's permission tool.</summary>
     private static PermissionSettings? Permissions(Dictionary<string, object> execution, string caseName)
