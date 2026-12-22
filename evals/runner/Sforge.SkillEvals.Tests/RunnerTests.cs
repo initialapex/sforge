@@ -167,6 +167,36 @@ public sealed class RunnerTests : IDisposable
     }
 
     [Fact]
+    [Trait("AC", "evals.app-tool")]
+    public void ACaseWithAppTool_RunsClaudeWithTheStartTaskStandIn()
+    {
+        _temp.Write("plugin/evals/gamma/case.yaml",
+            """
+            schema_version: "1.0"
+            name: gamma
+            execution:
+              prompt: "/sforge:forge change both repositories"
+              app_tool: refused
+            graders:
+              - type: tool_used
+                name: started
+                tool: Bash
+            """);
+
+        var suite = Runner().Run();
+        var args = Call(suite.Cases.Single(c => c.Case == "gamma")).GetProperty("args").EnumerateArray().Select(a => a.GetString()!).ToList();
+
+        var config = JsonDocument.Parse(File.ReadAllText(args[args.IndexOf("--mcp-config") + 1])).RootElement;
+        var server = config.GetProperty("mcpServers").GetProperty(AppTool.ServerName);
+        var serverArgs = server.GetProperty("args").EnumerateArray().Select(a => a.GetString()!).ToList();
+        Assert.Contains(AppTool.Command, serverArgs);
+        Assert.Equal("refused", serverArgs[serverArgs.IndexOf("--reply") + 1]);
+        // Without answers or deny there is no permission tool.
+        Assert.False(config.GetProperty("mcpServers").TryGetProperty(PermissionTool.ServerName, out _));
+        Assert.DoesNotContain("--permission-prompt-tool", args);
+    }
+
+    [Fact]
     [Trait("AC", "skill-evals.no-user-plugins")]
     public void Claude_LoadsNoUserSettings()
     {

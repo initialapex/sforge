@@ -139,13 +139,19 @@ public sealed partial class SuiteRunner(RunnerOptions options, IJudge judge)
             }
 
             var permissionLog = Path.Combine(runFolder, "permissions.jsonl");
-            var mcpConfig = evalCase.Permissions is null ? null : WritePermissionTool(evalCase.Permissions, runFolder, permissionLog);
+            var appLog = Path.Combine(runFolder, "start-task.jsonl");
+            var mcpConfig = WriteMcpConfig(evalCase, runFolder, permissionLog, appLog);
             var claude = Processes.Run(Options.Claude.Program, ClaudeArguments(evalCase, mcpConfig), start, claudeEnvironment, prompt,
                 TimeSpan.FromSeconds(evalCase.TimeoutSeconds));
             File.WriteAllText(Path.Combine(Options.OutputFolder, "traces", traceName + ".jsonl"), claude.Output);
             if (File.Exists(permissionLog))
             {
                 File.Copy(permissionLog, Path.Combine(Options.OutputFolder, "traces", traceName + ".permissions.jsonl"), overwrite: true);
+            }
+
+            if (File.Exists(appLog))
+            {
+                File.Copy(appLog, Path.Combine(Options.OutputFolder, "traces", traceName + ".start-task.jsonl"), overwrite: true);
             }
             var trace = TraceParser.Parse(claude.Output);
             var score = Grading.Score(evalCase.Graders, trace, work, Judge);
@@ -221,26 +227,47 @@ public sealed partial class SuiteRunner(RunnerOptions options, IJudge judge)
     }
 
     /// <summary>
-    /// Writes the permission tool's settings and an MCP config that starts this runner as the tool, both in the run
-    /// folder (outside the work folder, so the agent does not see them). Returns the config's path.
+    /// Writes an MCP config that starts this runner as the case's servers: the permission tool (with its settings) for
+    /// execution.answers or deny, the sforge-app stand-in for execution.app_tool. Both go in the run folder (outside the
+    /// work folder, so the agent does not see them). Returns the config's path; null when the case needs no server.
     /// </summary>
-    private static string WritePermissionTool(PermissionSettings permissions, string runFolder, string logPath)
+    private static string? WriteMcpConfig(EvalCase evalCase, string runFolder, string permissionLog, string appLog)
     {
-        var settingsPath = Path.Combine(runFolder, "permission-settings.json");
-        File.WriteAllText(settingsPath, JsonSerializer.Serialize(permissions));
-        var program = Environment.ProcessPath!;
-        var arguments = new List<string>();
-        // Under "dotnet test" or "dotnet <dll>" the process is the dotnet host; it needs the runner's assembly.
-        if (Path.GetFileNameWithoutExtension(program).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+        var servers = new Dictionary<string, object>();
+        if (evalCase.Permissions is { } permissions)
         {
-            arguments.Add(typeof(PermissionTool).Assembly.Location);
+            var settingsPath = Path.Combine(runFolder, "permission-settings.json");
+            File.WriteAllText(settingsPath, JsonSerializer.Serialize(permissions));
+            servers[PermissionTool.ServerName] = Server([PermissionTool.Command, "--settings", settingsPath, "--log", permissionLog]);
         }
 
-        arguments.AddRange([PermissionTool.Command, "--settings", settingsPath, "--log", logPath]);
-        var config = new { mcpServers = new Dictionary<string, object> { [PermissionTool.ServerName] = new { command = program, args = arguments } } };
+        if (evalCase.AppTool is { } reply)
+        {
+            servers[AppTool.ServerName] = Server([AppTool.Command, "--reply", reply, "--log", appLog]);
+        }
+
+        if (servers.Count == 0)
+        {
+            return null;
+        }
+
         var configPath = Path.Combine(runFolder, "mcp-config.json");
-        File.WriteAllText(configPath, JsonSerializer.Serialize(config));
+        File.WriteAllText(configPath, JsonSerializer.Serialize(new { mcpServers = servers }));
         return configPath;
+
+        static object Server(IEnumerable<string> runnerArguments)
+        {
+            var program = Environment.ProcessPath!;
+            var arguments = new List<string>();
+            // Under "dotnet test" or "dotnet <dll>" the process is the dotnet host; it needs the runner's assembly.
+            if (Path.GetFileNameWithoutExtension(program).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+            {
+                arguments.Add(typeof(PermissionTool).Assembly.Location);
+            }
+
+            arguments.AddRange(runnerArguments);
+            return new { command = program, args = arguments };
+        }
     }
 
     private List<string> ClaudeArguments(EvalCase evalCase, string? mcpConfig)
@@ -277,7 +304,12 @@ public sealed partial class SuiteRunner(RunnerOptions options, IJudge judge)
 
         if (mcpConfig is not null)
         {
-            arguments.AddRange(["--mcp-config", mcpConfig, "--permission-prompt-tool", PermissionTool.ToolName]);
+            arguments.AddRange(["--mcp-config", mcpConfig]);
+        }
+
+        if (evalCase.Permissions is not null)
+        {
+            arguments.AddRange(["--permission-prompt-tool", PermissionTool.ToolName]);
         }
 
         return arguments;
