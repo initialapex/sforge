@@ -139,7 +139,7 @@ public sealed partial class SuiteRunner(RunnerOptions options, IJudge judge)
             }
 
             var permissionLog = Path.Combine(runFolder, "permissions.jsonl");
-            var appLog = Path.Combine(runFolder, "start-task.jsonl");
+            var appLog = Path.Combine(runFolder, "open-task.jsonl");
             var mcpConfig = WriteMcpConfig(evalCase, runFolder, permissionLog, appLog);
             var claude = Processes.Run(Options.Claude.Program, ClaudeArguments(evalCase, mcpConfig), start, claudeEnvironment, prompt,
                 TimeSpan.FromSeconds(evalCase.TimeoutSeconds));
@@ -151,7 +151,7 @@ public sealed partial class SuiteRunner(RunnerOptions options, IJudge judge)
 
             if (File.Exists(appLog))
             {
-                File.Copy(appLog, Path.Combine(Options.OutputFolder, "traces", traceName + ".start-task.jsonl"), overwrite: true);
+                File.Copy(appLog, Path.Combine(Options.OutputFolder, "traces", traceName + ".open-task.jsonl"), overwrite: true);
             }
             var trace = TraceParser.Parse(claude.Output);
             var score = Grading.Score(evalCase.Graders, trace, work, Judge);

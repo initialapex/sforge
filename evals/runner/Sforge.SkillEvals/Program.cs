@@ -22,8 +22,8 @@ public static class Program
           --keep-temp     Keep each run's workspace for debugging
           --regrade       Grade an earlier run's traces and kept workspaces again (<results folder>); no agent runs
         Internal: "permission-server --settings <json> --log <file>" is the permission tool that claude starts for a
-        case with execution.answers or execution.deny. "app-server --reply started|refused --log <file>" is the
-        sforge-app start_task stand-in for a case with execution.app_tool.
+        case with execution.answers or execution.deny. "app-server --reply opened|refused --log <file>" is the
+        sforge-app open_task stand-in for a case with execution.app_tool.
         Exit codes: 0 every case scored 1, 1 otherwise, 64 usage error.
         """;
 
@@ -127,7 +127,7 @@ public static class Program
         return 0;
     }
 
-    /// <summary><c>app-server --reply started|refused --log &lt;file&gt;</c>: the sforge-app start_task stand-in that claude starts over MCP.</summary>
+    /// <summary><c>app-server --reply opened|refused --log &lt;file&gt;</c>: the sforge-app open_task stand-in that claude starts over MCP.</summary>
     private static int AppServer(string[] args)
     {
         var reply = args.Length == 4 && args[0] == "--reply" && args[2] == "--log" && AppTool.Replies.Contains(args[1]) ? args[1] : null;

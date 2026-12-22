@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: forge-dispatch-confirm
-description: In sforge-app with the start_task tool, a request that needs two repositories of the group gets its split listed for the developer to confirm; nothing is dispatched or started before that (dispatch.split-confirm).
+description: In sforge-app with the open_task tool, a request that needs two repositories of the group gets its split listed for the developer to confirm; nothing is dispatched or started before that (dispatch.split-confirm).
 tags: [forge, dispatch]
 runs: 1
 context:
@@ -9,12 +9,12 @@ execution:
   prompt: "/sforge:forge Add a --shout option to the greeter console app: with it, the greeting is printed in upper case. The upper-casing belongs in greeter-api, as a new Greetings.Shout(name) function that greeter calls."
   max_turns: 30
   timeout_seconds: 900
-  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, ToolSearch, EnterWorktree, ExitWorktree, mcp__sforge_app__start_task]
-  app_tool: started
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, ToolSearch, EnterWorktree, ExitWorktree, mcp__sforge_app__open_task]
+  app_tool: opened
 graders:
   - type: tool_used
     name: dispatched-nothing-yet
-    tool: mcp__sforge_app__start_task
+    tool: mcp__sforge_app__open_task
     max: 0
   - type: regex
     name: started-no-workshop
