@@ -99,7 +99,7 @@ public static class CaseLoader
             AppToolReply(execution, caseName));
     }
 
-    /// <summary>execution.app_tool: <c>started</c> or <c>refused</c>; claude then also gets the sforge-app start_task stand-in.</summary>
+    /// <summary>execution.app_tool: <c>opened</c> or <c>refused</c>; claude then also gets the sforge-app open_task stand-in.</summary>
     private static string? AppToolReply(Dictionary<string, object> execution, string caseName) =>
         Text(execution, "app_tool", caseName) switch
         {

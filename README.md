@@ -112,8 +112,8 @@ dotnet run --project evals\runner\Sforge.SkillEvals -- --regrade evals\results\<
 A case whose `execution` has `answers` (a question regex and the option number to pick) or `deny` (command
 regexes) runs with a permission tool that answers AskUserQuestion and declines the matched commands, the way the
 developer would; its calls go to `traces\<case>.permissions.jsonl`.
-A case with `execution.app_tool` (`started` or `refused`) also gets a stand-in for sforge-app's
-`mcp__sforge_app__start_task`, which opens nothing and answers that way; its calls go to `traces\<case>.start-task.jsonl`.
+A case with `execution.app_tool` (`opened` or `refused`) also gets a stand-in for sforge-app's
+`mcp__sforge_app__open_task`, which opens nothing and answers that way; its calls go to `traces\<case>.open-task.jsonl`.
 The plugin under test needs a `tools\sforge.exe` with the commands the skills call (`--plugin <folder>`).
 The agent loads only the plugin under test: the runner leaves out the user's settings, so the plugins installed
 for the developer do not take part.
