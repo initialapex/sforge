@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: forge-dispatch-fallback
-description: Without the start_task tool (a terminal session), a confirmed two-repository split gives the developer a prompt to paste for the other repository and starts nothing there (dispatch.no-tool-fallback).
+description: Without the open_task tool (a terminal session), a confirmed two-repository split gives the developer a prompt to paste for the other repository and starts nothing there (dispatch.no-tool-fallback).
 tags: [forge, dispatch]
 runs: 1
 context:
