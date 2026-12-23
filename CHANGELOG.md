@@ -2,6 +2,8 @@
 
 ## v0.7.1 (2026-12-23)
 
+It pins sforge app 0.5.0 (one list of work for every repository of a group, what waits on top, and no inbox page any more); the sforge CLI stays at 0.6.1.
+
 ## v0.7.0 (2026-12-23)
 
 It pins sforge app 0.4.0 (tasks that a chat opens with open_task, a model picker for new agents, copy buttons in a conversation, and PR / MR links); the sforge CLI stays at 0.6.1.
