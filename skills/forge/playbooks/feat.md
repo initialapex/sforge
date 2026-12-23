@@ -11,7 +11,7 @@
 4. List the class B points in Open, each with options, your recommendation, and the reason: scope,
    user-visible behavior, framework, architecture, data flow, interfaces, boundaries. For each of the five
    axes (GUI, behavior and flow, architecture and data, non-functional needs, acceptance) write an entry or
-   decide it is not affected. A point whose options depend on another open point gets
+   decide it is not affected. Write them in the decision format ([decision-format.md](../reference/decision-format.md)). A point whose options depend on another open point gets
    `after: <slug>` of that point.
 5. Settle "how" questions that a run can answer with 2-3 prototypes in `.sforge/scratch/`
    (`principle-exhaust-the-design-space`). GUI layouts are HTML mockups whose elements carry `data-id`

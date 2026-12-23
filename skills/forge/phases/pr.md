@@ -70,10 +70,18 @@
    on the platform's page; you never merge (class A).
    - Header exactly `PR` (GitHub) or `MR` (GitLab), and the PR or MR link in the question: the sforge app
      finds the card by both, shows the link, and answers the card when it sees the merge.
+   - The question starts with a line that says why you ask (the checks passed, only the developer merges). The link
+     stands in its last line, with the question itself. No pros, cons, or recommendation
+     ([decision-format.md](../reference/decision-format.md)).
    - Option 1 means merged, close the task; option 2 means more changes (labels in the developer's language,
-     such as 已合併，結案 and 要再改).
+     such as 已合併，結案 and 要再改). The description of option 2 says that the change can be typed under 其他
+     (Other) and sent in one go.
    - On option 1, read the state (`gh pr view <url> --json state`, `glab mr view <iid> --output json`): merged,
-     run phase `close`; not merged, say so and ask the card again. On option 2, ask in text what to change.
+     run phase `close`; not merged, say so and ask the card again.
+   - An answer that is neither label is the change request itself: start on it, and do not ask again what to change.
+   - On option 2 without a text, ask what to change with one more AskUserQuestion card, never in text: option 1
+     handles the comments on the PR or MR, option 2 fixes the failing CI checks, and anything else is typed under
+     其他 (Other).
 7. When the developer asks you to handle review comments or CI failures: judge each on its merits, fix or
    answer it, verify again, and push. Do not merge.
 

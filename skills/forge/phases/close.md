@@ -27,9 +27,10 @@ After the developer merged the PR (or confirmed the local merge; a study: after 
 A task given up with a reason keeps its record; one given up without a reason keeps nothing (ROLE-09).
 
 1. Run `sforge abandon <task id>` without `--yes`. It lists the commits that would be lost and deletes nothing.
-2. In one message, show the developer those commits and ask why the task is abandoned. Say that with a reason
-   the task is archived (the req file and the meeting records) and without one nothing is kept. Then stop and
-   wait for the answer; never run `--yes` in the same turn.
+2. Ask why the task is abandoned with one AskUserQuestion call. The question names those commits and says that with
+   a reason the task is archived (the req file and the meeting records) and without one nothing is kept. Options:
+   abandon without a reason, and do not abandon; the reason is typed under 其他 (Other), and the question says so.
+   Never run `--yes` before the answer.
 3. With their reason: `sforge abandon <task id> --reason "<their words>" --yes`. Without one, when they still
    want to abandon: `sforge abandon <task id> --yes`. Never make up a reason.
 4. Report what was removed, and the archive folder when there is one.

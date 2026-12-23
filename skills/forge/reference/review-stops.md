@@ -26,10 +26,14 @@ The PowerShell tool refuses a nested `powershell`. Without the Bash tool, call t
 
 | Action | What it does |
 |--------|--------------|
-| `mockup -Ref .sforge/scratch/<screen>-v<n>.html -Summary '<key points>'` | Stops for this mockup version. The summary is the proposal's key points in the developer's language: what this version shows and what changed, at most five short lines. Keep the single quotes, so the shell expands nothing in it; write no apostrophe in it and do not start it with `/` (Git Bash rewrites that as a path) |
-| `spec-mid`, `spec-final` | Stops for the spec; the script counts the rounds |
+| `mockup -Ref .sforge/scratch/<screen>-v<n>.html -Summary '<key points>'` | Stops for this mockup version. The summary is the proposal's key points: what this version shows and what changed |
+| `spec-mid -Summary '<text>'`, `spec-final -Summary '<text>'` | Stops for the spec; the script counts the rounds. The summary says, one line each: what the task solves, what changed since the last round (not in the first), and the point you are least sure of |
 | `show` | Prints the newest mockup stop and the newest spec stop with their state: `waiting`, or the developer's answer |
 | `clear -Kind mockup` or `clear -Kind spec` | Withdraws the waiting stops after an answer in the conversation; a newest stop that the app has answered stays |
+
+Every stop needs its summary, in the developer's language and at most five short lines; the script refuses one
+without it or with more. Keep the single quotes, so the shell expands nothing in it; a line break inside them is
+fine. Write no apostrophe in it and do not start it with `/` (Git Bash rewrites that as a path).
 
 Never write `.sforge/review-stop.json` by hand, and never write `.sforge/review-stop-answers.json`: that file is the
 app's.
@@ -37,15 +41,20 @@ app's.
 ## Stop and wait
 
 1. Write the stop.
-2. Tell the developer in one message what to review, with enough to answer from the conversation alone: for a mockup
-   its path and key points; for a spec Goal, the Decisions, the Acceptance ids with their levels, and each
-   `review: needed` item with its `review-why`. Name both ways to answer: in sforge-app, with the button of this stop
+2. Tell the developer in one message what to review.
+   - sforge-app started this session (`mcp__sforge_app__open_task` is among your tools, also as a deferred one): the
+     summary of the stop and the tab to open, nothing more. The app shows the rest; do not repeat the spec.
+   - Any other session: enough to answer from the conversation alone: for a mockup its path and key points; for a
+     spec Goal, the Decisions, the Acceptance ids with their levels, each `review: needed` item with its
+     `review-why`, and every open question with its cause, options, pros and cons, and recommendation.
+
+   Name both ways to answer: in sforge-app, with the button of this stop
    (`mockup`: 接受 or 畫圖回饋 in the 草圖 tab; `spec-mid`: 這幾項 OK，繼續, `spec-final`: 規格 OK，開始, or comments on
    the lines, in the 規格 tab; in the English app Accept, Sketch feedback, These are OK, go on, and Spec OK, start), or
    here in their own words.
    The buttons of the app work only for a lead that the app started; in any other session say that the answer goes
    here.
-3. End your turn. Do not ask with AskUserQuestion: it holds the turn, and the app then shows that question instead of
+3. End your turn. The stop is the question, so do not ask with AskUserQuestion as well: it holds the turn, and the app then shows that question instead of
    the stop. Do not poll the answers file: the app sends its answer into this conversation, and without a lead that it
    started it writes none.
 

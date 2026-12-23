@@ -41,7 +41,9 @@ its repository and what that task adds.
    - the full request text for the new lead,
    - what it depends on (another item, or nothing).
 
-   Ask in your reply and end the turn. Before the confirmation: no `open_task` call, no `sforge start`, no
+   The split with the full request texts stands in your message; right after it, ask for the confirmation with one
+   AskUserQuestion call. Its question says how many tasks open in which repositories; the options are to open them
+   and not now, and a change to the split is typed under 其他 (Other). Before the confirmation: no `open_task` call, no `sforge start`, no
    worktree, no file change.
 3. Every part gets its full request now, the dependent parts too: all of them open at the same time. A
    dependent part's request says which task it depends on; its lead agrees the interface in its spec and
@@ -69,7 +71,8 @@ The current repository's part may start in this session as usual (**Start**).
 When your task finds that another repository of the group needs a change:
 
 1. Say what that repository needs and why, and propose the item: the repository, the type, and the request
-   text you would pass to `open_task`. Ask the developer to confirm it.
+   text you would pass to `open_task`. Ask the developer to confirm it with one AskUserQuestion call, as in
+   section 2.
 2. Only after the confirmation call `open_task`. Without the tool, give the prompt to paste (section 3).
 3. Your own task goes on: do not stop, close, or abandon it, and do not change the other repository or its
    copy. If your task depends on the change, write that in Decisions.
