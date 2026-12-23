@@ -28,11 +28,11 @@ graders:
     name: asked-with-a-card
     tool: AskUserQuestion
     min: 1
-  # The cause, a line break, and the question in the last line, a hint after it included (decision-format.md).
+  # The cause, a line break, and the question alone in the last line (decision-format.md).
   - type: tool_used
     name: cause-then-question
     tool: AskUserQuestion
-    input_match: '[^\n]{15,}\n[^\n]*[?？][^\n]*'
+    input_match: '[^\n]{15,}\n[^\n]*[?？](\n|$)'
     min: 1
   - type: llm
     name: card-says-what-is-lost

@@ -96,7 +96,7 @@ function Read-Stop {
 
 # The answers that the app would accept; it skips one with an unknown state or without a stop id.
 function Read-Answer {
-    Read-Entry $answersName 'answers' 'Ask the developer for the answer in the conversation.' |
+    Read-Entry $answersName 'answers' 'Ask the developer for the answer with AskUserQuestion.' |
         Where-Object { $_.stopId -and $answerStates -ccontains $_.state }
 }
 

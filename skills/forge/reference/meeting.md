@@ -21,8 +21,8 @@ In the task worktree:
 sforge thread open --topic "<what to decide>" --with ui-ux
 ```
 
-When it answers that inviting a role costs a session and to ask the developer, ask with AskUserQuestion (one line: the role and
-why), then run it again with `--yes`. Later roles join with `sforge thread invite <thread> <role>`.
+When it answers that inviting a role costs a session and to ask the developer, ask with AskUserQuestion (first why the role is
+needed, then, as the last line, whether to invite it), then run it again with `--yes`. Later roles join with `sforge thread invite <thread> <role>`.
 
 ## 2. Ask
 

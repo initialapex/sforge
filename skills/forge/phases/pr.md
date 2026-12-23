@@ -57,7 +57,7 @@
      whose first line says why you ask and whose last line names the task branch and `<base>`
      ([decision-format.md](../reference/decision-format.md); no pros and cons), option 1 merging it into `<base>`, option 2 not now (labels in the
      developer's language). On option 1, merge with `--no-ff`; the body goes into the merge commit message. On
-     option 2, merge nothing and stop.
+     option 2, merge nothing, report that the task waits, and stop; the report asks for no answer in text.
    Title: `type(scope): subject` (the `writing` skill says how to word the title and each section). Body, in
    this order, leaving out empty sections:
    - `## Why`: the problem and the developer's decisions with their reasons.

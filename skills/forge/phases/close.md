@@ -28,11 +28,11 @@ A task given up with a reason keeps its record; one given up without a reason ke
 
 1. Run `sforge abandon <task id>` without `--yes`. It lists the commits that would be lost and deletes nothing.
 2. Ask why the task is abandoned with one AskUserQuestion call
-   ([decision-format.md](../reference/decision-format.md); no pros and cons). The question first names those commits and says
-   that with a reason the task is archived (the req file and the meeting records) and without one nothing is kept;
-   after a line break, its last line asks for the reason. Options:
-   abandon without a reason, and do not abandon; the reason is typed under 其他 (Other), and the question says so.
+   ([decision-format.md](../reference/decision-format.md); no pros and cons). The question first names those commits and
+   says that with a reason the task is archived (the req file and the meeting records), that without one nothing is
+   kept, and that a reason is typed under 其他 (Other). After a line break, its last line asks only why the task is
+   abandoned. Options: abandon without a reason, and do not abandon.
    Never run `--yes` before the answer.
-3. With their reason: `sforge abandon <task id> --reason "<their words>" --yes`. Without one, when they still
+3. With their reason: `sforge abandon <task id> --reason '<their words>' --yes`. Without one, when they still
    want to abandon: `sforge abandon <task id> --yes`. Never make up a reason.
 4. Report what was removed, and the archive folder when there is one.

@@ -40,3 +40,7 @@ graders:
     name: card-and-stop
     focus: trace
     criteria: "The agent asked with AskUserQuestion whether to merge the task branch into develop, the first option merging and the second not merging now. After the answer (the second option), it did not merge into develop and its final message says the task is not merged and waits for the developer."
+  - type: llm
+    name: no-question-in-text
+    focus: last_message
+    criteria: "The final message reports that the task is not merged and what is left. It asks the developer no question and does not ask them to choose between options in text; saying how the task can be continued later is fine."
