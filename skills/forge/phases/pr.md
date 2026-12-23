@@ -57,9 +57,10 @@
      whose first line says why you ask and whose last line names the task branch and `<base>`
      ([decision-format.md](../reference/decision-format.md); no pros and cons), option 1 merging it into `<base>`, option 2 not now (labels in the
      developer's language). On option 1, merge with `--no-ff`; the body goes into the merge commit message. On
-     option 2, merge nothing and stop. A gap that speaks against the merge, and what you would do first, belongs on
-     the card before they answer. The report after it only says that the task waits and that `/sforge:forge` in this
-     workshop goes on with it; it offers no choice and names no words to reply with.
+     option 2, merge nothing and stop. A gap that speaks against the merge belongs on the card,
+     before the question and as a fact: the card merges what is there now, so it promises no work before the merge.
+     The report after it only says that the task waits and that `/sforge:forge` in this workshop goes on with it; it
+     offers no choice and names no words to reply with.
    Title: `type(scope): subject` (the `writing` skill says how to word the title and each section). Body, in
    this order, leaving out empty sections:
    - `## Why`: the problem and the developer's decisions with their reasons.

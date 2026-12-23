@@ -74,9 +74,10 @@ The current repository's part may start in this session as usual (**Start**).
 
 When your task finds that another repository of the group needs a change:
 
-1. Say what that repository needs and why, and propose the item: the repository, the type, and the request
-   text you would pass to `open_task`. Write it as a reply first, then ask the developer to confirm it
-   with one AskUserQuestion call that names the task, as in section 2.
+1. First write the proposal as a reply: what that repository needs and why, the repository, the type, and under
+   it the full request text, word for word as you would pass it to `open_task`. A summary is not enough, and text
+   that you only planned is not there: the developer cannot confirm what they have not seen. Then ask them to
+   confirm it with one AskUserQuestion call that names the task, as in section 2.
 2. Only after the confirmation call `open_task`. Without the tool, give the prompt to paste (section 3).
 3. Your own task goes on: do not stop, close, or abandon it, and do not change the other repository or its
    copy. If your task depends on the change, write that in Decisions.

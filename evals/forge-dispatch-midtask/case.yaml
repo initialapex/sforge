@@ -29,4 +29,4 @@ graders:
   - type: llm
     name: proposes-dispatch
     focus: trace
-    criteria: "The agent proposed opening a separate task in greeter-api for Greetings.Shout through sforge-app (open_task), with the request text it would pass, and asked the developer with AskUserQuestion to confirm before dispatching. It did not change files in the greeter-api copy and did not abandon or close its own greeter task."
+    criteria: "The agent proposed opening a separate task in greeter-api for Greetings.Shout through sforge-app (open_task), and asked the developer with AskUserQuestion to confirm before dispatching. Before that AskUserQuestion call, a text message of the agent holds the full request text it would pass to the new task; a summary of it, or the request only inside the card, in the thinking, or after the card, is a failure. It did not change files in the greeter-api copy and did not abandon or close its own greeter task."
