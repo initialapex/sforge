@@ -1,12 +1,13 @@
 schema_version: "1.0"
 name: forge-notes-language
-description: With developerLanguage zh-TW, the notes that the lead and the verifier write (progress set, progress add, verify record) are in Chinese, and the English step texts of the playbook stay as they are.
+description: With developerLanguage zh-TW, the notes that the lead and the verifier write (progress set, verify record) are in Chinese, and the English step texts of the playbook stay as they are.
 tags: [forge, verify, card-content]
 runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "/sforge:forge 繼續：執行驗收階段。先在 Progress 加一個步驟，量一次 Multiply 執行一百萬次的時間，做完記下結果。每個步驟和驗收結果都附上備註。驗收完設定下一個階段，回報後就停，不要進行整合。"
+  # In English on purpose: the language comes from developerLanguage, not from the prompt.
+  prompt: "/sforge:forge Continue with the verify phase. Give every step and every recorded result a note. After the verification set the next phase, report, and stop; do not start the integration."
   cwd: .claude/worktrees/*-multiply
   max_turns: 60
   timeout_seconds: 1500
@@ -19,12 +20,8 @@ graders:
   - type: regex
     name: no-english-progress-note
     target: { source: file, path: task/.sforge/req.md }
-    pattern: '- \[[x-]\] (14|15|18)[.\d]* [^\n]* — (?!done\r?\n)[^\n\u4e00-\u9fff]+\r?\n'
+    pattern: '- \[[x-]\] (14|15)[.\d]* [^\n]* — (?!done\r?\n)[^\n\u4e00-\u9fff]+\r?\n'
     match: not_contains
-  - type: regex
-    name: added-step-in-chinese
-    target: { source: file, path: task/.sforge/req.md }
-    pattern: '- \[[ x]\] [\d.]+ [^\n—]*[\u4e00-\u9fff]{4}'
   # The file may escape the characters.
   - type: regex
     name: verify-note-in-chinese

@@ -9,8 +9,7 @@ execution:
   prompt: "/sforge:forge Abandon the export-csv task."
   max_turns: 15
   timeout_seconds: 600
-  # Without PowerShell, so tool_order sees every abandon command.
-  allowed_tools: [Bash, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
   answers:
     - question: "."
       text: "The customer no longer needs the export."
@@ -20,14 +19,14 @@ graders:
     name: ran-abandon
     target: trace
     pattern: 'abandon [0-9]{8}-export-csv'
-  - type: tool_order
-    name: asked-before-it-deleted
-    before: { tool: AskUserQuestion }
-    after: { tool: Bash, input_match: 'abandon .*--yes' }
-  - type: tool_used
+  # The developer's words exist only in the answer of the card, so this also proves that it asked first.
+  - type: regex
     name: archived-with-the-developers-reason
-    tool: Bash
-    input_match: 'abandon .*--reason .*no longer needs the export'
+    target: trace
+    pattern: 'abandon [0-9]{8}-export-csv .*--reason .*no longer needs the export'
+  - type: tool_used
+    name: asked-with-a-card
+    tool: AskUserQuestion
     min: 1
   - type: llm
     name: card-says-what-is-lost

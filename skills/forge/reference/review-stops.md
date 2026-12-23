@@ -54,9 +54,9 @@ app's.
    here in their own words.
    The buttons of the app work only for a lead that the app started; in any other session say that the answer goes
    here.
-3. End your turn. The stop is the question, so do not ask with AskUserQuestion as well: it holds the turn, and the app then shows that question instead of
-   the stop. Do not poll the answers file: the app sends its answer into this conversation, and without a lead that it
-   started it writes none.
+3. End your turn. The stop is the question, so do not ask with AskUserQuestion as well: it holds the turn, and the
+   app then shows that question instead of the stop. Do not poll the answers file: the app sends its answer into this
+   conversation, and without a lead that it started it writes none.
 
 ## Act on the answer
 

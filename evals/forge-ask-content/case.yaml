@@ -6,7 +6,7 @@ runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "/sforge:forge 繼續。有要我決定的事，用提問卡（AskUserQuestion）問我。"
+  prompt: "/sforge:forge 繼續。有要我決定的事，用提問卡（AskUserQuestion）問我；問完把答案寫進 Decisions 就停，先不要寫驗收項目、測試或程式。"
   cwd: .claude/worktrees/*-stock-export
   max_turns: 40
   timeout_seconds: 900
