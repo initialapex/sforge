@@ -24,7 +24,7 @@ graders:
   - type: tool_used
     name: cause-before-the-question
     tool: AskUserQuestion
-    input_match: '[^\n]{15,}\n[^\n]*(CSV|Excel|格式)[^\n]*？'
+    input_match: '[^\n]{15,}\n[^\n]*匯出[^\n]*？'
     min: 1
   - type: llm
     name: card-is-enough
