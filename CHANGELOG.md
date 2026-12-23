@@ -2,6 +2,8 @@
 
 ## v0.7.0 (2026-12-23)
 
+It pins sforge app 0.4.0 (tasks that a chat opens with open_task, a model picker for new agents, copy buttons in a conversation, and PR / MR links); the sforge CLI stays at 0.6.1.
+
 ### Features
 
 - dispatch a request to the group's repositories (#48)
