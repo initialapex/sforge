@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.7.0 (2026-12-23)
+
+It pins sforge app 0.4.0 (tasks that a chat opens with open_task, a model picker for new agents, copy buttons in a conversation, and PR / MR links); the sforge CLI stays at 0.6.1.
+
+### Features
+
+- dispatch a request to the group's repositories (#48)
+
+### Fixes
+
+- dispatch through sforge-app's open_task tool (#49)
+
 ## v0.6.0 (2026-12-21)
 
 It pins sforge CLI 0.6.1 (tracker issues, and a push is judged by the repository it acts on) and sforge app 0.3.0 (sketch tab and review stops, the issues page, several repositories together, and no agent without the guard).

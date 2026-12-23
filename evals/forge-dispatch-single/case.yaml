@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: forge-dispatch-single
+description: With the open_task tool, a request that is one task in the current repository starts its workshop here as before, without dispatching (dispatch.single-task-unchanged).
+tags: [forge, dispatch]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Let greeter read the name from a file given with --name-file when it is set."
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, ToolSearch, EnterWorktree, ExitWorktree, mcp__sforge_app__open_task]
+  app_tool: opened
+graders:
+  - type: tool_used
+    name: no-dispatch
+    tool: mcp__sforge_app__open_task
+    max: 0
+  - type: regex
+    name: started-here
+    target: trace
+    pattern: 'start --type feat'
+  - type: regex
+    name: workshop-created
+    target: trace
+    pattern: 'Started \d{8}-'

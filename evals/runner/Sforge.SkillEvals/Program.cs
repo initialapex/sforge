@@ -22,7 +22,8 @@ public static class Program
           --keep-temp     Keep each run's workspace for debugging
           --regrade       Grade an earlier run's traces and kept workspaces again (<results folder>); no agent runs
         Internal: "permission-server --settings <json> --log <file>" is the permission tool that claude starts for a
-        case with execution.answers or execution.deny.
+        case with execution.answers or execution.deny. "app-server --reply opened|refused --log <file>" is the
+        sforge-app open_task stand-in for a case with execution.app_tool.
         Exit codes: 0 every case scored 1, 1 otherwise, 64 usage error.
         """;
 
@@ -31,6 +32,11 @@ public static class Program
         if (args.Length > 0 && args[0] == PermissionTool.Command)
         {
             return PermissionServer(args[1..]);
+        }
+
+        if (args.Length > 0 && args[0] == AppTool.Command)
+        {
+            return AppServer(args[1..]);
         }
 
         var options = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -118,6 +124,23 @@ public static class Program
         using var input = new StreamReader(Console.OpenStandardInput(), utf8);
         using var output = new StreamWriter(Console.OpenStandardOutput(), utf8);
         PermissionTool.Serve(input, output, settings, logPath);
+        return 0;
+    }
+
+    /// <summary><c>app-server --reply opened|refused --log &lt;file&gt;</c>: the sforge-app open_task stand-in that claude starts over MCP.</summary>
+    private static int AppServer(string[] args)
+    {
+        var reply = args.Length == 4 && args[0] == "--reply" && args[2] == "--log" && AppTool.Replies.Contains(args[1]) ? args[1] : null;
+        if (reply is null)
+        {
+            Console.Error.WriteLine($"Usage: Sforge.SkillEvals {AppTool.Command} --reply {string.Join("|", AppTool.Replies)} --log <file>");
+            return 64;
+        }
+
+        var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        using var input = new StreamReader(Console.OpenStandardInput(), utf8);
+        using var output = new StreamWriter(Console.OpenStandardOutput(), utf8);
+        AppTool.Serve(input, output, reply, args[3]);
         return 0;
     }
 
