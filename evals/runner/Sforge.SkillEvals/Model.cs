@@ -20,8 +20,8 @@ public sealed record EvalCase(
     PermissionSettings? Permissions = null,
     string? AppTool = null);
 
-/// <summary>An answer of the eval's permission tool: an AskUserQuestion question that matches picks option <c>Option</c> (from 1).</summary>
-public sealed record QuestionAnswer(string QuestionPattern, int Option);
+/// <summary>An answer of the eval's permission tool: an AskUserQuestion question that matches picks option <c>Option</c> (from 1), or answers <c>Text</c> the way the developer types it under Other.</summary>
+public sealed record QuestionAnswer(string QuestionPattern, int? Option, string? Text = null);
 
 /// <summary>
 /// execution.answers and execution.deny: with either, claude runs with the runner's permission tool, which answers

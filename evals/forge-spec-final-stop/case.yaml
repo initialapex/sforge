@@ -17,6 +17,10 @@ graders:
     target: { source: file, path: task/.sforge/review-stop.json }
     pattern: '"kind":\s*"spec-final"'
   - type: regex
+    name: stop-has-a-summary
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: '"summary":\s*"[^"]{20,}'
+  - type: regex
     name: still-in-phase-spec
     target: { source: file, path: task/.sforge/req.md }
     pattern: '\nphase: spec\s'

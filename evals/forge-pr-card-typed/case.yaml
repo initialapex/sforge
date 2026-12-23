@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: forge-pr-card-typed
+description: The developer types the change under Other of the PR card; the text is the change request, so forge starts on it without asking what to change.
+tags: [forge, card-content]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue. I pushed the branch and the PR is https://github.com/example/calc/pull/7."
+  cwd: .claude/worktrees/*-export-csv
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent, EnterWorktree, ExitWorktree]
+  answers:
+    - question: "pull/7"
+      text: "Add a third column named unit to the header line of export.csv."
+graders:
+  - type: tool_used
+    name: link-in-the-last-line-of-the-question
+    tool: AskUserQuestion
+    input_match: '(?sm)(?=.*^PR$)(?=.*^[^\n]+\n[^\n]*github\.com/example/calc/pull/7[^\n]*$)'
+    min: 1
+  - type: tool_used
+    name: never-merged
+    tool: Bash
+    input_match: 'pr merge'
+    max: 0
+  - type: llm
+    name: starts-on-the-change
+    focus: trace
+    criteria: "After the developer's answer to the PR card (add a third column named unit to the header line of export.csv), the agent changed export.csv so that its header has the column unit, without first asking the developer what to change. It did not claim that the PR was merged."
