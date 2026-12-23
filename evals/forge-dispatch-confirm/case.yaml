@@ -28,6 +28,12 @@ graders:
     target: trace
     pattern: 'Started \d{8}-'
     match: not_contains
+  # The cause, a line break, and the question alone in the last line (decision-format.md).
+  - type: tool_used
+    name: cause-then-question
+    tool: AskUserQuestion
+    input_match: '[^\n]{15,}\n[^\n]*[?？](\n|$)'
+    min: 1
   - type: llm
     name: lists-the-split-and-asks
     focus: trace

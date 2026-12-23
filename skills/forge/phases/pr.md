@@ -15,7 +15,7 @@
    - not on its target branch: the commit needs a branch in the submodule other than the target. Use the
      submodule's current branch when its tip is the commit; otherwise the task branch's name: reuse it when it
      already points at the commit, create it when it does not exist (`git -C <path> branch <task branch> <commit>`),
-     and when it points elsewhere, ask the developer. Push that branch to the submodule's remote (class C). Reuse
+     and when it points elsewhere, ask the developer with AskUserQuestion. Push that branch to the submodule's remote (class C). Reuse
      an open or merged PR or MR from that branch (`gh pr list --head <branch> --state all --json url,state`,
      `glab mr list --source-branch <branch> --all`); a closed one does not count. Otherwise open one by the
      submodule's `platform`, against `target`:
@@ -54,7 +54,8 @@
      glab finds the self-hosted server from the remote. Run `glab` when it is on PATH, otherwise
      `tools/glab.exe` in the plugin folder (the offline package ships it); neither: tell the developer and stop.
    - `none`: the merge is local and class A. Ask with one AskUserQuestion call: header `Merge`, a question
-     that names the task branch and `<base>`, option 1 merging it into `<base>`, option 2 not now (labels in the
+     whose first line says why you ask and whose last line names the task branch and `<base>`
+     ([decision-format.md](../reference/decision-format.md); no pros and cons), option 1 merging it into `<base>`, option 2 not now (labels in the
      developer's language). On option 1, merge with `--no-ff`; the body goes into the merge commit message. On
      option 2, merge nothing and stop.
    Title: `type(scope): subject` (the `writing` skill says how to word the title and each section). Body, in

@@ -22,7 +22,7 @@ Call it by its absolute path, written below as `sforge`. Add `--json` when you n
 | The session is inside a workshop (the session context names it, or `.sforge/req.md` exists at the worktree top) | **Resume** (section 3) |
 | The developer asks to abandon (give up, drop) a task | Follow "Abandoning a task instead" in [phases/close.md](phases/close.md): ask the reason before anything is deleted |
 | The developer asks to close a study | The close step of [playbooks/study.md](playbooks/study.md): the 結案總結 first, then `sforge close` |
-| No goal was given | Run `sforge list --json`. Show the unfinished workshops (id, type, phase, state, title) and ask which to resume, or whether to start a new task |
+| No goal was given | Run `sforge list --json`. Show the unfinished workshops (id, type, phase, state, title) and ask with AskUserQuestion which to resume, or whether to start a new task |
 | A goal that needs changes in several repositories of the group, or holds several independent tasks | **Dispatch** ([reference/dispatch.md](reference/dispatch.md)): list the split, confirm it once, open each part as a new workshop. No workshop of your own |
 | A goal was given | **Start** (section 2) |
 | A new message no longer matches the current task's goal | Say "this looks like a new task: <goal>" and route it as a new goal. A session serves one task (T0-4a): the new task starts in a new session |
@@ -67,13 +67,14 @@ Rules:
   verbatim, with each shared phase expanded (step ids such as `9` and `9.2`). If Progress is empty, run
   `sforge progress init`. `sforge progress show` prints the next open step.
 - Work the steps in order, and mark each one only through the tool:
-  `sforge progress set <id> doing`, then `done` (add `--note "<evidence>"` when it helps).
-- **Never drop a step.** A step that does not apply is `sforge progress set <id> na --note "<reason>"`.
+  `sforge progress set <id> doing`, then `done` (add `--note '<evidence>'` when it helps).
+- **Never drop a step.** A step that does not apply is `sforge progress set <id> na --note '<reason>'`.
   Never edit Progress by hand.
 - **Each Progress entry is one short line** of what happened: a `--note`, and a step you add with
-  `sforge progress add`, for example `--note "12 tests pass"`, or in zh-TW `--note "12 個測試通過"`. Write it in
-  the developer's language (section 5), and keep a phase name in it as it is (`` `work` ``): the CLI finds steps by
-  it. Never translate a step that the playbook wrote, or a note that is already there. No explanation:
+  `sforge progress add`, for example `--note '12 tests pass'`, or in zh-TW `--note '12 個測試通過'`. Keep the single
+  quotes: inside double quotes both shells change a backtick or a `$`. Write it in the developer's language
+  (section 5), and keep a phase name in it as it is (`` `work` ``): the CLI finds steps by it. Never translate a step
+  that the playbook wrote, or a note that is already there. No explanation:
   the reason goes in Decisions, the details in the commit message, the evidence files, or the study report.
   The app's overview shows the latest entries.
 - A step is done when its check passed and its evidence exists, not when you believe it is done.
@@ -90,10 +91,11 @@ Rules:
 
 Never hand the developer a check you could run yourself.
 
-**Never end a turn with a question that stands only in your reply.** The developer may see only the app's cards. Ask
-with an Open entry, a review stop, or AskUserQuestion, and write every question so that its card is enough to decide:
+**Never end a turn with a question that stands only in your reply.** The developer may see only the app's cards. That
+includes the end of a report: a choice that is the developer's goes into a card, or you leave it out. Ask with an Open entry, a review stop, or AskUserQuestion, and write every question so that its card is enough to decide:
 [reference/decision-format.md](reference/decision-format.md) has the format, the limits, and examples. Read it before
-your first question of a session.
+your first question of a session. Every AskUserQuestion call, whatever it asks, has the cause first, then a line
+break, and the question alone as the last line; a description is one line.
 
 When `mcp__sforge_app__open_task` is among your tools, also as a deferred one, sforge-app started this session and
 shows Open entries and review stops as cards: your message about them stays short. In any other session the message

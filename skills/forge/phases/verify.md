@@ -6,7 +6,7 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
    the case ids. It runs every `auto` test, drives every `agent` case with the project's verify skill,
    and captures evidence into `.sforge/evidence/<case id>/`.
    The verifier records each result: `sforge verify record <case id> <PASS|PASS+NOTES|FAIL|INCONCLUSIVE>
-   --by verifier --evidence .sforge/evidence/<case id> [--note "..."]`. The result covers the current HEAD
+   --by verifier --evidence .sforge/evidence/<case id> [--note '...']`. The result covers the current HEAD
    only. A result you record yourself leaves out `--by`; sforge records it as `session`.
    Name the developer's language in the brief: every `--note` is written in it, because the app shows the notes.
    Test names, commands, and paths stay as they are.

@@ -21,10 +21,10 @@ For each acceptance case:
 
 Put evidence under `.sforge/evidence/<case id>/` and give each case one result: PASS, PASS+NOTES, FAIL, or
 INCONCLUSIVE. Record it with the sforge executable (its path is in your brief):
-`sforge verify record <case id> <result> --by verifier --evidence .sforge/evidence/<case id> [--note "..."]`; it stores the
+`sforge verify record <case id> <result> --by verifier --evidence .sforge/evidence/<case id> [--note '...']`; it stores the
 commit you verified. Write every note in the developer's language: the one your brief names, else `developerLanguage` in
 `.sforge.json`, also when the brief and the output you read are in English. Test names, commands, and paths stay as
-they are. Never record a `manual` case as passed. INCONCLUSIVE is honest; a guess is not.
+they are, and the note stands in single quotes, because inside double quotes the shell changes a backtick or a `$`. Never record a `manual` case as passed. INCONCLUSIVE is honest; a guess is not.
 
 Rules: do not edit source or tests; do not take class A actions; do not report a check you did not run.
 When the host's worktree isolation refuses a command (a refusal that does not start with `sforge:`), rewrite

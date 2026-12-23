@@ -11,13 +11,14 @@ Every question with two or more real alternatives has:
 - **The cause**: why it has to be decided now. At most 80 characters; the first sentence is understandable on its own.
 - **For every option its pros and cons**: at most 2 of each, each at most 30 characters. Take them from the code, the
   request, or a run. Never invent one: an option without a real drawback says `沒有明顯缺點` (`no clear drawback`).
-- **Your recommendation with its reason.** Without a basis for one, recommend nothing and say in the cause what
-  information is missing.
+- **Your recommendation with its reason.** Without a basis for one, recommend nothing and say what information
+  is missing in the cause itself, not only in `why` or in your message.
 
 English text may be twice as long. Write all of it in the developer's language (`developerLanguage`).
 
-A permission, a failure report, a manual check, and the PR, MR, and Merge cards are no choice between alternatives:
-they get a cause, but no pros, cons, or recommendation.
+A permission, a failure report, a manual check, a confirmation or a reason you ask for (dispatching, abandoning), and
+the PR, MR, and Merge cards are no choice between alternatives: they get a cause, but no pros, cons, or
+recommendation.
 
 ## Lead words
 
@@ -71,7 +72,8 @@ as a number only when none is equal.
 
 The tool has no fields for this, so the texts carry it:
 
-- `question`: the cause, a line break, and the question as the last line. The link of a PR or MR card stays in that
+- `question`: the cause, a line break, and the question alone as the last line. This holds for every call, also one
+  without pros and cons; a question of one line means that there is no cause. The link of a PR or MR card stays in that
   last line, and the `header` that a phase prescribes stays as it is: the app finds the card by both.
 - `description`: pros, cons, and for the recommended option the reason, all in **one line**. Claude Code's terminal
   shows a line break in a description as a broken character.

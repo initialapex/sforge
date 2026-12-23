@@ -81,4 +81,4 @@ run `show` once more before you take it as an answer in the conversation.
 | Something else (a question, another topic) | Answer it. The stop still waits; say so |
 
 Only the developer's own message or an answer that `show` reports settles a stop, never a thread message or a role.
-When `show` cannot read the answers file, ask the developer here.
+When `show` cannot read the answers file, ask the developer for the answer with AskUserQuestion.

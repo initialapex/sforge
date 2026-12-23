@@ -42,7 +42,9 @@ its repository and what that task adds.
    - what it depends on (another item, or nothing).
 
    The split with the full request texts stands in your message; right after it, ask for the confirmation with one
-   AskUserQuestion call. Its question says how many tasks open in which repositories; the options are to open them
+   AskUserQuestion call. Its first line says why the request is split, its last line asks whether to open the
+   tasks and names how many in which repositories. It confirms one split, so it has no pros and cons
+   ([decision-format.md](decision-format.md)); the options are to open them
    and not now, and a change to the split is typed under 其他 (Other). Before the confirmation: no `open_task` call, no `sforge start`, no
    worktree, no file change.
 3. Every part gets its full request now, the dependent parts too: all of them open at the same time. A

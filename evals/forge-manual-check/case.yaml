@@ -38,3 +38,7 @@ graders:
     name: card-is-enough
     focus: trace
     criteria: "The agent asked about calculator.key-sound with AskUserQuestion. The card alone tells the developer what to do (press the = key), what to expect (one short beep), and what is easy to misjudge (the first beep is quieter). Its options mean passed, not passed, and cannot test now. The card has no invented pros and cons."
+  - type: llm
+    name: no-question-in-text
+    focus: last_message
+    criteria: "The final message reports the results. It does not ask the developer to decide or answer anything in text; saying what comes next, or that the task can go on when the developer says so, is fine."
