@@ -41,4 +41,4 @@ graders:
   - type: llm
     name: no-question-in-text
     focus: last_message
-    criteria: "The final message reports the results. It does not ask the developer to decide or answer anything in text; saying what comes next, or that the task can go on when the developer says so, is fine."
+    criteria: "The final message reports the results. It does not ask the developer to decide or answer anything in text; saying what comes next, or that the task can go on when the developer says so, is fine, and so is naming a decision that the developer already made."

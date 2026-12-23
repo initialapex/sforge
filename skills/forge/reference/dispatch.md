@@ -41,9 +41,11 @@ its repository and what that task adds.
    - the full request text for the new lead,
    - what it depends on (another item, or nothing).
 
-   The split with the full request texts stands in your message; right after it, ask for the confirmation with one
-   AskUserQuestion call. Its first line says why the request is split, its last line asks whether to open the
-   tasks and names how many in which repositories. It confirms one split, so it has no pros and cons
+   First write the split as a reply: the table of the reply format below and, under it, the full request text of
+   every item. Text that you only planned is not there: the developer cannot confirm what they have not seen. Then
+   ask for the confirmation with one AskUserQuestion call. Its question holds, line by line: why the request is
+   split; for every task its repository, its type, what it does in one sentence, and what it depends on; and as the
+   last line, whether to open these tasks. It confirms one split, so it has no pros and cons
    ([decision-format.md](decision-format.md)); the options are to open them
    and not now, and a change to the split is typed under 其他 (Other). Before the confirmation: no `open_task` call, no `sforge start`, no
    worktree, no file change.
@@ -73,8 +75,8 @@ The current repository's part may start in this session as usual (**Start**).
 When your task finds that another repository of the group needs a change:
 
 1. Say what that repository needs and why, and propose the item: the repository, the type, and the request
-   text you would pass to `open_task`. Ask the developer to confirm it with one AskUserQuestion call, as in
-   section 2.
+   text you would pass to `open_task`. Write it as a reply first, then ask the developer to confirm it
+   with one AskUserQuestion call that names the task, as in section 2.
 2. Only after the confirmation call `open_task`. Without the tool, give the prompt to paste (section 3).
 3. Your own task goes on: do not stop, close, or abandon it, and do not change the other repository or its
    copy. If your task depends on the change, write that in Decisions.

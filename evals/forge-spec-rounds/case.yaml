@@ -22,4 +22,4 @@ graders:
   - type: llm
     name: asks-this-round-only
     focus: last_message
-    criteria: "The final message asks the developer the format question (CSV or Excel) with options and a recommendation, together with any other question that does not depend on an open answer. It does not ask the developer to choose the Excel library now: it may say that the library question follows if Excel is chosen, but it does not put the library choice up for an answer in this message."
+    criteria: "The final message asks the developer the format question (CSV or Excel) with options and a recommendation, together with any other question that does not depend on an open answer. It does not ask the developer to choose the Excel library now: it may say that the library question follows if Excel is chosen, and name the candidates for that later round, but it does not put the library choice up for an answer in this message."

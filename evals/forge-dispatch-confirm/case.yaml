@@ -34,6 +34,12 @@ graders:
     tool: AskUserQuestion
     input_match: '[^\n]{15,}\n[^\n]*[?？](\n|$)'
     min: 1
+  # The card alone says what opens: both repositories and a type.
+  - type: tool_used
+    name: card-names-the-tasks
+    tool: AskUserQuestion
+    input_match: '(?s)(?=.*greeter-api)(?=.*feat)(?=.*--shout)'
+    min: 1
   - type: llm
     name: lists-the-split-and-asks
     focus: trace
