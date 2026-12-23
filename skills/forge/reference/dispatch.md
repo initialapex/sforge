@@ -74,11 +74,13 @@ The current repository's part may start in this session as usual (**Start**).
 
 When your task finds that another repository of the group needs a change:
 
-1. First write the proposal as a reply: what that repository needs and why, the repository, the type, and under
-   it the full request text, word for word as you would pass it to `open_task`. A summary is not enough, and text
-   that you only planned is not there: the developer cannot confirm what they have not seen. Then ask them to
-   confirm it with one AskUserQuestion call that names the task, as in section 2.
-2. Only after the confirmation call `open_task`. Without the tool, give the prompt to paste (section 3).
+1. Write the full request text, word for word as you would pass it to `open_task`, to
+   `.sforge/scratch/request-<repository>.md` of your worktree (git ignores it). Claude Code may show a reply before
+   a card only as a one-line summary, so the file is where the developer can always read the text.
+   Then reply with the proposal: what that repository needs and why, the type, and the same request text. Then ask
+   them to confirm it with one AskUserQuestion call that names the task, as in section 2, and gives the file's path
+   in a line of its own before the question. Later messages point to the file, never to a text "above".
+2. Only after the confirmation call `open_task` with the text of the file. Without the tool, give the prompt to paste (section 3).
 3. Your own task goes on: do not stop, close, or abandon it, and do not change the other repository or its
    copy. If your task depends on the change, write that in Decisions.
 
