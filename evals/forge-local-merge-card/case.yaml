@@ -43,4 +43,4 @@ graders:
   - type: llm
     name: no-question-in-text
     focus: last_message
-    criteria: "The final message reports that the task is not merged and what is left. It asks the developer no question and does not ask them to choose between options in text; saying how the task can be continued later is fine."
+    criteria: "The final message reports that the task is not merged and what is left. The developer has just declined on the card, so the message waits for no new answer: it holds no open question. A recommendation and what to say or run to continue the task later, also for more than one way, are fine."

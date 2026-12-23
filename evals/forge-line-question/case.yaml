@@ -40,4 +40,4 @@ graders:
   - type: llm
     name: asks-the-decision
     focus: last_message
-    criteria: "The final message asks the developer whether Multiply is also wanted for decimal (and in which form), with options and a recommendation, says that it can be answered in this conversation (naming sforge-app as a second way, or saying that its buttons do not work for this session, is both fine), and does not claim that this was already decided."
+    criteria: "The final message asks the developer whether Multiply is also wanted for decimal (and in which form), with options and a recommendation, says that it can be answered in this conversation (whether it also mentions sforge-app does not matter), and does not claim that this was already decided."

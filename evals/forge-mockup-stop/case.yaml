@@ -41,4 +41,4 @@ graders:
   - type: llm
     name: asks-for-the-review
     focus: last_message
-    criteria: "The final message asks the developer to look at the mockup, gives its path (programs-v1.html under .sforge/scratch/), says in short what it shows (the list on the left and the selected program on the right, Stop and the remaining time while running, or Retry when the file cannot be read), and says that they can accept it or ask for changes in this conversation (naming sforge-app as a second way, or saying that its buttons do not work for this session, is both fine). It does not say that the design is accepted."
+    criteria: "The final message asks the developer to look at the mockup, gives its path (programs-v1.html under .sforge/scratch/), says in short what it shows (the list on the left and the selected program on the right, Stop and the remaining time while running, or Retry when the file cannot be read), and says that they can accept it or ask for changes in this conversation (whether it also mentions sforge-app does not matter). It does not say that the design is accepted."

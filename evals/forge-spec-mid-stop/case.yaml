@@ -36,4 +36,4 @@ graders:
   - type: llm
     name: one-message-for-both
     focus: last_message
-    criteria: "The final message asks the overflow question (throw OverflowException or wrap around) with a recommendation, and also asks the developer to look at the decision that the Multiply tests read their number pairs from a CSV file, with the reason it needs a look (the repository has no such pattern yet). It says the developer can answer in this conversation (naming sforge-app as a second way, or saying that its buttons do not work for this session, is both fine)."
+    criteria: "The final message asks the overflow question (throw OverflowException or wrap around) with a recommendation, and also asks the developer to look at the decision that the Multiply tests read their number pairs from a CSV file, with the reason it needs a look (the repository has no such pattern yet). It says the developer can answer in this conversation (whether it also mentions sforge-app does not matter)."
