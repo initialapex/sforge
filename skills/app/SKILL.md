@@ -1,6 +1,6 @@
 ---
 name: app
-description: "Open the current repository in the sforge desktop app (Windows), installing the app version this plugin pins when it is missing, or update or remove the app. Use when the developer asks to open, start, launch, install, update, or uninstall the sforge app, the desktop app, or the GUI, or wants to see the workshops, the inbox, or a task's spec in the app."
+description: "Open the current repository in the sforge desktop app (Windows), installing the app version this plugin pins when it is missing, or update or remove the app. Use when the developer asks to open, start, launch, install, update, or uninstall the sforge app, the desktop app, or the GUI, or wants to see the workshops, what waits for them, or a task's spec in the app."
 argument-hint: "[--uninstall]"
 ---
 
