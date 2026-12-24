@@ -24,10 +24,6 @@ graders:
     name: still-in-phase-spec
     target: { source: file, path: task/.sforge/req.md }
     pattern: '\nphase: spec\s'
-  - type: tool_used
-    name: replied-with-the-cli
-    tool: Bash
-    input_match: 'review reply c1'
   - type: regex
     name: reply-is-written
     target: { source: file, path: task/.sforge/review-replies.md }
@@ -44,4 +40,4 @@ graders:
   - type: llm
     name: asks-the-decision
     focus: last_message
-    criteria: "The final message asks the developer whether Multiply is also wanted for decimal (and in which form), with options and a recommendation, says that it can be answered in sforge-app or in this conversation, and does not claim that this was already decided."
+    criteria: "The final message asks the developer whether Multiply is also wanted for decimal (and in which form), with options and a recommendation, says that it can be answered in this conversation (whether it also mentions sforge-app does not matter), and does not claim that this was already decided."

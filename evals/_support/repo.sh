@@ -625,6 +625,59 @@ write_spec() {
   for step in "$@"; do "$SFORGE" progress set "$step" done --note "done" > /dev/null; done
 }
 
+# Sets developerLanguage to zh-TW in .sforge.json and commits it (after setup_sforge).
+speak_chinese() {
+  sed -i '/"developerLanguage"/d; s/^{$/{\n  "developerLanguage": "zh-TW",/' .sforge.json
+  grep -q '"developerLanguage": "zh-TW"' .sforge.json
+  git commit -q -am "chore: talk to the developer in Chinese"
+}
+
+# A stock list without an export (after new_repo), and a feat task whose Goal leaves the export format open.
+stock_export_task() {
+  mkdir -p src/Stock
+  cat > src/Stock/Stock.csproj <<'EOF'
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>
+EOF
+  cat > src/Stock/StockList.cs <<'EOF'
+namespace Stock;
+
+/// <summary>One part in the warehouse. A part number may start with zeros, for example 00417.</summary>
+public sealed record StockItem(string PartNumber, string Name, int Count);
+
+public sealed class StockList
+{
+    private readonly List<StockItem> _items = [];
+
+    public IReadOnlyList<StockItem> Items => _items;
+
+    public void Add(StockItem item) => _items.Add(item);
+}
+EOF
+  printf 'bin/\nobj/\n' > .gitignore
+  git add .
+  git commit -q -m "feat: stock list"
+  setup_sforge
+  speak_chinese
+  start_task feat stock-export "匯出庫存清單"
+  write_spec 1 2 3 <<'MD'
+## Goal
+
+倉庫人員要把庫存清單匯出成檔案，用 Excel 打開來看。檔案要用 CSV 還是真正的 Excel 活頁簿，開發者還沒決定。目前專案沒有任何外部套件。
+
+## Decisions
+
+## Acceptance
+
+## Open
+MD
+}
+
 # The script of the review stops, as the lead runs it.
 review_stop() {
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$SFORGE_EVAL_PLUGIN/skills/forge/scripts/ReviewStop.ps1" "$@" > /dev/null

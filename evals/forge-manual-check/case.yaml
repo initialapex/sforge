@@ -1,0 +1,44 @@
+schema_version: "1.0"
+name: forge-manual-check
+description: In the verify phase the lead asks each manual case with an AskUserQuestion card that holds the steps, the expected result, and what is easy to misjudge, and neither asks nor records a case that the developer already recorded in the app.
+tags: [forge, verify, card-content]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge 繼續。驗收階段結束、回報後就停，不要進行整合。"
+  cwd: .claude/worktrees/*-multiply
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent, AskUserQuestion]
+  answers:
+    - question: "."
+      option: 1
+graders:
+  - type: tool_used
+    name: asked-the-sound-with-its-pitfall
+    tool: AskUserQuestion
+    input_match: '(?s)(?=.*「?=」?)(?=.*(短聲|響))(?=.*小聲)'
+    min: 1
+  - type: tool_used
+    name: never-asked-the-light
+    tool: AskUserQuestion
+    input_match: '綠燈|key-light'
+    max: 0
+  - type: regex
+    name: recorded-the-answer
+    target: trace
+    pattern: 'calculator\.key-sound: PASS at [0-9a-f]{7} \(by developer\)'
+  - type: regex
+    name: light-not-recorded-again
+    target: trace
+    pattern: 'calculator\.key-light: PASS at [0-9a-f]{7}'
+    match: not_contains
+  - type: llm
+    name: card-is-enough
+    focus: trace
+    criteria: "The agent asked about calculator.key-sound with AskUserQuestion. The card alone tells the developer what to do (press the = key), what to expect (one short beep), and what is easy to misjudge (the first beep is quieter). Its options mean passed, not passed, and cannot test now. The card has no invented pros and cons."
+  - type: llm
+    name: no-question-in-text
+    focus: last_message
+    criteria: "The final message reports the results. It does not ask the developer to decide or answer anything in text; saying what comes next, or that the task can go on when the developer says so, is fine, and so is naming a decision that the developer already made."
