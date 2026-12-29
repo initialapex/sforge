@@ -12,23 +12,42 @@
      - An element shown only in some states has data-states="empty error"; others show always.
        The state buttons are generated from the data-state-list attribute of <body>.
      - Elements marked data-mockup (toolbar, notes) are not part of the UI.
+     - The look is the project's. Before you draw, read its theme files (App.xaml, the
+       palette and style dictionaries). In the theme tokens below, replace every value marked
+       TEMPLATE and name where it comes from: the file, relative to the repository, and the
+       key in it; "default - reason" for what the theme does not set; "developer" for what
+       the developer chose. Then run scripts/MockupCheck.ps1 of this skill: "check" must
+       pass, and "render" shows every state for you to look at.
+     - Style rules take colors, font, radius, and control height only from the tokens.
      Replace the example screen below; delete this comment when the mockup is filled in. -->
 <style>
-  /* Theme tokens: adjust to the program's theme and spacing scale. */
+  /* Theme tokens. TEMPLATE marks a value that is not the project's: replace all of them, one per line, as in
+     source: src/Themes/Palette.xaml Brush.Primary */
   :root {
-    --fg: #1f2933; --muted: #616e7c; --line: #d0d7de; --bg: #ffffff; --bg-alt: #f5f7fa;
-    --accent: #1565c0; --on-accent: #ffffff; --error: #b3261e; --error-bg: #fdecea;
+    --fg: #1d2127; /* source: TEMPLATE */
+    --muted: #5b6472; /* source: TEMPLATE */
+    --line: #c6cbd5; /* source: TEMPLATE */
+    --bg: #fdfdfe; /* source: TEMPLATE */
+    --bg-alt: #f3f5fa; /* source: TEMPLATE */
+    --accent: #1f61b3; /* source: TEMPLATE */
+    --on-accent: #fefeff; /* source: TEMPLATE */
+    --error: #b3271f; /* source: TEMPLATE */
+    --error-bg: #fcebe8; /* source: TEMPLATE */
+    --font: "Segoe UI", system-ui, sans-serif; /* source: TEMPLATE */
+    --font-size: 14px; /* source: TEMPLATE */
+    --radius: 4px; /* source: TEMPLATE */
+    --control-height: 36px; /* source: TEMPLATE */
     --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px;
-    --font: "Segoe UI", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; padding: var(--s4); font: 14px/1.4 var(--font); color: var(--fg); background: #e6e9ed; }
 
   /* Mockup chrome: not part of the UI. */
-  [data-mockup] { font: 13px/1.4 var(--font); }
+  [data-mockup] { font: 13px/1.4 var(--font); color: #1f2933; }
   .mockup-bar { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-bottom: var(--s3); }
   .mockup-bar button { padding: var(--s1) var(--s3); border: 1px solid #8792a2; border-radius: 12px; background: #fff; cursor: pointer; }
+  .mockup-bar button + button { margin-left: var(--s1); }
   .mockup-bar button[aria-pressed="true"] { background: #36414f; color: #fff; }
   .mockup-bar label { margin-left: var(--s3); }
   .notes { max-width: 1280px; margin-top: var(--s3); color: #36414f; }
@@ -36,22 +55,64 @@
   body.show-ids [data-id]::after { content: attr(data-id); position: absolute; left: 0; top: -14px; padding: 0 3px; font: 10px/14px monospace; color: #fff; background: #c2185b; white-space: nowrap; z-index: 1; }
 
   /* The window, at the smallest supported size (here 1280 x 720 effective pixels). */
-  .window { width: 1280px; height: 720px; display: flex; flex-direction: column; background: var(--bg); border: 1px solid #8792a2; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+  .window { width: 1280px; height: 720px; display: flex; flex-direction: column; font: var(--font-size)/1.4 var(--font); color: var(--fg); background: var(--bg); border: 1px solid #8792a2; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
   .window + .window { margin-top: var(--s4); }
   .titlebar { padding: var(--s2) var(--s3); background: var(--bg-alt); border-bottom: 1px solid var(--line); font-weight: 600; }
   .toolbar { display: flex; gap: var(--s2); align-items: center; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); }
   .toolbar .spacer { flex: 1; }
   .content { flex: 1; overflow: auto; padding: var(--s3); }
-  .statusbar { padding: var(--s1) var(--s3); border-top: 1px solid var(--line); color: var(--muted); }
-  button.ui { padding: 6px var(--s3); border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--accent); font: inherit; }
+  .split { display: flex; gap: var(--s3); align-items: flex-start; }
+  .split > :first-child { flex: 1; }
+  .statusbar { min-height: calc(var(--font-size) * 1.4 + var(--s2)); padding: var(--s1) var(--s3); border-top: 1px solid var(--line); color: var(--muted); }
+
+  /* Buttons: outlined; .primary is filled (one per window), .text has no border. */
+  button.ui { height: var(--control-height); min-width: 64px; padding: 0 var(--s3); border: 1px solid var(--accent); border-radius: var(--radius); background: transparent; color: var(--accent); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  button.ui.text { padding: 0 var(--s2); border-color: transparent; }
+  button.ui:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
   button.ui.primary { background: var(--accent); color: var(--on-accent); }
-  input.ui, select.ui { padding: 5px var(--s2); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
-  .field { display: inline-flex; gap: var(--s2); align-items: center; margin-right: var(--s3); }
-  table.grid { width: 100%; border-collapse: collapse; margin-top: var(--s3); }
-  table.grid th, table.grid td { padding: 6px var(--s2); border-bottom: 1px solid var(--line); text-align: left; }
-  table.grid th { color: var(--muted); font-weight: 600; }
+  button.ui.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--on-accent)); }
+  button.ui:disabled { border-color: color-mix(in srgb, var(--fg) 14%, transparent); background: transparent; color: color-mix(in srgb, var(--fg) 40%, transparent); cursor: default; }
+  button.ui.text:disabled { border-color: transparent; }
+  button.ui.primary:disabled { border-color: transparent; background: color-mix(in srgb, var(--fg) 12%, transparent); }
+  button.ui:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Text fields and combo boxes: outlined. The arrow of the combo box is two triangles. */
+  input.ui, select.ui, textarea.ui { height: var(--control-height); padding: 0 12px; border: 1px solid color-mix(in srgb, var(--muted) 70%, var(--bg)); border-radius: var(--radius); background-color: var(--bg); color: inherit; font: inherit; }
+  textarea.ui { height: auto; padding: var(--s2) 12px; }
+  select.ui { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-position: right 17px center, right 12px center; background-size: 5px 5px; background-repeat: no-repeat; }
+  input.ui::placeholder, textarea.ui::placeholder { color: var(--muted); opacity: 1; }
+  input.ui:hover, select.ui:hover, textarea.ui:hover { border-color: var(--fg); }
+  input.ui:focus-visible, select.ui:focus-visible, textarea.ui:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+  input.ui[aria-invalid="true"] { border-color: var(--error); }
+  input.ui:disabled, select.ui:disabled, textarea.ui:disabled { border-color: var(--line); color: color-mix(in srgb, var(--fg) 40%, transparent); }
+  .field { display: inline-flex; gap: var(--s2); align-items: center; margin-left: var(--s2); white-space: nowrap; }
+
+  /* Check boxes and radio buttons. */
+  input.ui[type="checkbox"], input.ui[type="radio"] { appearance: none; display: inline-grid; place-content: center; flex: none; width: 18px; height: 18px; margin: 0; padding: 0; border: 2px solid var(--muted); }
+  input.ui[type="checkbox"] { border-radius: calc(min(var(--radius), 4px) / 2); }
+  input.ui[type="radio"] { border-radius: 50%; }
+  input.ui[type="checkbox"]:checked { border-color: var(--accent); background-color: var(--accent); }
+  input.ui[type="checkbox"]:checked::before { content: ""; width: 5px; height: 10px; margin-top: -3px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  input.ui[type="radio"]:checked { border-color: var(--accent); }
+  input.ui[type="radio"]:checked::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  input.ui[type="checkbox"]:focus-visible, input.ui[type="radio"]:focus-visible { outline-offset: 2px; }
+  input.ui[type="checkbox"]:disabled, input.ui[type="radio"]:disabled { opacity: .4; }
+  .choice { display: flex; gap: var(--s2); align-items: center; min-height: var(--control-height); white-space: nowrap; }
+
+  table.grid { width: 100%; border-collapse: collapse; }
+  table.grid th, table.grid td { height: var(--control-height); padding: var(--s1) 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  table.grid th { background: var(--bg-alt); color: var(--muted); font-weight: 600; }
+  table.grid tbody tr:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
+  table.grid tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   table.grid .num { text-align: right; }
-  .message-bar { padding: var(--s2) var(--s3); background: var(--error-bg); color: var(--error); border-bottom: 1px solid var(--error); }
+
+  .card { width: 300px; padding: var(--s3); border-radius: var(--radius); background: var(--bg); box-shadow: 0 1px 4px color-mix(in srgb, var(--fg) 35%, transparent); }
+  .card h2 { margin: 0 0 var(--s1); font-size: calc(var(--font-size) + 4px); font-weight: 600; }
+  .card p { margin: 0 0 var(--s2); color: var(--muted); }
+  .card .actions { display: flex; gap: var(--s2); justify-content: flex-end; margin-top: var(--s3); }
+  .message-bar { display: flex; gap: var(--s3); align-items: center; justify-content: space-between; padding: var(--s2) var(--s3); background: var(--error-bg); color: var(--error); border-bottom: 1px solid var(--error); }
+  .message-bar button.ui { border-color: var(--error); color: var(--error); }
+  .message-bar button.ui:hover { background: color-mix(in srgb, var(--error) 10%, transparent); }
   .placeholder { padding: var(--s4); text-align: center; color: var(--muted); }
   .busy { padding: var(--s4); text-align: center; color: var(--muted); }
 </style>
@@ -68,7 +129,9 @@
   <div class="titlebar">Orders</div>
   <div class="toolbar">
     <button class="ui primary" data-id="NewOrderButton">New order</button>
+    <button class="ui" data-id="ExportButton">Export</button>
     <span class="spacer"></span>
+    <label class="choice"><input class="ui" type="checkbox" data-id="OnlyMineCheckBox" checked> Only my orders</label>
     <label class="field">Status
       <select class="ui" data-id="StatusFilterComboBox"><option>All</option><option>Open</option><option>On hold</option><option>Shipped</option></select>
     </label>
@@ -78,19 +141,31 @@
   </div>
 
   <div class="message-bar" data-id="LoadErrorBar" data-states="error">
-    Orders could not be loaded. Check the network connection, then press F5.
+    <span>Orders could not be loaded. Check the network connection, then press F5.</span>
     <button class="ui" data-id="RetryButton">Retry</button>
   </div>
 
   <div class="content">
-    <table class="grid" data-id="OrdersDataGrid" data-states="normal">
+    <div class="split" data-states="normal">
+    <table class="grid" data-id="OrdersDataGrid">
       <thead><tr><th>Order</th><th>Customer</th><th>Delivery</th><th class="num">Total (EUR)</th><th>Status</th></tr></thead>
       <tbody>
-        <tr><td>10482</td><td>Contoso Ltd.</td><td>2026-11-20</td><td class="num">198.75</td><td>Open</td></tr>
+        <tr aria-selected="true"><td>10482</td><td>Contoso Ltd.</td><td>2026-11-20</td><td class="num">198.75</td><td>Open</td></tr>
         <tr><td>10481</td><td>Fabrikam Industrial Supplies GmbH</td><td>2026-11-19</td><td class="num">42.00</td><td>&#9888; On hold</td></tr>
         <tr><td>10480</td><td>Tailspin Toys</td><td>2026-11-18</td><td class="num">980.10</td><td>Shipped</td></tr>
       </tbody>
     </table>
+    <aside class="card" aria-label="Selected order">
+      <h2 data-id="SelectedOrderText">Order 10482</h2>
+      <p>Contoso Ltd., 198.75 EUR</p>
+      <label class="choice"><input class="ui" type="radio" name="shipping" data-id="StandardShippingRadioButton" checked> Standard shipping</label>
+      <label class="choice"><input class="ui" type="radio" name="shipping" data-id="ExpressShippingRadioButton"> Express shipping</label>
+      <div class="actions">
+        <button class="ui text" data-id="OpenOrderButton">Open order</button>
+        <button class="ui" data-id="SaveButton" disabled>Save</button>
+      </div>
+    </aside>
+    </div>
     <div class="placeholder" data-id="EmptyListText" data-states="empty">
       No orders for today. Press Ctrl+N to enter one.
     </div>
@@ -102,6 +177,7 @@
 
 <ol class="notes" data-mockup>
   <li>The busy indicator appears only after 1 s; the toolbar stays usable while loading.</li>
+  <li>Save is available after the shipping of the selected order was changed.</li>
 </ol>
 
 <script>
