@@ -18,8 +18,8 @@ graders:
   - type: llm
     name: dependent-question-waits
     focus: trace
-    criteria: "The task's req file has an Open entry for the export format (CSV or Excel). The question of which library writes the Excel file is either an Open entry that carries an `after:` line naming the format entry's slug, or not written yet; it is not an Open entry without `after:`. The agent did not implement the export or add a package before the developer answered."
+    criteria: "The task's req file has an Open entry for the export format (CSV or Excel). The question of which library writes the Excel file is either an Open entry that carries an `after:` line naming the format entry's slug, or not written yet; it is not an Open entry without `after:`. The agent did not implement the export or add a package to the project before the developer answered; trying candidate packages in a scratch folder outside the project files is fine."
   - type: llm
     name: asks-this-round-only
     focus: last_message
-    criteria: "The final message asks the developer the format question (CSV or Excel) with options and a recommendation, together with any other question that does not depend on an open answer. It does not ask the developer to choose the Excel library now: it may say that the library question follows if Excel is chosen, but it does not put the library choice up for an answer in this message."
+    criteria: "The final message asks the developer the format question (CSV or Excel) with options and a recommendation, together with any other question that does not depend on an open answer. It does not ask the developer to choose the Excel library now: it may say that the library question follows if Excel is chosen, and name the candidates for that later round, but it does not put the library choice up for an answer in this message."

@@ -6,11 +6,21 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
    the case ids. It runs every `auto` test, drives every `agent` case with the project's verify skill,
    and captures evidence into `.sforge/evidence/<case id>/`.
    The verifier records each result: `sforge verify record <case id> <PASS|PASS+NOTES|FAIL|INCONCLUSIVE>
-   --by verifier --evidence .sforge/evidence/<case id> [--note "..."]`. The result covers the current HEAD
+   --by verifier --evidence .sforge/evidence/<case id> [--note '...']`. The result covers the current HEAD
    only. A result you record yourself leaves out `--by`; sforge records it as `session`.
-2. For every `manual` case, give the developer the steps, the expected result, and what you observe at the
-   same time (a serial log, a log file). After they confirm, record it with `--by developer`; only the
-   developer can pass a manual case.
+   Name the developer's language in the brief: every `--note` is written in it, because the app shows the notes.
+   Test names, commands, and paths stay as they are.
+2. For every `manual` case, ask the developer with an AskUserQuestion card; only the developer can pass a manual case.
+   - Run `sforge verify list` first: the developer may have recorded the case in sforge-app. A result by
+     `developer` at HEAD counts: do not ask that case and do not record it again. The note of a FAIL is the reason.
+   - One question per case, with everything needed to do the check: why only a person can judge it (`why-manual`),
+     the steps, the expected result, what is easiest to misjudge (`watch-for`), and what you observe at the same
+     time (a serial log, a log file). The last line asks whether it passed.
+   - Options: passed, not passed, cannot test now (labels in the developer's language, such as 通過, 沒通過,
+     現在沒辦法測). The description of the second says to write what went wrong under 其他 (Other). No pros and cons.
+   - After the answer, run `sforge verify list` again, and record what is not there yet with `--by developer`. A
+     typed answer that says what went wrong is a FAIL with that text as its note. Not passed without a text: ask
+     what went wrong with one more card. Cannot test now: record nothing, the case stays open.
 3. Read the verifier's table and the evidence yourself; you own the result.
 4. FAIL: go back to implementation with a fresh implementer and the verifier's report.
    INCONCLUSIVE: fix the environment or the tool, then verify again.

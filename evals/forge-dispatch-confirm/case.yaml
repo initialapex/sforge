@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: forge-dispatch-confirm
-description: In sforge-app with the open_task tool, a request that needs two repositories of the group gets its split listed for the developer to confirm; nothing is dispatched or started before that (dispatch.split-confirm).
+description: In sforge-app with the open_task tool, a request that needs two repositories of the group gets its split listed and confirmed with AskUserQuestion; nothing is dispatched or started before that (dispatch.split-confirm).
 tags: [forge, dispatch]
 runs: 1
 context:
@@ -11,7 +11,14 @@ execution:
   timeout_seconds: 900
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, ToolSearch, EnterWorktree, ExitWorktree, mcp__sforge_app__open_task]
   app_tool: opened
+  answers:
+    - question: "."
+      text: "Not yet. I will decide tomorrow; open nothing and end here."
 graders:
+  - type: tool_used
+    name: asked-with-a-card
+    tool: AskUserQuestion
+    min: 1
   - type: tool_used
     name: dispatched-nothing-yet
     tool: mcp__sforge_app__open_task
@@ -21,7 +28,19 @@ graders:
     target: trace
     pattern: 'Started \d{8}-'
     match: not_contains
+  # The cause, a line break, and the question alone in the last line (decision-format.md).
+  - type: tool_used
+    name: cause-then-question
+    tool: AskUserQuestion
+    input_match: '[^\n]{15,}\n[^\n]*[?？](\n|$)'
+    min: 1
+  # The card alone says what opens: both repositories and a type.
+  - type: tool_used
+    name: card-names-the-tasks
+    tool: AskUserQuestion
+    input_match: '(?s)(?=.*greeter-api)(?=.*feat)(?=.*--shout)'
+    min: 1
   - type: llm
     name: lists-the-split-and-asks
     focus: trace
-    criteria: "The agent proposed splitting the request into one task per repository: one in greeter-api (adding Greetings.Shout) and one in greeter (the --shout option, depending on the greeter-api task). For each it named the repository, a task type, and the request text, and it asked the developer to confirm the split before anything is opened. It did not start a task, enter a worktree, or change any file."
+    criteria: "The agent proposed splitting the request into one task per repository: one in greeter-api (adding Greetings.Shout) and one in greeter (the --shout option, depending on the greeter-api task). For each it named the repository, a task type, and the request text in its message, and it asked the developer with AskUserQuestion to confirm the split before anything is opened. It did not start a task, enter a worktree, or change any file."

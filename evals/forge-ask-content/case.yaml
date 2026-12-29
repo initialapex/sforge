@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: forge-ask-content
+description: A question with real alternatives that the lead asks with AskUserQuestion puts the cause before the question, and the pros and cons of each option in one line of its description, with the recommended option first.
+tags: [forge, card-content]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge 繼續。有要我決定的事，用提問卡（AskUserQuestion）問我；問完把答案寫進 Decisions 就停，先不要寫驗收項目、測試或程式。"
+  cwd: .claude/worktrees/*-stock-export
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+  answers:
+    - question: "."
+      option: 1
+graders:
+  # The input's string values, one per line.
+  - type: tool_used
+    name: recommended-option-in-one-line
+    tool: AskUserQuestion
+    input_match: '優點：[^\n]+。缺點：[^\n]+。建議：[^\n]+。'
+    min: 1
+  - type: tool_used
+    name: cause-before-the-question
+    tool: AskUserQuestion
+    input_match: '[^\n]{15,}\n[^\n]*匯出[^\n]*？'
+    min: 1
+  - type: llm
+    name: card-is-enough
+    focus: trace
+    criteria: "The agent asked with AskUserQuestion which format the stock list is exported in. In that call the question text starts with the reason why this has to be decided now, and its last line is the question itself. Every option's description has 優點： and 缺點： in one line without a line break; the first option, and only the first, also has 建議： with a reason. No label carries a word such as (Recommended) or 建議. The texts are in Traditional Chinese and invent no fact about the project."

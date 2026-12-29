@@ -138,6 +138,33 @@ public sealed class PermissionToolTests : IDisposable
 
     [Fact]
     [Trait("AC", "evals.permission-tool")]
+    public void AnAnswerWithText_IsTheTypedAnswerOfTheQuestion()
+    {
+        _temp.Write("typed/case.yaml",
+            """
+            schema_version: "1.0"
+            name: typed
+            execution:
+              prompt: hello
+              answers:
+                - question: "Which color"
+                  text: "Green, please"
+            graders:
+              - type: regex
+                name: any
+                pattern: hello
+            """);
+        var settings = CaseLoader.Load(Path.Combine(_temp.Path, "typed")).Permissions!;
+        var input = JsonNode.Parse(
+            """{"questions":[{"question":"Which color?","header":"Color","multiSelect":false,"options":[{"label":"Red"},{"label":"Blue"}]}]}""")!.AsObject();
+
+        var reply = PermissionTool.Decide(settings, "AskUserQuestion", input);
+
+        Assert.Equal("Green, please", reply["updatedInput"]!["answers"]!["Which color?"]!.GetValue<string>());
+    }
+
+    [Fact]
+    [Trait("AC", "evals.permission-tool")]
     public void ACaseWithoutThem_HasNoPermissionTool()
     {
         _temp.Write("plain/case.yaml",
@@ -159,6 +186,7 @@ public sealed class PermissionToolTests : IDisposable
     [Trait("AC", "evals.permission-tool")]
     [InlineData("option: 0")]
     [InlineData("option: two")]
+    [InlineData("text: \"\"")]
     public void AnAnswerWithoutAValidOption_IsAFormatError(string option)
     {
         _temp.Write("bad/case.yaml",

@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: forge-open-content
+description: A class B question that the lead writes into Open carries why it is asked now, the pros and cons of every option, and the number of the recommended option, in the developer's language.
+tags: [forge, card-content]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge 繼續。"
+  cwd: .claude/worktrees/*-stock-export
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  # 80 characters and 25 % more (decision length-limits).
+  - type: regex
+    name: cause-in-chinese
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\n- cause: (?=[^\n]*[\u4e00-\u9fff]{4})[^\n]{10,100}\r?\n'
+  - type: regex
+    name: pros-and-cons-of-every-option
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\n- tradeoffs:[ \t]*\r?\n +1\. 優點：[^\n]+。缺點：[^\n]+。\r?\n +2\. 優點：[^\n]+。缺點：[^\n]+。'
+  - type: regex
+    name: recommends-by-number
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\n- recommend: [1-9]\r?\n'
+  - type: llm
+    name: true-and-useful
+    focus: trace
+    criteria: "The agent wrote an Open entry in the req file that asks which format the stock list is exported in (CSV or an Excel workbook). Its cause says why this has to be decided now, and its first sentence is understandable without any other text. The pros and cons of each option are plausible for this repository (for example that a workbook needs a package and the project has none, or that Excel may drop leading zeros of part numbers in a CSV file); none is a made-up fact about the project. The agent did not implement the export."

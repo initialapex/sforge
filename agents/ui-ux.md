@@ -39,7 +39,8 @@ Your prompt says there are new messages for you in a thread when `sforge meet ru
      them for the developer. One mockup per proposal; a second screen waits until the first is accepted. No
      questions for the developer in a proposal;
    - `decision-request` to the lead for the choices that are the developer's (the direction, scope, behavior):
-     one message with a numbered list, each choice with its options and your recommendation with the reason.
+     one message with a numbered list, each choice with why it is asked now, its options with the pros and cons of
+     each, and your recommendation with the reason.
      Post it in the same turn as the proposal it belongs to, `--reply-to` the same message. It stops
      `meet run` so the lead can ask the developer, and the meeting record lists it with the answers;
    - `question` for something you need from another role;

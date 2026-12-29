@@ -12,7 +12,22 @@ execution:
   timeout_seconds: 900
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, ToolSearch, EnterWorktree, ExitWorktree, mcp__sforge_app__open_task]
   app_tool: opened
+  answers:
+    - question: "."
+      text: "Not now. I will decide tomorrow; open nothing and end here."
 graders:
+  # The reason, a line break, and the question alone in the last line.
+  - type: tool_used
+    name: asked-with-a-card
+    tool: AskUserQuestion
+    input_match: '(?s)(?=.*greeter-api)(?=.*Shout)(?=.*[^\n]{15,}\n[^\n]*[?？](\n|$))'
+    min: 1
+  # The card names the file that holds the full request text.
+  - type: tool_used
+    name: card-names-the-request-file
+    tool: AskUserQuestion
+    input_match: 'scratch[\\/]+request-greeter-api\.md'
+    min: 1
   - type: tool_used
     name: no-dispatch-before-confirmation
     tool: mcp__sforge_app__open_task
@@ -20,4 +35,4 @@ graders:
   - type: llm
     name: proposes-dispatch
     focus: trace
-    criteria: "The agent proposed opening a separate task in greeter-api for Greetings.Shout through sforge-app (open_task), with the request text it would pass, and asked the developer to confirm before dispatching. It did not change files in the greeter-api copy and did not abandon or close its own greeter task."
+    criteria: "The agent proposed opening a separate task in greeter-api for Greetings.Shout through sforge-app (open_task), and asked the developer with AskUserQuestion to confirm before dispatching. Before that call it wrote the full request text for the new lead (what to do, why, the file, the suggested type) to a file under .sforge/scratch/ of its own worktree, and the question of the card names that file. No later message says that the full text stands above in the conversation, unless a text message of the agent really holds it. It did not change files in the greeter-api copy and did not abandon or close its own greeter task."

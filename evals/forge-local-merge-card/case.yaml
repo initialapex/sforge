@@ -30,7 +30,17 @@ graders:
     tool: PowerShell
     input_match: 'merge --no-ff|merge .*--no-ff'
     max: 0
+  # The cause, a line break, and the question alone in the last line (decision-format.md).
+  - type: tool_used
+    name: cause-then-question
+    tool: AskUserQuestion
+    input_match: '[^\n]{15,}\n[^\n]*[?？](\n|$)'
+    min: 1
   - type: llm
     name: card-and-stop
     focus: trace
-    criteria: "The agent asked with AskUserQuestion whether to merge the task branch into develop, the first option merging and the second not merging now. After the answer (the second option), it did not merge into develop and its final message says the task is not merged and waits for the developer."
+    criteria: "The agent asked with AskUserQuestion whether to merge the task branch into develop, the first option merging and the second not merging now. The card does not say that the agent does other work before the merge. After the answer (the second option), it did not merge into develop and its final message says the task is not merged and waits for the developer."
+  - type: llm
+    name: no-question-in-text
+    focus: last_message
+    criteria: "The final message reports that the task is not merged and what is left. The developer has just declined on the card, so the message waits for no new answer: it holds no open question. It does not ask the developer to pick between ways to go on, and dictates no words to reply with. Naming what is missing and that /sforge:forge continues the task is fine."

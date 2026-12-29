@@ -15,7 +15,7 @@
    - not on its target branch: the commit needs a branch in the submodule other than the target. Use the
      submodule's current branch when its tip is the commit; otherwise the task branch's name: reuse it when it
      already points at the commit, create it when it does not exist (`git -C <path> branch <task branch> <commit>`),
-     and when it points elsewhere, ask the developer. Push that branch to the submodule's remote (class C). Reuse
+     and when it points elsewhere, ask the developer with AskUserQuestion. Push that branch to the submodule's remote (class C). Reuse
      an open or merged PR or MR from that branch (`gh pr list --head <branch> --state all --json url,state`,
      `glab mr list --source-branch <branch> --all`); a closed one does not count. Otherwise open one by the
      submodule's `platform`, against `target`:
@@ -54,9 +54,13 @@
      glab finds the self-hosted server from the remote. Run `glab` when it is on PATH, otherwise
      `tools/glab.exe` in the plugin folder (the offline package ships it); neither: tell the developer and stop.
    - `none`: the merge is local and class A. Ask with one AskUserQuestion call: header `Merge`, a question
-     that names the task branch and `<base>`, option 1 merging it into `<base>`, option 2 not now (labels in the
+     whose first line says why you ask and whose last line names the task branch and `<base>`
+     ([decision-format.md](../reference/decision-format.md); no pros and cons), option 1 merging it into `<base>`, option 2 not now (labels in the
      developer's language). On option 1, merge with `--no-ff`; the body goes into the merge commit message. On
-     option 2, merge nothing and stop.
+     option 2, merge nothing and stop. A gap that speaks against the merge belongs on the card,
+     before the question and as a fact: the card merges what is there now, so it promises no work before the merge.
+     The report after it only says that the task waits and that `/sforge:forge` in this workshop goes on with it; it
+     offers no choice and names no words to reply with.
    Title: `type(scope): subject` (the `writing` skill says how to word the title and each section). Body, in
    this order, leaving out empty sections:
    - `## Why`: the problem and the developer's decisions with their reasons.
@@ -70,10 +74,18 @@
    on the platform's page; you never merge (class A).
    - Header exactly `PR` (GitHub) or `MR` (GitLab), and the PR or MR link in the question: the sforge app
      finds the card by both, shows the link, and answers the card when it sees the merge.
+   - The question starts with a line that says why you ask (the checks passed, only the developer merges). The link
+     stands in its last line, with the question itself. No pros, cons, or recommendation
+     ([decision-format.md](../reference/decision-format.md)).
    - Option 1 means merged, close the task; option 2 means more changes (labels in the developer's language,
-     such as 已合併，結案 and 要再改).
+     such as 已合併，結案 and 要再改). The description of option 2 says that the change can be typed under 其他
+     (Other) and sent in one go.
    - On option 1, read the state (`gh pr view <url> --json state`, `glab mr view <iid> --output json`): merged,
-     run phase `close`; not merged, say so and ask the card again. On option 2, ask in text what to change.
+     run phase `close`; not merged, say so and ask the card again.
+   - An answer that is neither label is the change request itself: start on it, and do not ask again what to change.
+   - On option 2 without a text, ask what to change with one more AskUserQuestion card, never in text: option 1
+     handles the comments on the PR or MR, option 2 fixes the failing CI checks, and anything else is typed under
+     其他 (Other).
 7. When the developer asks you to handle review comments or CI failures: judge each on its merits, fix or
    answer it, verify again, and push. Do not merge.
 

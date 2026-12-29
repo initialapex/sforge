@@ -9,6 +9,7 @@ public sealed class ReviewStopTests
 {
     private const string V2 = ".sforge/scratch/programs-v2.html";
     private const string V3 = ".sforge/scratch/settings-v3.html";
+    private const string Summary = "要解決什麼：卡片上就能做決定";
 
     [Fact]
     [Trait("AC", "review-stop.mockup")]
@@ -39,7 +40,7 @@ public sealed class ReviewStopTests
         using var task = new TaskFolder();
         task.Mockup(V2);
 
-        task.Ok("mockup", "-Ref", V2.Replace('/', '\\'));
+        task.Ok("mockup", "-Ref", V2.Replace('/', '\\'), "-Summary", Summary);
 
         Assert.Equal(V2, (string?)Assert.Single(task.Stops())["ref"]);
     }
@@ -54,11 +55,11 @@ public sealed class ReviewStopTests
         task.Ok("mockup", "-Ref", V2, "-Summary", "first");
         var first = task.Stops()[0].ToJsonString();
 
-        task.Ok("mockup", "-Ref", V3);
+        task.Ok("mockup", "-Ref", V3, "-Summary", "second");
 
         Assert.Equal(["mockup-v2", "mockup-v3"], task.StopIds());
         Assert.Equal(first, task.Stops()[0].ToJsonString());
-        Assert.False(task.Stops()[1].ContainsKey("summary"));
+        Assert.Equal("second", (string?)task.Stops()[1]["summary"]);
 
         task.Ok("mockup", "-Ref", V3, "-Summary", "later");
 
@@ -82,7 +83,7 @@ public sealed class ReviewStopTests
         task.WriteAnswers("""{ "stopId": "mockup-v3", "state": "feedback", "sketch": 1 }""");
         var before = File.ReadAllBytes(task.StopsPath);
 
-        var result = task.Run("mockup", "-Ref", reference);
+        var result = task.Run("mockup", "-Ref", reference, "-Summary", Summary);
 
         Assert.Equal(1, result.ExitCode);
         Assert.Contains(reason, result.Output, StringComparison.Ordinal);
@@ -96,7 +97,7 @@ public sealed class ReviewStopTests
         using var task = new TaskFolder();
         File.Delete(Path.Combine(task.Root, ".sforge", "req.md"));
 
-        var result = task.Run("spec-final");
+        var result = task.Run("spec-final", "-Summary", Summary);
 
         Assert.Equal(1, result.ExitCode);
         Assert.Contains("req.md", result.Output, StringComparison.Ordinal);
@@ -110,7 +111,7 @@ public sealed class ReviewStopTests
         using var task = new TaskFolder();
         File.WriteAllText(task.StopsPath, "{ \"stops\": [");
 
-        var result = task.Run("spec-final");
+        var result = task.Run("spec-final", "-Summary", Summary);
 
         Assert.Equal(1, result.ExitCode);
         Assert.Contains("review-stop.json", result.Output, StringComparison.Ordinal);
@@ -123,8 +124,8 @@ public sealed class ReviewStopTests
     {
         using var task = new TaskFolder();
 
-        task.Ok("spec-final");
-        task.Ok("spec-final");
+        task.Ok("spec-final", "-Summary", Summary);
+        task.Ok("spec-final", "-Summary", Summary);
 
         var first = Assert.Single(task.Stops());
         Assert.Equal("spec-final", (string?)first["id"]);
@@ -132,7 +133,7 @@ public sealed class ReviewStopTests
         Assert.Equal(1, (int?)first["round"]);
 
         task.WriteAnswers("""{ "stopId": "spec-final", "state": "reviewed", "round": 1 }""");
-        task.Ok("spec-final");
+        task.Ok("spec-final", "-Summary", Summary);
 
         Assert.Equal([1, 2], task.Stops().Select(s => (int?)s["round"]));
         Assert.True(RequestedAt(task.Stops()[1]) >= RequestedAt(task.Stops()[0]));
@@ -143,12 +144,12 @@ public sealed class ReviewStopTests
     public void SpecFinal_NeverReturnsToAnAnsweredRoundAfterClear()
     {
         using var task = new TaskFolder();
-        task.Ok("spec-final");
+        task.Ok("spec-final", "-Summary", Summary);
         task.WriteAnswers("""{ "stopId": "spec-final", "state": "reviewed", "round": 1 }""");
-        task.Ok("spec-final");
+        task.Ok("spec-final", "-Summary", Summary);
         task.Ok("clear", "-Kind", "spec");
 
-        task.Ok("spec-final");
+        task.Ok("spec-final", "-Summary", Summary);
 
         Assert.Equal(2, (int?)Assert.Single(task.Stops())["round"]);
     }
@@ -161,7 +162,7 @@ public sealed class ReviewStopTests
         task.WriteStops(SpecStop("spec-final", 1, "2026-12-19T10:00:00+08:00"));
         task.WriteAnswers("""{ "stopId": "spec-final", "state": "reviewed", "round": 1 }""");
 
-        task.Ok("spec-mid");
+        task.Ok("spec-mid", "-Summary", Summary);
 
         var mid = task.Stops()[^1];
         Assert.Equal("spec-mid", (string?)mid["id"]);
@@ -282,6 +283,59 @@ public sealed class ReviewStopTests
 
         Assert.Equal(["mockup-v1", "mockup-v2", "spec-final"], task.StopIds());
         Assert.Equal(state, (string)task.Show()[kind]!["state"]!);
+    }
+
+    [Theory]
+    [Trait("AC", "review-stop.spec-summary")]
+    [InlineData("spec-final")]
+    [InlineData("spec-mid")]
+    public void SpecStop_KeepsItsSummaryWordForWord(string kind)
+    {
+        using var task = new TaskFolder();
+        const string summary = "要解決什麼：只看卡片就能決定\n和上一輪差在哪：加了 \"摘要\" & <上限>\n最沒把握：備註的語言";
+
+        task.Ok(kind, "-Summary", summary);
+
+        Assert.Equal(summary, (string?)Assert.Single(task.Stops())["summary"]);
+
+        task.Ok(kind, "-Summary", "換一段摘要");
+
+        var stop = Assert.Single(task.Stops());
+        Assert.Equal(1, (int?)stop["round"]);
+        Assert.Equal("換一段摘要", (string?)stop["summary"]);
+    }
+
+    [Theory]
+    [Trait("AC", "review-stop.summary-limit")]
+    [InlineData("spec-final")]
+    [InlineData("spec-mid")]
+    [InlineData("mockup")]
+    public void Stop_NeedsASummaryOfAtMostFiveLines(string kind)
+    {
+        using var task = new TaskFolder();
+        task.Mockup(V2);
+        task.WriteStops(MockupStop(1, V2.Replace("v2", "v1")));
+        var before = File.ReadAllBytes(task.StopsPath);
+        string[] stop = kind == "mockup" ? [kind, "-Ref", V2] : [kind];
+
+        foreach (var (summary, reason) in new (string[], string)[]
+        {
+            ([], "-Summary"),
+            (["-Summary", "  "], "-Summary"),
+            (["-Summary", "1\n2\n3\n4\n5\n6"], "5"),
+        })
+        {
+            var result = task.Run([.. stop, .. summary]);
+
+            Assert.Equal(1, result.ExitCode);
+            Assert.Contains(reason, result.Output, StringComparison.Ordinal);
+            Assert.Single(result.Output.Trim().Split('\n'));
+            Assert.Equal(before, File.ReadAllBytes(task.StopsPath));
+        }
+
+        task.Ok([.. stop, "-Summary", "1\n2\n3\n4\n5"]);
+
+        Assert.Equal("1\n2\n3\n4\n5", (string?)task.Stops()[^1]["summary"]);
     }
 
     private static DateTimeOffset RequestedAt(JsonObject stop) =>

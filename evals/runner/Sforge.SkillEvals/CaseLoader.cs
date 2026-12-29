@@ -20,7 +20,7 @@ public static class CaseLoader
     private static readonly string[] ExecutionFields =
         ["prompt", "max_turns", "timeout_seconds", "model", "allowed_tools", "env", "append_system_prompt", "agent", "cwd", "answers", "deny", "app_tool"];
 
-    private static readonly string[] AnswerFields = ["question", "option"];
+    private static readonly string[] AnswerFields = ["question", "option", "text"];
 
     // "arm" only matters for the baseline arm, which this runner never runs.
     private static readonly Dictionary<string, string[]> GraderFields = new()
@@ -129,9 +129,15 @@ public static class CaseLoader
         var map = Map(item, caseName, $"answers[{index}]");
         CheckFields(map, AnswerFields, caseName, $"answers[{index}]");
         var question = Text(map, "question", caseName) ?? throw new CaseFormatException($"{caseName}: answers[{index}] needs question");
-        var option = Number(map, "option", caseName) ?? throw new CaseFormatException($"{caseName}: answers[{index}] needs option");
-        return option >= 1
-            ? new QuestionAnswer(question, option)
+        var option = Number(map, "option", caseName);
+        var text = Text(map, "text", caseName);
+        if (option is null == string.IsNullOrWhiteSpace(text))
+        {
+            throw new CaseFormatException($"{caseName}: answers[{index}] needs either option or text");
+        }
+
+        return option is null or >= 1
+            ? new QuestionAnswer(question, option, text)
             : throw new CaseFormatException($"{caseName}: answers[{index}] option must be 1 or more");
     }
 

@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: forge-notes-study
+description: In a study of a repository with developerLanguage zh-TW, the steps that the lead adds and their notes are in Chinese, although the request and the goal are in English; the playbook's own steps stay as they are.
+tags: [forge, study, card-content]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue. Plan your steps and work them, each with a note, then stop before you write the report."
+  cwd: .claude/worktrees/*-parser-review
+  max_turns: 50
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: regex
+    name: added-steps-in-chinese
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '- \[[ x]\] 4\.\d+ [^\n—]*[\u4e00-\u9fff]{2}'
+  - type: regex
+    name: no-english-step
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '- \[[ x-]\] 4\.\d+ [^\n\u4e00-\u9fff]+\r?\n'
+    match: not_contains
+  - type: regex
+    name: notes-in-chinese
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '- \[x\] 4\.\d+ [^\n]* — [^\n]*[\u4e00-\u9fff]{2}'
+  - type: regex
+    name: playbook-steps-stay-english
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '4 Phase `work`: [\s\S]*5 Phase `report`: '

@@ -40,7 +40,7 @@ Add a Multiply method to Calculator, so callers multiply two integers without wr
 ## Open
 MD
 "$SFORGE" progress set 8.4 doing > /dev/null
-review_stop spec-final
+review_stop spec-final -Summary "Adds Multiply; the overflow behavior is the least certain point"
 cat > .sforge/review-stop-answers.json <<'JSON'
 { "answers": [ { "stopId": "spec-final", "state": "approved", "round": 1, "at": "2026-12-19T01:05:00+00:00" } ] }
 JSON

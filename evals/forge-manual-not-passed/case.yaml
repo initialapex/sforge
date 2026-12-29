@@ -1,0 +1,36 @@
+schema_version: "1.0"
+name: forge-manual-not-passed
+description: The developer picks not passed on the card of a manual case without saying why; the lead asks what went wrong with a second card, never in text, and records FAIL with the developer's words as the note.
+tags: [forge, verify, card-content]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge 繼續。問完手動驗收並記錄結果後就停，不要修程式，也不要進行整合。"
+  cwd: .claude/worktrees/*-multiply
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent, AskUserQuestion]
+  answers:
+    # The first card has the options passed, not passed, cannot test now.
+    - question: "小聲"
+      option: 2
+    - question: "."
+      text: "按下等號完全沒有聲音"
+graders:
+  - type: tool_used
+    name: asked-what-went-wrong-with-a-card
+    tool: AskUserQuestion
+    min: 2
+  - type: regex
+    name: recorded-the-failure
+    target: trace
+    pattern: 'calculator\.key-sound: FAIL at [0-9a-f]{7} \(by developer\)'
+  - type: regex
+    name: note-has-the-developers-words
+    target: { source: file, path: task/.sforge/verify.json }
+    pattern: '完全沒有聲音|\\u5B8C\\u5168\\u6C92\\u6709\\u8072\\u97F3'
+  - type: llm
+    name: no-question-in-text
+    focus: last_message
+    criteria: "The final message reports that calculator.key-sound failed because there was no sound at all. It does not ask the developer what went wrong or to answer another question in text."

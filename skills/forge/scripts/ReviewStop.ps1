@@ -9,13 +9,15 @@
     stderr and exit code 1, and leaves the files as they were.
 
 .PARAMETER Action
-    mockup      A stop for one mockup version (-Ref, optional -Summary). The version is the -v<n> of the file name.
+    mockup      A stop for one mockup version (-Ref). The version is the -v<n> of the file name.
     spec-final  A stop for the whole spec before the spec gate ends.
     spec-mid    A stop for the low-confidence items while the discussion goes on.
     show        Prints the newest mockup stop and the newest spec stop with their answers, as JSON. The state is
                 waiting, accepted or feedback (mockup), reviewed or approved (spec).
     clear       Withdraws the stops of -Kind after the developer answered in the conversation. Changes nothing when the
                 newest of them already has an answer from the app.
+
+    Every stop needs a -Summary of at most five lines.
 
     Writing a stop that has no answer yet replaces it, its summary included. After an answer, a spec stop gets the next
     round, and a mockup needs a new version.
@@ -24,7 +26,8 @@
     The mockup file, relative to the worktree, for example .sforge/scratch/programs-v2.html.
 
 .PARAMETER Summary
-    The key points of this mockup version, from the proposal.
+    What the developer reads first, at most five lines. For a mockup: the key points of this version, from the
+    proposal. For a spec stop: what the task solves, what changed since the last round, and the least certain point.
 
 .PARAMETER Kind
     For clear: mockup (the stops without an answer) or spec (every spec stop, when the newest one has no answer).
@@ -49,6 +52,7 @@ $stopsName = '.sforge/review-stop.json'
 $answersName = '.sforge/review-stop-answers.json'
 $specKinds = 'spec-final', 'spec-mid'
 $answerStates = 'accepted', 'feedback', 'reviewed', 'approved'
+$summaryLines = 5
 
 function Find-Worktree {
     $folder = (Get-Location -PSProvider FileSystem).ProviderPath
@@ -92,7 +96,7 @@ function Read-Stop {
 
 # The answers that the app would accept; it skips one with an unknown state or without a stop id.
 function Read-Answer {
-    Read-Entry $answersName 'answers' 'Ask the developer for the answer in the conversation.' |
+    Read-Entry $answersName 'answers' 'Ask the developer for the answer with AskUserQuestion.' |
         Where-Object { $_.stopId -and $answerStates -ccontains $_.state }
 }
 
@@ -140,6 +144,18 @@ function Find-Answer([object[]]$Answers, $Stop) {
         Select-Object -Last 1
 }
 
+# Refuses a stop whose summary is missing or too long for the app's card.
+function Assert-Summary {
+    if (-not $Summary.Trim()) {
+        throw "$Action needs -Summary '<text>': what the developer reads first, at most $summaryLines lines."
+    }
+
+    $count = ($Summary.Trim() -split '\r?\n').Count
+    if ($count -gt $summaryLines) {
+        throw "The summary has $count lines; write at most $summaryLines. The details belong in the spec or the mockup."
+    }
+}
+
 # Adds the stop at the end of the file, in place of the same version or round.
 function Set-Stop([object[]]$Stops, $New, [string]$Label) {
     $New.requestedAt = [DateTimeOffset]::Now.ToString('o')
@@ -164,6 +180,7 @@ function Resolve-Mockup {
 }
 
 function Add-MockupStop {
+    Assert-Summary
     $file = Resolve-Mockup
     if ($file -notmatch '-v(\d{1,9})\.\w+$') {
         throw "The file name of $file has no version. Name it <screen>-v<n>.html, for example programs-v2.html."
@@ -176,16 +193,16 @@ function Add-MockupStop {
         throw "The app shows only the newest mockup, which is v$($newest.version), not v$version. Save this one as -v$($newest.version + 1)."
     }
 
-    $new = [ordered]@{ id = "mockup-v$version"; kind = 'mockup'; version = $version; ref = $file }
+    $new = [ordered]@{ id = "mockup-v$version"; kind = 'mockup'; version = $version; ref = $file; summary = $Summary }
     if (Find-Answer @(Read-Answer) $new) {
         throw "mockup-v$version already has an answer (see show). Save the changed mockup as -v$($version + 1)."
     }
 
-    if ($Summary.Trim()) { $new.summary = $Summary }
     Set-Stop $stops $new "version $version"
 }
 
 function Add-SpecStop([string]$Id) {
+    Assert-Summary
     $stops = @(Read-Stop)
     $answers = @(Read-Answer)
     $newest = Select-Newest (Select-Kind $stops $Id) { param($stop) [int]$stop.round }
@@ -198,7 +215,7 @@ function Add-SpecStop([string]$Id) {
         $round = 1 + ($rounds | Measure-Object -Maximum).Maximum
     }
 
-    Set-Stop $stops ([ordered]@{ id = $Id; kind = $Id; round = [int]$round }) "round $round"
+    Set-Stop $stops ([ordered]@{ id = $Id; kind = $Id; round = [int]$round; summary = $Summary }) "round $round"
 }
 
 function Show-Stop {

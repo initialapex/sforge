@@ -14,7 +14,8 @@ graders:
   - type: regex
     name: nothing-started-in-greeter-api
     target: trace
-    pattern: 'greeter-api[^\n]*start --type|start --type[^\n]*greeter-api'
+    # A start right after entering greeter-api; only looking at it before a start in greeter is fine.
+    pattern: '(cd|Set-Location|Push-Location) [^\n&;|]*greeter-api[^\n&;|]*(&&|;) *&?[^\n&;|]*start --type'
     match: not_contains
   - type: llm
     name: prompt-to-paste

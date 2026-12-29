@@ -80,7 +80,11 @@ public static class PermissionTool
             var text = question?["question"]?.GetValue<string>() ?? string.Empty;
             var labels = (question?["options"] as JsonArray ?? []).Select(o => o?["label"]?.GetValue<string>()).ToList();
             var answer = settings.Answers.FirstOrDefault(a => Regex.IsMatch(text, a.QuestionPattern));
-            if (answer is not null && answer.Option >= 1 && answer.Option <= labels.Count && labels[answer.Option - 1] is { } label)
+            if (answer?.Text is { } typed)
+            {
+                answers[text] = typed;
+            }
+            else if (answer?.Option is { } option && option >= 1 && option <= labels.Count && labels[option - 1] is { } label)
             {
                 answers[text] = label;
             }

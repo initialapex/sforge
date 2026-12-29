@@ -109,7 +109,7 @@ dotnet run --project evals\runner\Sforge.SkillEvals -- --max-cost-usd 15 [--case
 dotnet run --project evals\runner\Sforge.SkillEvals -- --regrade evals\results\<run>   # grade again, no agent runs
 ```
 
-A case whose `execution` has `answers` (a question regex and the option number to pick) or `deny` (command
+A case whose `execution` has `answers` (a question regex and the option number to pick, or the `text` typed under Other) or `deny` (command
 regexes) runs with a permission tool that answers AskUserQuestion and declines the matched commands, the way the
 developer would; its calls go to `traces\<case>.permissions.jsonl`.
 A case with `execution.app_tool` (`opened` or `refused`) also gets a stand-in for sforge-app's

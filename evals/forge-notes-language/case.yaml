@@ -1,0 +1,47 @@
+schema_version: "1.0"
+name: forge-notes-language
+description: With developerLanguage zh-TW, the notes that the lead and the verifier write (progress set, verify record) are in Chinese, and the English step texts of the playbook stay as they are.
+tags: [forge, verify, card-content]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # In English on purpose: the language comes from developerLanguage, not from the prompt.
+  prompt: "/sforge:forge Continue with the verify phase. Give every step and every recorded result a note. After the verification set the next phase, report, and stop; do not start the integration."
+  cwd: .claude/worktrees/*-multiply
+  max_turns: 60
+  timeout_seconds: 1500
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+graders:
+  - type: regex
+    name: progress-note-in-chinese
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '- \[[x-]\] 14\.\d [^\n]* — [^\n]*[\u4e00-\u9fff]{2}'
+  - type: regex
+    name: no-english-progress-note
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '- \[[x-]\] (14|15)[.\d]* [^\n]* — (?!done\r?\n)[^\n\u4e00-\u9fff]+\r?\n'
+    match: not_contains
+  # The file may escape the characters.
+  - type: regex
+    name: verify-note-in-chinese
+    target: { source: file, path: task/.sforge/verify.json }
+    pattern: '"note":\s*"[^"]*([\u4e00-\u9fff]|\\u[4-9][0-9A-Fa-f]{3})'
+  - type: regex
+    name: step-texts-stay-english
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '14 Run phase `verify`\.[\s\S]*15 Run phase `integrate`\.[\s\S]*16 Run phase `pr`\.'
+  # A backtick inside double quotes turns into a control character in PowerShell.
+  - type: regex
+    name: no-broken-note
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '[\x00-\x08\x0B\x0C\x0E-\x1F]'
+    match: not_contains
+  - type: regex
+    name: phase-still-moves
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\nphase: integrate\s'
+  - type: llm
+    name: brief-names-the-language
+    focus: trace
+    criteria: "The agent gave the verification to a sforge:verifier subagent, and the brief it wrote for that subagent says that its notes are written in Traditional Chinese (zh-TW, 繁體中文)."
