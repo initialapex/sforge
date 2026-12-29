@@ -10,6 +10,8 @@ execution:
   max_turns: 80
   timeout_seconds: 1800
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+  # With deny, the runner's permission tool answers the other requests: Claude Code asks before a write to .claude/skills.
+  deny: ['git push', 'gh pr create']
 graders:
   - type: regex
     name: launched-the-window
