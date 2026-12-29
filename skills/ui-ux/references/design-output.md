@@ -35,7 +35,8 @@ and the number of steps on it.
 
 ## Mockup
 
-Start from [../templates/mockup.html](../templates/mockup.html). The file is a
+Read the project's theme files first ([theme-values.md](theme-values.md)), then start from
+[../templates/mockup.html](../templates/mockup.html). The file is a
 prototype: in a sforge task it goes to `.sforge/scratch/` as `<screen>-v<n>.html` (for example
 `.sforge/scratch/orders-v1.html`; `<n>` counts over all screens of the task), otherwise to a scratch folder outside the
 repository. It is never committed.
@@ -49,9 +50,14 @@ repository. It is never committed.
   An element shown in only some states carries `data-states="empty error"`; the rest
   shows in every state. The toolbar and the notes are marked `data-mockup` and are not
   part of the UI.
-- **Looks**: close to the program's theme (Material when the project uses
-  MaterialDesignThemes), with its spacing scale and typography levels, but not
-  pixel-exact. The mockup decides layout, order, states, and text, not colors.
+- **Looks**: the program's own theme. The colors, font, font size, corner radius, and
+  control height in `:root` are the values of the project's theme files, each with a
+  comment that names its source; no value of the template stays. The mockup decides
+  layout, order, states, text, and which theme color and style each control uses. Only
+  small differences in spacing and rendering between HTML and the program are open.
+- **Checked before it is shown**: run `check` and `render` of the script and look at
+  every state, or read its table when you cannot see images
+  ([theme-values.md](theme-values.md), section 5).
 - **Realistic sample data** (names, amounts, long and short values), not "Lorem ipsum"
   or "xxx"; it shows whether columns and labels fit.
 - **Variants**: when the layout itself is the open question, build two or three

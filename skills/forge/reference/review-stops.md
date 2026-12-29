@@ -21,6 +21,9 @@ without a word. Run it inside the worktree with the Bash tool:
 powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/ReviewStop.ps1" <action>
 ```
 
+`mockup` runs the ui-ux skill's theme check first and refuses a mockup whose theme values have no real source, or are
+left over from the template. Send its message to `ui-ux` for a new version; do not edit the mockup yourself.
+
 The PowerShell tool refuses a nested `powershell`. Without the Bash tool, call the script itself there:
 `& "<this skill's folder>\scripts\ReviewStop.ps1" <action>`.
 

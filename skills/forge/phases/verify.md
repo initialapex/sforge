@@ -10,6 +10,8 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
    only. A result you record yourself leaves out `--by`; sforge records it as `session`.
    Name the developer's language in the brief: every `--note` is written in it, because the app shows the notes.
    Test names, commands, and paths stay as they are.
+   When Decisions names an accepted mockup, the brief names its file and the ui-ux skill's folder, and the verifier
+   compares the running screens with it (below).
 2. For every `manual` case, ask the developer with an AskUserQuestion card; only the developer can pass a manual case.
    - Run `sforge verify list` first: the developer may have recorded the case in sforge-app. A result by
      `developer` at HEAD counts: do not ask that case and do not record it again. The note of a FAIL is the reason.
@@ -24,6 +26,26 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
 3. Read the verifier's table and the evidence yourself; you own the result.
 4. FAIL: go back to implementation with a fresh implementer and the verifier's report.
    INCONCLUSIVE: fix the environment or the tool, then verify again.
+
+## Compare the screen with the accepted mockup
+
+For each `agent` case that shows a screen of the accepted mockup, in the state the case reaches:
+
+1. Render the mockup with `scripts/MockupCheck.ps1 render` of the ui-ux skill, and capture the program with
+   `sforge ui screenshot` and `sforge ui tree`. Put both pictures into the case's evidence.
+2. Compare them side by side:
+
+| Difference | Result |
+|------------|--------|
+| A control or a state is missing or extra; an area is somewhere else; controls stand in another order; a text differs | FAIL |
+| A color or the font does not come from the theme entry that the mockup's `:root` names as its source (also a control that kept the toolkit's or the system's look) | FAIL |
+| Spacing, size, or font size differs a little; HTML and the program draw the same thing differently | PASS+NOTES: say what differs |
+| The developer agreed to the change after accepting the mockup (it is in Decisions) | No difference |
+
+   Sample data is not text to compare. A note or a FAIL names the control by its data-id and the theme entry.
+3. A verifier that cannot see images compares `elements.txt` and the ids, order, and texts of the tree, reads the
+   XAML for the areas and for the brush, font, and style of each control, and starts the note with "compared without
+   looking at the pictures" in the developer's language. Never report a look that did not happen.
 
 Not a PASS:
 - "It compiles" or "the unit tests pass" for a bug whose reproduction must pass.
