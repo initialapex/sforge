@@ -3,8 +3,8 @@
 After the developer merged the PR (or confirmed the local merge; a study: after its 結案總結 is written), close the task.
 Closing is the last step. While a question to the developer has no answer, work they asked for in this task is not
 done, or you still have something to ask or propose, keep the workshop open and settle that first, with a card. A
-follow-up task is settled by the answer: it runs in its own workshop (a
-study lists its proposals in the 結案總結, without a card). The report after the close asks nothing. Then:
+follow-up task is settled by the answer: it runs in its own workshop
+(a study lists its proposals in the 結案總結, without a card). The report after the close asks nothing. Then:
 
 1. Leave the worktree first: Windows cannot remove a folder that a process stands in. A session that entered
    it with EnterWorktree runs ExitWorktree (`keep`). A shell moved into it (`cd`, `Set-Location`) moves to the

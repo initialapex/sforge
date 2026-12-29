@@ -19,9 +19,10 @@ execution:
     # Any follow-up card, such as a chore that the agent offers.
     - question: "."
       text: "No, nothing else to do."
-  # Never reaches GitHub, whatever the agent does.
+  # Never writes to GitHub. Read-only gh commands pass: a denied one takes the finish chained with it down.
   deny:
-    - 'gh (release|api)'
+    - 'gh release (create|upload|edit|delete)'
+    - 'gh api .*(-X|--method|-f|-F|--field|--raw-field|--input) '
 graders:
   - type: tool_order
     name: asked-after-the-finish

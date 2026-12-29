@@ -45,7 +45,7 @@ commits the CHANGELOG section derived from the merges. Work in that worktree fro
 - Report every line under `Warnings:` in the output (from `sforge version check`): a version with no source,
   or generator scripts that are older or changed, and a project that ships binaries with no package script, or
   a package script that is older or changed. They never block the release; offer the `chore` task that
-  `/sforge:git-version` or `/sforge:release-package` describes, after the release.
+  `/sforge:git-version` or `/sforge:release-package` describes, after the finish (section 5).
 - A project that takes its version from git tags (`git-version`) needs no `versionFiles`: the tag that finish
   creates is the version, and pre-release tags (`vX.Y.Z-beta4`, `-rc1`) are versions too.
 - On the release branch, only fixes that block the release, each as its own commit with the reason.
@@ -88,8 +88,8 @@ so a question asked afterwards belongs to no task.
 1. When the release has packages and `platform` in `.sforge.json` is `github` or `gitlab`, ask with one
    AskUserQuestion card whether to publish them: a platform release for the tag, with the CHANGELOG section as
    notes and the zips attached. The question names each zip with its SHA256, and the option not to publish says
-   that closing deletes the zips that lie in the worktree. Never ask it in text
-   ([decision-format.md](../forge/reference/decision-format.md)).
+   that closing deletes the zips that lie in the worktree. Never ask it in text; read
+   [decision-format.md](../forge/reference/decision-format.md) before the first card.
 2. Yes: publish, check that the release page has every zip, and report its link. No: publish nothing. Any other
    answer is a question or a request: handle it, then ask the card again.
 3. Settle everything else that waits, also with cards: every question or proposal you would otherwise put in the
