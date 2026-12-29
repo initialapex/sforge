@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.8.0 (2026-12-29)
+
+It pins sforge CLI 0.7.0 (no close deletes uncommitted files unasked, and a result can name the commit that was inspected) and sforge app 0.6.0 (the workspace list beside the open workspace, cards that say enough to decide, notifications, pasted pictures and files, and each agent's conversation).
+
+### Features
+
+- write questions, summaries and notes that a card can carry (#50)
+
 ## v0.7.1 (2026-12-23)
 
 It pins sforge app 0.5.0 (one list of work for every repository of a group, what waits on top, and no inbox page any more); the sforge CLI stays at 0.6.1.
