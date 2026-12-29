@@ -31,9 +31,13 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
 
 For each `agent` case that shows a screen of the accepted mockup, in the state the case reaches:
 
-1. Render the mockup with `scripts/MockupCheck.ps1 render` of the ui-ux skill, and capture the program with
-   `sforge ui screenshot` and `sforge ui tree`. Put both pictures into the case's evidence.
-2. Compare them side by side:
+- Render the mockup with `scripts/MockupCheck.ps1 render` of the ui-ux skill, and capture the program with
+  `sforge ui screenshot` and `sforge ui tree`. Put both pictures into the case's evidence.
+- Compare them side by side by the table below. Sample data is not text to compare. A note or a FAIL names the control
+  by its data-id and the theme entry.
+- A verifier that cannot see images compares `elements.txt` and the ids, order, and texts of the tree, reads the
+  XAML for the areas and for the brush, font, and style of each control, and starts the note with "compared without
+  looking at the pictures" in the developer's language. Never report a look that did not happen.
 
 | Difference | Result |
 |------------|--------|
@@ -41,11 +45,6 @@ For each `agent` case that shows a screen of the accepted mockup, in the state t
 | A color or the font does not come from the theme entry that the mockup's `:root` names as its source (also a control that kept the toolkit's or the system's look) | FAIL |
 | Spacing, size, or font size differs a little; HTML and the program draw the same thing differently | PASS+NOTES: say what differs |
 | The developer agreed to the change after accepting the mockup (it is in Decisions) | No difference |
-
-   Sample data is not text to compare. A note or a FAIL names the control by its data-id and the theme entry.
-3. A verifier that cannot see images compares `elements.txt` and the ids, order, and texts of the tree, reads the
-   XAML for the areas and for the brush, font, and style of each control, and starts the note with "compared without
-   looking at the pictures" in the developer's language. Never report a look that did not happen.
 
 Not a PASS:
 - "It compiles" or "the unit tests pass" for a bug whose reproduction must pass.

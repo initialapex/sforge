@@ -62,6 +62,19 @@ public sealed partial class MockupCheckTests
     }
 
     [Fact]
+    public void Check_FindsTheSourcesOfAMockupOutsideTheRepository()
+    {
+        using var project = new MockupProject();
+        using var elsewhere = new MockupProject();
+        elsewhere.Write("orders-mockup-a.html", MockupProject.Themed);
+        Directory.Delete(Path.Combine(elsewhere.Root, "src"), recursive: true);
+
+        var result = project.Check("check", "-Ref", Path.Combine(elsewhere.Root, "orders-mockup-a.html"));
+
+        Assert.True(result.ExitCode == 0, result.Output);
+    }
+
+    [Fact]
     [Trait("AC", "mockup-template.controls")]
     public void Template_StylesTheControlsFromTheThemeValuesOnly()
     {

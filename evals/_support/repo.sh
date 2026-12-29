@@ -761,6 +761,7 @@ cat > src/Oven/Themes/Styles.xaml <<'XAML'
     <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
         <Setter Property="Height" Value="44" />
         <Setter Property="Background" Value="{DynamicResource Oven.Brush.Primary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Oven.Brush.Primary}" />
         <Setter Property="Foreground" Value="{DynamicResource Oven.Brush.OnPrimary}" />
         <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="10" />
     </Style>

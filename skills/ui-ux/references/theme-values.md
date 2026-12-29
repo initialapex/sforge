@@ -29,7 +29,7 @@ Keep the token names of the template: its control styles use them. Each value is
 
 | Source | When |
 |--------|------|
-| `<file> <key>` | The theme sets it. The path is relative to the repository (in double quotes when it has spaces); the key is text that stands in that file exactly so: a resource key, a property, or an attribute |
+| `<file> <key>` | The theme sets it. The path is relative to the repository (in double quotes when it has spaces); the key is text that stands in that file exactly so, and nothing else: `Oven.Brush.Window`, not `Oven.Brush.Window, set by Oven.Window` |
 | `default - <reason>` | You looked and no theme file sets it: use the default of the toolkit or the platform (section 3) |
 | `developer` | The developer decided it for a project without a theme (section 4) |
 
@@ -93,8 +93,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scrip
 powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/MockupCheck.ps1" render -Ref <file>
 ```
 
-- `check` fails on a missing token, a value without a real source, and a value left over from the template. In an
-  sforge task the review stop runs it too and refuses the mockup.
+- Run it in the repository, so the sources are found; a mockup outside the repository gets its full path as `-Ref`.
+- `check` fails on a missing token, a value without a real source, and a value left over from the template. It does not
+  compare the other values with the file: that is yours to get right. In an sforge task the review stop runs it too and refuses the mockup.
 - `render` draws every state with headless Edge into `<mockup name>-render/` next to the mockup: one PNG per state, and
   `elements.txt` with the position, size, colors, font, and font size of every visible `data-id`.
 

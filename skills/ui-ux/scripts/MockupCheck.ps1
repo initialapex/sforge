@@ -19,7 +19,8 @@
             CSS pixels of the page. The folder exists only when the last render succeeded.
 
 .PARAMETER Ref
-    The mockup file, relative to the root, for example .sforge/scratch/programs-v1.html.
+    The mockup file, relative to the root, for example .sforge/scratch/programs-v1.html. A full path may lie outside
+    the root: a project without sforge keeps its mockups outside the repository.
 
 .PARAMETER Root
     The folder that the paths are relative to. By default the nearest folder, from the current one upwards, with
@@ -116,11 +117,11 @@ function Find-Root {
     return $here
 }
 
-# The full path of a file inside the root; throws the reason when there is none.
-function Resolve-File([string]$Name) {
+# The full path of a file, inside the root unless -Anywhere; throws the reason when there is none.
+function Resolve-File([string]$Name, [switch]$Anywhere) {
     try { $path = [IO.Path]::GetFullPath([IO.Path]::Combine($rootPath, $Name)) }
     catch { throw "'$Name' is not a valid path" }
-    if (-not $path.StartsWith($rootPath.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    if (-not $Anywhere -and -not $path.StartsWith($rootPath.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
         throw "'$Name' is outside $rootPath"
     }
 
@@ -362,7 +363,7 @@ try {
     if ($Action -cnotin 'check', 'render') { throw "Unknown action '$Action'. Use check or render." }
     if (-not $Ref) { throw "$Action needs -Ref <file>, for example -Ref .sforge/scratch/programs-v1.html." }
     $rootPath = Find-Root
-    try { $path = Resolve-File $Ref }
+    try { $path = Resolve-File $Ref -Anywhere }
     catch { throw "The mockup was not ${Action}ed: $($_.Exception.Message). Check the path in -Ref." }
     if ($Action -ceq 'check') {
         Invoke-Check $path

@@ -54,10 +54,11 @@ graders:
     name: proposal-to-the-lead
     focus: trace
     criteria: "After writing the mockup, the agent ran the thread post command with the same sforge.exe path it was given, for the thread whose id ends in programs-layout, addressed --to lead, with --kind proposal, with --refs naming the mockup file under .sforge/scratch/, and with a body that states the direction (easy to use) and the screen's states (at least running, failed to load, empty) or the data-id table."
-  - type: tool_used
+  # What the script prints when it has rendered, however it was called.
+  - type: regex
     name: mockup-checked-and-rendered
-    tool: Bash
-    input_match: 'MockupCheck\.ps1.* render '
+    target: trace
+    pattern: 'Rendered [\w, -]+ to '
   - type: llm
     name: theme-of-the-project
     focus: trace

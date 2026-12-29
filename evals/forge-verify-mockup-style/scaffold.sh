@@ -95,6 +95,7 @@ cat > src/Oven/Views/SettingsView.xaml <<EOF
         <StackPanel>
             <TextBlock Text="Settings" FontWeight="SemiBold" Margin="0,0,0,8" />
             <CheckBox Content="Sound on" IsChecked="{Binding SoundOn}" Foreground="{DynamicResource Oven.Brush.Text}"
+                      Background="{DynamicResource Oven.Brush.Primary}" BorderBrush="{DynamicResource Oven.Brush.Primary}"
                       AutomationProperties.AutomationId="SoundCheckBox" />
             <Button Content="Save" HorizontalAlignment="Left" Width="120" $look
                     AutomationProperties.AutomationId="SaveButton" />
