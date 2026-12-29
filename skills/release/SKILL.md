@@ -16,7 +16,9 @@ call it by its absolute path. Every command takes `--json`.
 | Open the release | `sforge release start --version X.Y.Z` | C, after the developer chose the version (B) |
 | Package the release commit | `sforge release package` | C |
 | Release candidate | `sforge release tag rc` in the release, then push the tag | C |
-| Finish (release or hotfix) | `sforge release finish`, then `--yes` | **A** |
+| Finish (release or hotfix) | `sforge release finish`, then `--yes`, both inside the release worktree | **A** |
+| Publish the packages on the platform | `gh release create` or `glab release create`, after the card | **A** |
+| Close the workshop, always last | `sforge close <id>` from the main checkout | C |
 
 ## 1. Choose the version (B)
 
@@ -65,32 +67,44 @@ Optionally tag a release candidate (`sforge release tag rc`) and push the tag fo
 
 ## 4. Finish (A, one confirmation)
 
-1. Run `sforge release finish` (in the release worktree or the main checkout). It checks the worktree is
+1. Run `sforge release finish` inside the release worktree, never from the main checkout: from there `--yes`
+   removes the workshop at once, while the developer still has questions to answer. It checks the worktree is
    clean and the CHANGELOG has the version's section, then lists every action: the merge into main, the tag,
    the merge back into develop, the push, and the cleanup.
 2. Show that list to the developer together with the verification evidence. It names the packages of the
    release commit with their SHA256; they must be the ones step 3 printed.
-3. Run `sforge release finish --yes`. The guard hook asks the developer once; that answer is the
-   confirmation. Never work around a refusal.
-4. Before removing the release workshop, finish archives it with `status: released` in
-   `<main checkout>/.sforge/archive/<id>/` (or under `archiveRoot`), as close does for a task. If the archive
-   cannot be written, finish keeps the workshop and names the reason: report it, and after the fix run the
-   `sforge close <id>` it prints. If finish ran inside the worktree, it keeps the worktree (Windows cannot
-   delete a shell's current directory): run the `sforge close <id>` it prints from the main checkout; close
-   archives it as released.
-5. A merge that stops (conflict, a checkout with uncommitted changes) pushes nothing. Fix the cause and run
+3. Run `sforge release finish --yes`, still inside the release worktree: it keeps the workshop and prints the
+   `sforge close <id>` for section 5. Do not run that yet. The guard hook asks the developer once; that answer
+   is the confirmation. Never work around a refusal.
+4. A merge that stops (conflict, a checkout with uncommitted changes) pushes nothing. Fix the cause and run
    `finish --yes` again; merges and the tag already done are kept.
 
-Publishing the packages on the platform (a GitHub or GitLab release with the CHANGELOG section as notes and the
-zips attached) is also class A: offer it after the finish with the zips and their SHA256, and ask.
+## 5. Publish, then close
+
+The workshop stays open until nothing waits for the developer: closing it takes the task out of the app's list,
+so a question asked afterwards belongs to no task.
+
+1. When the release has packages and `platform` in `.sforge.json` is `github` or `gitlab`, ask with one
+   AskUserQuestion card whether to publish them: a platform release for the tag, with the CHANGELOG section as
+   notes and the zips attached. The question names each zip with its SHA256. Never ask it in text
+   ([decision-format.md](../forge/reference/decision-format.md)).
+2. Yes: publish, check that the release page has every zip, and report its link. No: publish nothing. Any other
+   answer is a question or a request: handle it, then ask the card again.
+3. Settle everything else that waits, also with cards: the `chore` tasks offered for the warnings of section 2,
+   a failed step, other work the developer asked for.
+4. Only then close: leave the worktree (ExitWorktree `keep`, or move the shell to the main checkout in a command
+   of its own) and run `sforge close <id>` from the main checkout. It archives the workshop with
+   `status: released` in `<main checkout>/.sforge/archive/<id>/` (or under `archiveRoot`) and removes the
+   worktree and the branch. If the archive cannot be written, close deletes nothing and names the reason: report
+   it, and run close again after the fix.
 
 ## Hotfix
 
 A hotfix is a `/sforge:forge` task of type `hotfix` (`hotfix/vX.Y.Z` from the newest release tag). When its
-playbook reaches the release step, it comes here for step 3 (on the released configuration) and step 4. The
+playbook reaches the release step, it comes here for sections 3 (on the released configuration), 4, and 5. The
 hotfix writes its own CHANGELOG section for `vX.Y.Z`; finish refuses without it.
 
 ## Reply
 
-The version and why, what was verified and the evidence, the package and its hash, the actions done, and what
-still waits for the developer (for example the platform release).
+The version and why, what was verified and the evidence, the package and its hash, the actions done, and whether
+the packages were published (the link) or not.

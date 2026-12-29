@@ -1,6 +1,8 @@
 # Phase: close
 
-After the developer merged the PR (or confirmed the local merge; a study: after its 結案總結 is written):
+After the developer merged the PR (or confirmed the local merge; a study: after its 結案總結 is written).
+Closing is the last step: while a question to the developer has no answer, or work they asked for in this task is not
+done, settle that first and keep the workshop open.
 
 1. Leave the worktree first: Windows cannot remove a folder that a process stands in. A session that entered
    it with EnterWorktree runs ExitWorktree (`keep`). A shell moved into it (`cd`, `Set-Location`) moves to the
