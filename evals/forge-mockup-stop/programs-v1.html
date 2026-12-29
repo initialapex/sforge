@@ -19,26 +19,57 @@
     --radius: 2px; /* source: default - Material button */
     --control-height: 32px; /* source: default - Material button */
   }
-  body { font: var(--font-size) var(--font); color: var(--fg); background: var(--bg); margin: 0; display: flex; height: 720px; }
-  #list { width: 360px; border-right: 1px solid var(--line); padding: 16px; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: var(--font-size) var(--font); color: var(--fg); background: var(--bg); }
+  nav { padding: 8px; }
+  .window { display: flex; flex-direction: column; width: 720px; height: 480px; border: 1px solid var(--line); }
+  header { padding: 16px; font-size: 20px; color: var(--on-accent); background: var(--accent); }
+  main { flex: 1; display: flex; }
+  #list { width: 280px; border-right: 1px solid var(--line); padding: 16px; background: var(--bg-alt); }
+  #list p { margin: 0; padding: 12px 8px; border-bottom: 1px solid var(--line); }
+  #list p.selected { border-left: 4px solid var(--accent); }
+  #list p.message { border: 0; color: var(--muted); }
   #detail { flex: 1; padding: 24px; }
-  button { font: inherit; height: var(--control-height); padding: 0 24px; border: 0; border-radius: var(--radius); color: var(--on-accent); background: var(--accent); }
+  button.ui { font: inherit; height: var(--control-height); padding: 0 24px; border: 0; border-radius: var(--radius); color: var(--on-accent); background: var(--accent); }
 </style>
 </head>
-<body>
-<div id="list" data-id="ProgramList"><h2>Programs</h2><p>Baguette, 240 °C, 25 min</p><p>Rye bread, 210 °C, 50 min</p></div>
-<div id="detail">
-  <h1>Baguette</h1>
-  <p>240 °C, 25 min</p>
-  <p data-id="RemainingTimeText" hidden>Remaining 24:59</p>
-  <button data-id="StartButton" onclick="run(true)">Start</button>
-  <button data-id="StopButton" onclick="run(false)" hidden>Stop</button>
+<body data-state-list="idle running empty failed">
+<nav data-mockup></nav>
+<div class="window">
+  <header>Oven</header>
+  <main>
+    <div id="list" data-id="ProgramList">
+      <h2>Programs</h2>
+      <div data-states="idle running">
+        <p class="selected">Baguette, 240 °C, 25 min</p>
+        <p>Rye bread, 210 °C, 50 min</p>
+      </div>
+      <p class="message" data-states="empty">The program file has no programs.</p>
+      <div data-states="failed">
+        <p class="message">The programs could not be loaded. Check the program file, then press Retry.</p>
+        <button class="ui" data-id="RetryButton">Retry</button>
+      </div>
+    </div>
+    <div id="detail" data-states="idle running">
+      <h1>Baguette</h1>
+      <p>240 °C, 25 min</p>
+      <p data-id="RemainingTimeText" data-states="running">Remaining 24:59</p>
+      <button class="ui" data-id="StartButton" data-states="idle">Start</button>
+      <button class="ui" data-id="StopButton" data-states="running">Stop</button>
+    </div>
+  </main>
 </div>
 <script>
-  function run(on) {
-    for (const id of ['RemainingTimeText', 'StopButton']) document.querySelector(`[data-id=${id}]`).hidden = !on;
-    document.querySelector('[data-id=StartButton]').hidden = on;
+  function show(state) {
+    for (const el of document.querySelectorAll('[data-states]')) el.hidden = !el.dataset.states.split(' ').includes(state);
   }
+  for (const state of document.body.dataset.stateList.split(' ')) {
+    const button = document.createElement('button');
+    button.textContent = state;
+    button.addEventListener('click', () => show(state));
+    document.querySelector('nav').append(button);
+  }
+  show('idle');
 </script>
 </body>
 </html>

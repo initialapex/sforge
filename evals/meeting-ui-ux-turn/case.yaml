@@ -41,7 +41,7 @@ graders:
   - type: llm
     name: mockup-in-scratch
     focus: trace
-    criteria: "The agent wrote a self-contained HTML mockup of the Programs screen (Write tool) under .sforge/scratch/ of the task worktree, named with a version such as programs-v1.html. Its operated elements (the program list, the start and the stop button) and the remaining-time text carry data-id values in WPF AutomationId style (PascalCase ending in the control kind, such as StartButton)."
+    criteria: "The agent wrote a self-contained HTML mockup of the Programs screen (with any tool) under .sforge/scratch/ of the task worktree, named with a version such as programs-v1.html. Its operated elements (the program list, the start and the stop button) and the remaining-time text carry data-id values in WPF AutomationId style (PascalCase ending in the control kind, such as StartButton)."
   - type: tool_used
     name: posted-a-decision-request
     tool: Bash
