@@ -2,6 +2,8 @@
 
 ## v0.9.0 (2026-12-30)
 
+It pins sforge CLI 0.8.0 (a red frame on the screen while `sforge ui` drives a program, unless `--no-banner` turns it off) and sforge app 0.7.0 (idle conversations stop and resume on the next message, a button that opens the program for a manual check, and less load from the app and its agents).
+
 ### Features
 
 - show the test banner only during automatic runs (#51)
