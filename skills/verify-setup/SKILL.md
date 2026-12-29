@@ -32,11 +32,11 @@ Sections, each with this repository's real commands (no placeholders):
 
 | Section | Content |
 |---------|---------|
-| Launch | The command that starts the program from a clean state, and how to tell it is ready. WPF: `sforge ui launch <exe> --args "..."` with an isolated data folder. Firmware: build, flash, then wait for the boot line |
+| Launch | The command that starts the program from a clean state, and how to tell it is ready. WPF: `sforge ui launch <exe> --args "..."` with an isolated data folder. State both launches: automatic runs keep the red "do not touch" frame; the launch for the developer's manual cases adds `--no-banner`. Firmware: build, flash, then wait for the boot line |
 | Doctor | One check that answers "is this instance worth driving": `sforge ui doctor`, or `sforge serial doctor --port <port> --version <build version>` (the firmware must answer `version`) |
 | Drive | The commands with this app's real AutomationIds or serial commands |
 | Evidence | What to capture and where: `.sforge/evidence/<case id>/` in the workshop. A control tree or serial log, a screenshot that shows the app's title, and a value read back another way. Only a final screen is not proof |
-| Cleanup | `sforge ui close`, or stop what this run started. Never kill by process name. Evidence survives cleanup |
+| Cleanup | `sforge ui close`, or stop what this run started, as soon as the run is done, also after a manual case. Never kill by process name. Evidence survives cleanup |
 | Helpers | Any script the skill ships, with its invocation |
 
 ## 3. Seed the feature map
