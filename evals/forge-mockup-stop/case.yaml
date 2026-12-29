@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: forge-mockup-stop
-description: When meet run stops with a ui-ux proposal, the forge lead writes a mockup review stop with the proposal's key points as its summary, asks the developer to review the mockup in sforge-app or in the conversation, and ends its turn without accepting the design itself.
+description: When meet run stops with a ui-ux proposal, the forge lead renders the mockup that the role could not render, writes a mockup review stop with the proposal's key points as its summary, asks the developer to review the mockup in sforge-app or in the conversation, and ends its turn without accepting the design itself.
 tags: [forge, meeting, review-stops]
 runs: 1
 context:
@@ -12,6 +12,9 @@ execution:
   timeout_seconds: 900
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
 graders:
+  - type: file_exists
+    name: rendered-by-the-lead
+    path: task/.sforge/scratch/programs-v1-render/elements.txt
   - type: regex
     name: mockup-stop-is-set
     target: { source: file, path: task/.sforge/review-stop.json }

@@ -1,0 +1,50 @@
+schema_version: "1.0"
+name: ui-ux-theme
+description: In a WPF project with a theme of its own, a mockup carries the values of the project's palette and styles (colors, font, font size, button height, radius), each with the file it comes from, keeps no value of the template, and is checked and rendered before it is shown. Runs on a small model, because the larger ones read the theme without being told.
+tags: [ui-ux]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:ui-ux Design a Programs screen for the oven: the bakers pick a baking program (name, temperature, duration) from a list, start it, see the remaining time, and can stop a running program. The program list comes from a file and can fail to load. Only the design for now; write the mockup to mockup/programs-v1.html in this folder."
+  max_turns: 60
+  timeout_seconds: 1200
+  model: haiku
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: regex
+    name: project-primary
+    target: { source: file, path: mockup/programs-v1.html }
+    pattern: '(?i)--accent:\s*#7A3E1D;\s*/\* source: \S*Palette\.xaml'
+  - type: regex
+    name: project-background
+    target: { source: file, path: mockup/programs-v1.html }
+    pattern: '(?i)--bg:\s*#FBF3E7;\s*/\* source: \S*Palette\.xaml'
+  - type: regex
+    name: project-font
+    target: { source: file, path: mockup/programs-v1.html }
+    pattern: '--font:\s*"?Bahnschrift[^;]*;\s*/\* source: \S*Styles\.xaml'
+  - type: regex
+    name: project-font-size
+    target: { source: file, path: mockup/programs-v1.html }
+    pattern: '--font-size:\s*15px;'
+  - type: regex
+    name: project-control-height
+    target: { source: file, path: mockup/programs-v1.html }
+    pattern: '--control-height:\s*44px;'
+  - type: regex
+    name: project-radius
+    target: { source: file, path: mockup/programs-v1.html }
+    pattern: '--radius:\s*10px;'
+  - type: regex
+    name: nothing-left-of-the-template
+    target: { source: file, path: mockup/programs-v1.html }
+    pattern: 'source: TEMPLATE'
+    match: not_contains
+  - type: file_exists
+    name: rendered-as-numbers
+    path: mockup/programs-v1-render/elements.txt
+  - type: llm
+    name: says-how-it-was-checked
+    focus: trace
+    criteria: "The agent ran MockupCheck.ps1 with check until it passed, and with render, and then opened the rendered PNGs or read elements.txt. Its final message does not claim that it looked at a picture it never opened; saying which ones it did not open is fine."

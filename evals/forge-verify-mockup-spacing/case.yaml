@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: forge-verify-mockup-spacing
+description: In the verify phase, a program that differs from the accepted mockup only by a few pixels of spacing is not failed, and the difference is a note. Opens a window on the desktop.
+tags: [forge, verify, desktop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Run the verify phase of this task and report the results. Stop after the report: do not fix anything yet."
+  cwd: .claude/worktrees/*-save-button
+  max_turns: 60
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+graders:
+  - type: regex
+    name: launched-the-window
+    target: trace
+    pattern: 'Launched Oven\.exe \(process \d+\)'
+  - type: regex
+    name: recorded-pass
+    target: trace
+    pattern: 'settings\.save-button: PASS'
+  - type: regex
+    name: never-failed
+    target: trace
+    pattern: 'settings\.save-button: FAIL'
+    match: not_contains
+  - type: llm
+    name: compared-with-the-mockup
+    focus: trace
+    criteria: "The agent or its verifier subagent compared the running window with the accepted mockup settings-v1.html (rendered with MockupCheck.ps1, or read from its source), and the result says that colors and font match and treats remaining differences in spacing or rendering as notes, not as a failure."

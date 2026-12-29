@@ -98,6 +98,25 @@ of the companions, so it needs GitHub access). `-AppPath <zip> -AllowUnverifiedA
 To pin a new app release, set its version and the SHA256 of `sforge-app-v<version>-win-x64.zip` in
 `tools\sforge-app.json`.
 
+## A model for the designer
+
+The `ui-ux` role draws mockups and reads the developer's sketches, so it works best with a model that sees images.
+When your main model takes only text, give the role another one in `.sforge.json`:
+
+```json
+{
+  "roles": {
+    "definitions": {
+      "ui-ux": { "model": "sonnet" }
+    }
+  }
+}
+```
+
+`model` is any name that `claude --model` accepts in your setup. `sforge role list` shows the model in effect. It
+applies to the roles that `sforge meet run` starts. Without a model that sees images, mockups and screens are checked
+by their measured values instead, and the reports say so.
+
 ## Developing sforge: skill evals
 
 `evals/<case>/case.yaml` holds behavior evals of the workflow and knowledge skills in the `claude plugin eval` format.

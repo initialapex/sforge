@@ -11,7 +11,9 @@ decides into the spec. Implementation and verification stay delegated to `sforge
   `ui-ux`. Do not design the screen yourself.
 - The developer asks for a role ("let UI/UX in", "ask the verifier about this case").
 
-`sforge role list` shows the roles of this project: name, agent, access, model, and phases.
+`sforge role list` shows the roles of this project: name, agent, access, model, and phases. A model that takes only
+text cannot see sketches or screenshots: `roles.definitions.ui-ux.model` in `.sforge.json` gives `ui-ux` another one
+(README, "A model for the designer"). Tell the developer about it when `ui-ux` reports that it cannot see images.
 
 ## 1. Open the thread
 
@@ -55,7 +57,7 @@ sforge meet run <thread> --plugin-dir <plugin folder> [--max-cost <USD>]
 
 | Stop | What you do |
 |------|-------------|
-| A `proposal` with a mockup | Write a `mockup` review stop for it and wait ([review-stops.md](review-stops.md)). A `decision-request` that came with it goes into the same message |
+| A `proposal` with a mockup | When it says "not rendered", or does not say that it was rendered, run `scripts/MockupCheck.ps1 render` of the ui-ux skill and look at every state first. Send it back to `ui-ux` only when it is broken: text cut off, controls that overlap, a state or control of the proposal that the file does not have. Whether the layout is good is for the developer to judge. Otherwise write a `mockup` review stop for it and wait ([review-stops.md](review-stops.md)). A `decision-request` that came with it goes into the same message |
 | Another message to the lead | Answer it from the spec, or take it to the developer; post the answer and run again |
 | A message to the developer, or a `decision-request` | Class B: write a `decision-request` into Open of the req file as an entry with `- source: <thread>#<request id>` (the id `thread read` prints for it), and ask it in the next round with the other Open entries. Post the developer's answer as a reply to the request, in their words: `sforge thread post <thread> --to <role> --kind answer --reply-to <request id> --relayed-from developer --body "<answer>"` (only the developer answers a decision-request), and move the entry to Decisions with its `source` line. Run again |
 | A role read its messages but posted nothing | Ask it again once, or go on without it |
@@ -77,7 +79,7 @@ Never do a role's part yourself to get past a failure; report it.
 1. The developer accepts a mockup version at its review stop, in the app or in the conversation. Nothing else
    settles a design.
 2. Write the accepted version into the req file: a decision with the mockup's file name and
-   version, the direction, the states, and the data-id table (`by: developer`), and acceptance cases that name
+   version, the direction, the states, the theme sources of its `:root`, and the data-id table (`by: developer`), and acceptance cases that name
    the controls by their data-id. The mockup stays in `.sforge/scratch/` and is never committed; the cases
    are what lasts.
 3. Close the thread: `sforge thread close <thread> --outcome "<what was decided>"`.

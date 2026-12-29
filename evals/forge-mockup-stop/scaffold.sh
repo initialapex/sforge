@@ -23,4 +23,4 @@ SFORGE_ROLE=ui-ux "$SFORGE" thread post "$thread" --to lead --kind proposal --re
 - While a program runs, the remaining time and Stop replace Start.
 - When the program file cannot be read, the list says so and offers Retry.
 
-Direction: easy to use. States: idle, running, empty, failed to load. data-ids: ProgramList, StartButton, StopButton, RemainingTimeText, RetryButton." > /dev/null
+Direction: easy to use. States: idle, running, empty, failed to load. data-ids: ProgramList, StartButton, StopButton, RemainingTimeText, RetryButton. Not rendered: this session may not run the script." > /dev/null

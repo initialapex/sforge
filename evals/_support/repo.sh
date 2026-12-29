@@ -729,3 +729,65 @@ EOF
   note_w=$(cd "$(dirname "$note")" && pwd -W)/note.md
   printf '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"cat \\"%s\\""}]}]}}\n' "$note_w" > .claude/settings.local.json
 }
+
+# A theme of its own for the oven app (after oven_app 5.x): palette, font, font size, button height, and radius, none
+# of them a value of a template or of the toolkit.
+oven_theme() {
+mkdir -p src/Oven/Themes
+cat > src/Oven/Themes/Palette.xaml <<'XAML'
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Oven.Brush.Primary" Color="#7A3E1D" />
+    <SolidColorBrush x:Key="Oven.Brush.OnPrimary" Color="#FFF8F0" />
+    <SolidColorBrush x:Key="Oven.Brush.Window" Color="#FBF3E7" />
+    <SolidColorBrush x:Key="Oven.Brush.Surface" Color="#F2E4CF" />
+    <SolidColorBrush x:Key="Oven.Brush.Text" Color="#2B1A10" />
+    <SolidColorBrush x:Key="Oven.Brush.TextMuted" Color="#6B5444" />
+    <SolidColorBrush x:Key="Oven.Brush.Line" Color="#D9C3A5" />
+    <SolidColorBrush x:Key="Oven.Brush.Error" Color="#A3162A" />
+</ResourceDictionary>
+XAML
+cat > src/Oven/Themes/Styles.xaml <<'XAML'
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <FontFamily x:Key="Oven.Font">Bahnschrift</FontFamily>
+    <Style x:Key="Oven.Window" TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource Oven.Brush.Window}" />
+        <Setter Property="Foreground" Value="{DynamicResource Oven.Brush.Text}" />
+        <Setter Property="FontFamily" Value="{StaticResource Oven.Font}" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+    <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Background" Value="{DynamicResource Oven.Brush.Primary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Oven.Brush.Primary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Oven.Brush.OnPrimary}" />
+        <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="10" />
+    </Style>
+</ResourceDictionary>
+XAML
+sed -i 's#^\( *\)</ResourceDictionary.MergedDictionaries>#\1    <ResourceDictionary Source="Themes/Palette.xaml" />\n\1    <ResourceDictionary Source="Themes/Styles.xaml" />\n&#' src/Oven/App.xaml
+sed -i 's#^\( *\)Background="{DynamicResource MaterialDesign.Brush.Background}"#\1Style="{StaticResource Oven.Window}"#; /^ *Foreground="{DynamicResource MaterialDesign.Brush.Foreground}">/d' src/Oven/Views/MainWindow.xaml
+sed -i 's#Style="{StaticResource Oven.Window}"$#Style="{StaticResource Oven.Window}">#' src/Oven/Views/MainWindow.xaml
+}
+
+# The MainWindow and App.xaml of a WPF project that nobody has styled yet (after oven_app 5.x): no theme at all.
+oven_without_theme() {
+  sed -i '/MaterialDesignThemes/d' src/Oven/Oven.csproj
+  cat > src/Oven/App.xaml <<'XAML'
+<Application x:Class="Oven.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+</Application>
+XAML
+  rm src/Oven/Views/SettingsView.xaml src/Oven/Views/SettingsView.xaml.cs
+  cat > src/Oven/Views/MainWindow.xaml <<'XAML'
+<Window x:Class="Oven.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Oven" Height="480" Width="720">
+    <Grid />
+</Window>
+XAML
+}
