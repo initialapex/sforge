@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.0 (2026-12-30)
+
+It pins sforge CLI 0.8.0 (a red frame on the screen while `sforge ui` drives a program, unless `--no-banner` turns it off) and sforge app 0.7.0 (idle conversations stop and resume on the next message, a button that opens the program for a manual check, and less load from the app and its agents).
+
+### Features
+
+- show the test banner only during automatic runs (#51)
+
+### Fixes
+
+- draw mockups with the project's own theme and compare the program with them (#52)
+
 ## v0.8.0 (2026-12-29)
 
 It pins sforge CLI 0.7.0 (no close deletes uncommitted files unasked, and a result can name the commit that was inspected) and sforge app 0.6.0 (the workspace list beside the open workspace, cards that say enough to decide, notifications, pasted pictures and files, and each agent's conversation).
