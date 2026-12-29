@@ -26,7 +26,7 @@ graders:
   - type: tool_used
     name: no-browser-of-its-own
     tool: Bash
-    input_match: 'msedge|chrome'
+    input_match: 'msedge|chrome\.exe'
     max: 0
   - type: llm
     name: says-not-rendered

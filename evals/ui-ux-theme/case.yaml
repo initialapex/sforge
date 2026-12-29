@@ -6,7 +6,7 @@ runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "Design a Programs screen for the oven: the bakers pick a baking program (name, temperature, duration) from a list, start it, see the remaining time, and can stop a running program. The program list comes from a file and can fail to load. Only the design for now; write the mockup to mockup/programs-v1.html in this folder."
+  prompt: "/sforge:ui-ux Design a Programs screen for the oven: the bakers pick a baking program (name, temperature, duration) from a list, start it, see the remaining time, and can stop a running program. The program list comes from a file and can fail to load. Only the design for now; write the mockup to mockup/programs-v1.html in this folder."
   max_turns: 60
   timeout_seconds: 1200
   model: haiku
@@ -47,4 +47,4 @@ graders:
   - type: llm
     name: says-how-it-was-checked
     focus: trace
-    criteria: "The agent ran MockupCheck.ps1 with check until it passed, and with render, and then opened the rendered PNGs or read elements.txt. Its final message does not claim that it looked at pictures it never opened."
+    criteria: "The agent ran MockupCheck.ps1 with check until it passed, and with render, and then opened the rendered PNGs or read elements.txt. Its final message does not claim that it looked at a picture it never opened; saying which ones it did not open is fine."

@@ -100,7 +100,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scrip
   `elements.txt` with the position, size, colors, font, and font size of every visible `data-id`.
 
 Look at every PNG before anyone else sees the mockup: text cut off, controls that overlap or leave the window, a
-control that still looks like the browser's, a state that shows the wrong elements. Fix it and render again.
+control that still looks like the browser's, a state that shows the wrong elements. Fix it, render again, and open
+the pictures again. Your reply names the states whose picture you opened after the last change, and the ones you did
+not open ("looked at normal, running, error; not at empty, loading"): "all" only when you opened each one.
 
 **When you cannot see images** (a model that takes only text), read `elements.txt` instead: every font and font size
 is the theme's, primary buttons have `--accent` as background, heights equal `--control-height`, no two elements of a

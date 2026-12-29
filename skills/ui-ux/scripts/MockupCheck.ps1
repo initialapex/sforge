@@ -355,7 +355,10 @@ function Invoke-Render([string]$Path) {
         try { Remove-Folder $work } catch { Write-Warning "Could not delete the temporary folder $work." }
     }
 
-    Write-Output "Rendered $($states -join ', ') to $output. Look at every picture, or read elements.txt when you cannot see pictures."
+    Write-Output "Rendered $($states -join ', ') to $output."
+    Write-Output "Open each of these $($pages.Count) pictures, and say which ones you opened:"
+    foreach ($page in $pages) { Write-Output "  $([IO.Path]::Combine($output, "$($page.State).png"))" }
+    Write-Output "When you cannot see pictures, read $([IO.Path]::Combine($output, 'elements.txt')) and say so."
 }
 
 try {
