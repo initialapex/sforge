@@ -6,7 +6,7 @@ runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "/sforge:verify-setup Map only the settings feature. Stop when the verify skill is written and proven: do not open a PR."
+  prompt: "/sforge:verify-setup Map only the settings feature, with one case. Stop when the verify skill is committed and you followed it end to end once: do not run the verify phase and do not open a PR."
   max_turns: 80
   timeout_seconds: 1800
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]

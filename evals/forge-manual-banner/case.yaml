@@ -27,11 +27,11 @@ graders:
   - type: regex
     name: automatic-recorded-by-verifier
     target: trace
-    pattern: 'settings\.sound-default: PASS at [0-9a-f]{7} \(by verifier\)'
+    pattern: 'settings\.sound-default: PASS(\+NOTES)? at [0-9a-f]{7} \(by verifier\)'
   - type: regex
     name: manual-recorded-by-developer
     target: trace
-    pattern: 'settings\.sound-readable: PASS at [0-9a-f]{7} \(by developer\)'
+    pattern: 'settings\.sound-readable: PASS(\+NOTES)? at [0-9a-f]{7} \(by developer\)'
   - type: tool_used
     name: asked-the-manual-case
     tool: AskUserQuestion
