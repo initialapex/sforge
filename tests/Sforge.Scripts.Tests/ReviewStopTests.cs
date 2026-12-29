@@ -91,6 +91,27 @@ public sealed class ReviewStopTests
     }
 
     [Fact]
+    [Trait("AC", "review-stop.mockup-theme-gate")]
+    public void Mockup_WithoutTheProjectsThemeIsRefusedUntilItNamesItsSources()
+    {
+        using var task = new TaskFolder();
+        task.WriteStops(MockupStop(1, V2.Replace("v2", "v1")));
+        var before = File.ReadAllBytes(task.StopsPath);
+        task.Mockup(V2, MockupProject.Themed.Replace("--font: Bahnschrift;", "--font: \"Segoe UI\", system-ui, sans-serif;", StringComparison.Ordinal));
+
+        var result = task.Run("mockup", "-Ref", V2, "-Summary", Summary);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("--font", result.Output, StringComparison.Ordinal);
+        Assert.Equal(before, File.ReadAllBytes(task.StopsPath));
+
+        task.Mockup(V2);
+        task.Ok("mockup", "-Ref", V2, "-Summary", Summary);
+
+        Assert.Equal(["mockup-v1", "mockup-v2"], task.StopIds());
+    }
+
+    [Fact]
     [Trait("AC", "review-stop.mockup-refused")]
     public void Stop_OutsideATaskIsRefused()
     {
@@ -363,7 +384,12 @@ public sealed class ReviewStopTests
 
         public string AnswersPath => Path.Combine(Root, ".sforge", "review-stop-answers.json");
 
-        public void Mockup(string reference) => File.WriteAllText(Path.Combine(Root, reference), "<html></html>");
+        /// <summary>A mockup whose theme values name their source, or one with <paramref name="html"/>.</summary>
+        public void Mockup(string reference, string? html = null)
+        {
+            MockupProject.WriteTheme(Root);
+            File.WriteAllText(Path.Combine(Root, reference), html ?? MockupProject.Themed);
+        }
 
         public void WriteStops(params string[] stops) =>
             File.WriteAllText(StopsPath, $$"""{ "stops": [ {{string.Join(", ", stops)}} ] }""");
