@@ -10,6 +10,7 @@
 
 .PARAMETER Action
     mockup      A stop for one mockup version (-Ref). The version is the -v<n> of the file name.
+                Refused while a theme value of the mockup does not name its source (MockupCheck.ps1 of the ui-ux skill).
     spec-final  A stop for the whole spec before the spec gate ends.
     spec-mid    A stop for the low-confidence items while the discussion goes on.
     show        Prints the newest mockup stop and the newest spec stop with their answers, as JSON. The state is
@@ -179,6 +180,22 @@ function Resolve-Mockup {
     return $path.Substring($prefix.Length).Replace('\', '/')
 }
 
+# Refuses a mockup that does not show the project's theme.
+function Assert-Theme([string]$File) {
+    $check = [IO.Path]::GetFullPath([IO.Path]::Combine($PSScriptRoot, '..', '..', 'ui-ux', 'scripts', 'MockupCheck.ps1'))
+    if (-not [IO.File]::Exists($check)) {
+        throw "The theme check $check is missing, so the mockup cannot be sent for review. Reinstall the sforge plugin."
+    }
+
+    # The check writes its refusal to stderr; collect it, so this script still refuses with one line.
+    $console = [Console]::Error
+    $refusal = New-Object IO.StringWriter
+    [Console]::SetError($refusal)
+    try { & $check check -Ref $File -Root $root | Out-Null }
+    finally { [Console]::SetError($console) }
+    if ($LASTEXITCODE -ne 0) { throw "The mockup was not sent for review. $refusal" }
+}
+
 function Add-MockupStop {
     Assert-Summary
     $file = Resolve-Mockup
@@ -198,6 +215,7 @@ function Add-MockupStop {
         throw "mockup-v$version already has an answer (see show). Save the changed mockup as -v$($version + 1)."
     }
 
+    Assert-Theme $file
     Set-Stop $stops $new "version $version"
 }
 
