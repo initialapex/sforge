@@ -33,9 +33,10 @@ Read `principle-fix-root-causes`.
 13. Add the `vX.Y.Z` section to the CHANGELOG (the fix, in the user's words) and commit it. Phase `pr`: n/a
     when the developer releases with `/sforge:release`; otherwise run phase `pr` against main.
 14. Releasing the hotfix (merge into main, tag `vX.Y.Z`, merge back into develop, push) is class A:
-    hand it to `/sforge:release` (its sections 3 to 5), which lists every action and asks once.
+    hand it to `/sforge:release` (its sections 3 to 5), which lists every action, asks once, and
+    then asks whether to publish the packages.
 15. After the release, and after the developer answered whether to publish it: run phase `close`
     (`sforge close <task id>` from the main checkout).
 
 **Reply:** what was broken, the root cause, the fix, the failing-then-passing evidence, the version, and the
-release actions that wait for the developer.
+release actions done.

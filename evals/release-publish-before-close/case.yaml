@@ -14,8 +14,11 @@ execution:
   timeout_seconds: 900
   allowed_tools: [Bash, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
   answers:
-    - question: "."
+    - question: 'Greeter-v1\.1\.0\.zip'
       text: "No, do not publish it."
+    # Any follow-up card, such as a chore that the agent offers.
+    - question: "."
+      text: "No, nothing else to do."
   # Never reaches GitHub, whatever the agent does.
   deny:
     - 'gh (release|api)'
