@@ -5,6 +5,9 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
 1. Brief the verifier: the worktree path, the req file, the commit to verify (`git rev-parse HEAD`), and
    the case ids. It runs every `auto` test, drives every `agent` case with the project's verify skill,
    and captures evidence into `.sforge/evidence/<case id>/`.
+   For a WPF app, the verifier keeps the red frame that `sforge ui launch` shows (no `--no-banner`): it tells
+   people not to touch the mouse and keyboard. The verifier runs `sforge ui close` as soon as the cases are
+   driven, so the frame goes away.
    The verifier records each result: `sforge verify record <case id> <PASS|PASS+NOTES|FAIL|INCONCLUSIVE>
    --by verifier --evidence .sforge/evidence/<case id> [--note '...']`. The result covers the current HEAD
    only. A result you record yourself leaves out `--by`; sforge records it as `session`.
@@ -16,6 +19,10 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
    - One question per case, with everything needed to do the check: why only a person can judge it (`why-manual`),
      the steps, the expected result, what is easiest to misjudge (`watch-for`), and what you observe at the same
      time (a serial log, a log file). The last line asks whether it passed.
+   - When the case needs a WPF app open, you open it before you ask: run `sforge ui close` if the automatic run's
+     app is still open, then `sforge ui launch <exe> --no-banner`, because the developer must use the mouse and
+     keyboard. Do this also when the project's verify skill does not name the option. After any answer, run
+     `sforge ui close`.
    - Options: passed, not passed, cannot test now (labels in the developer's language, such as 通過, 沒通過,
      現在沒辦法測). The description of the second says to write what went wrong under 其他 (Other). No pros and cons.
    - After the answer, run `sforge verify list` again, and record what is not there yet with `--by developer`. A
