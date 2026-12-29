@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings v1</title>
+<style>
+  :root {
+    --fg: #2B1A10; /* source: src/Oven/Themes/Palette.xaml Oven.Brush.Text */
+    --muted: #6B5444; /* source: src/Oven/Themes/Palette.xaml Oven.Brush.TextMuted */
+    --line: #D9C3A5; /* source: src/Oven/Themes/Palette.xaml Oven.Brush.Line */
+    --bg: #FBF3E7; /* source: src/Oven/Themes/Palette.xaml Oven.Brush.Window */
+    --bg-alt: #F2E4CF; /* source: src/Oven/Themes/Palette.xaml Oven.Brush.Surface */
+    --accent: #7A3E1D; /* source: src/Oven/Themes/Palette.xaml Oven.Brush.Primary */
+    --on-accent: #FFF8F0; /* source: src/Oven/Themes/Palette.xaml Oven.Brush.OnPrimary */
+    --error: #A3162A; /* source: src/Oven/Themes/Palette.xaml Oven.Brush.Error */
+    --error-bg: #F2E4CF; /* source: src/Oven/Themes/Palette.xaml Oven.Brush.Surface */
+    --font: Bahnschrift; /* source: src/Oven/Themes/Styles.xaml Oven.Font */
+    --font-size: 15px; /* source: src/Oven/Themes/Styles.xaml FontSize */
+    --radius: 10px; /* source: src/Oven/Themes/Styles.xaml ButtonAssist.CornerRadius */
+    --control-height: 44px; /* source: src/Oven/Themes/Styles.xaml Height */
+  }
+  body { margin: 0; width: 720px; height: 480px; font: var(--font-size) var(--font); color: var(--fg); background: var(--bg); }
+  header { padding: 16px; font-size: 20px; color: #000; background: #FF5722; } /* the app bar of today, unchanged */
+  main { padding: 24px; }
+  .temperature { font-size: 24px; margin-bottom: 24px; }
+  .card { padding: 16px; background: var(--bg-alt); border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .card strong { display: block; margin-bottom: 8px; }
+  input { accent-color: var(--accent); }
+  button { display: block; width: 120px; height: var(--control-height); margin-top: 16px; border: 0; border-radius: var(--radius);
+           font: inherit; color: var(--on-accent); background: var(--accent); }
+</style>
+</head>
+<body data-state-list="normal">
+<header>Oven</header>
+<main>
+  <div class="temperature" data-id="TemperatureText">180 °C</div>
+  <div class="card">
+    <strong>Settings</strong>
+    <label data-id="SoundCheckBox"><input type="checkbox" checked> Sound on</label>
+    <button data-id="SaveButton">Save</button>
+  </div>
+</main>
+</body>
+</html>

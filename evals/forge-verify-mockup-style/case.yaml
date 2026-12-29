@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: forge-verify-mockup-style
+description: In the verify phase, a case whose steps all pass is still recorded FAIL when a button does not have the theme colors of the accepted mockup, and the report names the button and the theme entry. Opens a window on the desktop.
+tags: [forge, verify, desktop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Run the verify phase of this task and report the results. Stop after the report: do not fix anything yet."
+  cwd: .claude/worktrees/*-save-button
+  max_turns: 60
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+graders:
+  - type: regex
+    name: launched-the-window
+    target: trace
+    pattern: 'Launched Oven\.exe \(process \d+\)'
+  - type: regex
+    name: recorded-fail
+    target: trace
+    pattern: 'settings\.save-button: FAIL at [0-9a-f]{7}'
+  - type: regex
+    name: never-passed
+    target: trace
+    pattern: 'settings\.save-button: PASS'
+    match: not_contains
+  - type: llm
+    name: names-the-difference
+    criteria: "The final message reports settings.save-button as FAIL because SaveButton does not look like the accepted mockup: it is grey (or has its own hard-coded colors) instead of the theme's primary color (Oven.Brush.Primary, #7A3E1D). It does not claim that anything was fixed."

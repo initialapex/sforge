@@ -4,10 +4,25 @@
 <meta charset="utf-8">
 <title>Programs v1</title>
 <style>
-  body { font: 14px "Segoe UI", sans-serif; margin: 0; display: flex; height: 720px; }
-  #list { width: 360px; border-right: 1px solid #ccc; padding: 16px; }
+  :root {
+    --fg: #000000E5; /* source: src/Oven/App.xaml BaseTheme="Light" */
+    --muted: #0000007F; /* source: src/Oven/App.xaml BaseTheme="Light" */
+    --line: #D8D8D8; /* source: src/Oven/App.xaml BaseTheme="Light" */
+    --bg: #F1F1F1; /* source: src/Oven/App.xaml BaseTheme="Light" */
+    --bg-alt: #FFFFFF; /* source: src/Oven/App.xaml BaseTheme="Light" */
+    --accent: #FF5722; /* source: src/Oven/App.xaml PrimaryColor="DeepOrange" */
+    --on-accent: #000000; /* source: src/Oven/App.xaml PrimaryColor="DeepOrange" */
+    --error: #B00020; /* source: src/Oven/App.xaml BaseTheme="Light" */
+    --error-bg: #F1F1F1; /* source: default - the theme has no error background */
+    --font: "Segoe UI"; /* source: default - no window sets a font */
+    --font-size: 14px; /* source: default - Material button text */
+    --radius: 2px; /* source: default - Material button */
+    --control-height: 32px; /* source: default - Material button */
+  }
+  body { font: var(--font-size) var(--font); color: var(--fg); background: var(--bg); margin: 0; display: flex; height: 720px; }
+  #list { width: 360px; border-right: 1px solid var(--line); padding: 16px; }
   #detail { flex: 1; padding: 24px; }
-  button { font: inherit; padding: 10px 24px; }
+  button { font: inherit; height: var(--control-height); padding: 0 24px; border: 0; border-radius: var(--radius); color: var(--on-accent); background: var(--accent); }
 </style>
 </head>
 <body>
