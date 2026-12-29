@@ -48,8 +48,11 @@ How to ask, what each direction changes, and how to record exceptions:
 
 ## Step 3: Pick the mode
 
-- **Design**: a new screen, dialog, wizard, or flow. Build an HTML mockup from
-  [templates/mockup.html](templates/mockup.html) and give the rest of the output of
+- **Design**: a new screen, dialog, wizard, or flow. Read the project's theme files and
+  put their values into the mockup, each with its source
+  ([references/theme-values.md](references/theme-values.md)); a project without a theme
+  needs the developer's primary color first. Build the HTML mockup from
+  [templates/mockup.html](templates/mockup.html), render and check it, and give the rest of the output of
   [references/design-output.md](references/design-output.md) in the reply: direction,
   flow, components and states table, UI text, open points. The mockup is a prototype:
   in a sforge task it goes to `.sforge/scratch/`, otherwise to a scratch folder outside
@@ -117,6 +120,7 @@ How to ask, what each direction changes, and how to record exceptions:
 | Usability and accessibility: keyboard, focus, contrast, DPI scaling, text length, localization, testing | [references/usability-accessibility.md](references/usability-accessibility.md) |
 | Field operation: touch screens, viewing distance, status at a glance, protection against mis-touch, alarms | [references/field-operation.md](references/field-operation.md) |
 | Design output: HTML mockup and data-ids, flow, components and states table, UI text, open points, ASCII sketches | [references/design-output.md](references/design-output.md), [templates/mockup.html](templates/mockup.html) |
+| Theme values: where a mockup's colors, font, and sizes come from, Material defaults, a project without a theme, checking and rendering | [references/theme-values.md](references/theme-values.md), `scripts/MockupCheck.ps1` |
 | Operation manual: one English HTML file with a table row per control, shortcuts, messages; kept true with every change | [references/operation-manual.md](references/operation-manual.md), [templates/operation-manual.html](templates/operation-manual.html) |
 | Review checklist | [references/review-checklist.md](references/review-checklist.md) |
 | Sources: Nielsen's heuristics, ISO 9241-110, WCAG, Windows guidelines, and the laws behind the rules, mapped to the checklist ids | [references/sources.md](references/sources.md) |

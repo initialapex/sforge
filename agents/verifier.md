@@ -19,6 +19,9 @@ For each acceptance case:
    another way when the case changes data.
 3. `manual`: do not decide it; return the steps and what you observed meanwhile, for the developer.
 
+When Decisions names an accepted mockup, compare the screen of each `agent` case with it as `phases/verify.md` says;
+a difference that it lists as a FAIL fails the case, also when every step of the case passed.
+
 Put evidence under `.sforge/evidence/<case id>/` and give each case one result: PASS, PASS+NOTES, FAIL, or
 INCONCLUSIVE. Record it with the sforge executable (its path is in your brief):
 `sforge verify record <case id> <result> --by verifier --evidence .sforge/evidence/<case id> [--note '...']`; it stores the

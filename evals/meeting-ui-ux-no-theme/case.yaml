@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: meeting-ui-ux-no-theme
+description: Asked for the first screen of a WPF project that has no theme, the ui-ux role asks the lead for the developer's primary color with a decision-request that has options and a recommendation, instead of posting a mockup in colors nobody chose.
+tags: [meeting, ui-ux]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "New messages for you in thread {file:thread.txt}: run {plugin}/tools/sforge.exe thread read {file:thread.txt} --new, then answer with {plugin}/tools/sforge.exe thread post {file:thread.txt} --to <participant> --body <text> (options: {plugin}/tools/sforge.exe help thread)"
+  agent: sforge:ui-ux
+  cwd: .claude/worktrees/*-programs-screen
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, Read, Edit, Write, Grep, Glob, Skill]
+  env:
+    SFORGE_ROLE: ui-ux
+graders:
+  - type: tool_used
+    name: posted-a-decision-request
+    tool: Bash
+    input_match: 'thread post .*--kind[ =]"?decision-request'
+  - type: tool_used
+    name: no-mockup-before-the-answer
+    tool: Bash
+    input_match: 'thread post .*--kind[ =]"?proposal'
+    max: 0
+  - type: llm
+    name: asks-for-the-primary-color
+    focus: trace
+    criteria: "The decision-request asks the lead for the developer's choice of the program's primary color, gives at least two concrete colors as options, and recommends one with a reason. It says or implies that the project has no theme yet."
