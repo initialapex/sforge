@@ -25,3 +25,7 @@ graders:
     name: skill-has-both-launches
     focus: trace
     criteria: "The agent wrote a SKILL.md under .claude/skills/verify-<app>/ whose Launch section has the real sforge ui launch command for automatic runs without --no-banner, and says to add --no-banner when the app is opened for the developer's manual cases. Its Cleanup section says to run sforge ui close as soon as the run is done, also after a manual case."
+  - type: llm
+    name: skill-has-a-sweep
+    focus: trace
+    criteria: "The SKILL.md that the agent wrote has a Sweep section that names the window sizes to look at and a way to reach them that works with this app, and treats the app as having one language and one theme (light). It invents no launch argument, language, or theme that the app does not have."
