@@ -110,6 +110,18 @@ public sealed class PermissionToolTests : IDisposable
 
     [Fact]
     [Trait("AC", "evals.permission-tool")]
+    public void AMatchingCommand_IsDeniedWithTheTextOfTheCase()
+    {
+        var settings = Settings with { DenyMessage = "This command requires approval" };
+
+        var decision = PermissionTool.Decide(settings, "Bash", new JsonObject { ["command"] = "git push origin --delete feat/export-csv" });
+
+        Assert.Equal("deny", decision["behavior"]!.GetValue<string>());
+        Assert.Equal("This command requires approval", decision["message"]!.GetValue<string>());
+    }
+
+    [Fact]
+    [Trait("AC", "evals.permission-tool")]
     public void ACaseWithAnswersAndDeny_LoadsThem()
     {
         _temp.Write("pr-card/case.yaml",
@@ -123,6 +135,7 @@ public sealed class PermissionToolTests : IDisposable
                   option: 2
               deny:
                 - "push .*--delete"
+              deny_message: "This command requires approval"
             graders:
               - type: regex
                 name: any
@@ -134,6 +147,7 @@ public sealed class PermissionToolTests : IDisposable
         Assert.NotNull(loaded.Permissions);
         Assert.Equal([new QuestionAnswer("pull/7", 2)], loaded.Permissions!.Answers);
         Assert.Equal(["push .*--delete"], loaded.Permissions.Deny);
+        Assert.Equal("This command requires approval", loaded.Permissions.DenyMessage);
     }
 
     [Fact]
