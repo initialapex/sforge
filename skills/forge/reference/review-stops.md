@@ -15,17 +15,17 @@ stops.
 ## The script
 
 `scripts/ReviewStop.ps1` in this skill's folder is the only way to write a stop: the app skips an entry with a typo
-without a word. Run it inside the worktree with the Bash tool:
+without a word. Run it inside the worktree, in the form of the shell tool you use:
 
-```
-powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/ReviewStop.ps1" <action>
-```
+| Tool | Command |
+|------|---------|
+| PowerShell | `& "<this skill's folder>\scripts\ReviewStop.ps1" <action>` |
+| Bash | `powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/ReviewStop.ps1" <action>` |
+
+When the host refuses it, see [When the host refuses the script](#when-the-host-refuses-the-script).
 
 `mockup` runs the ui-ux skill's theme check first and refuses a mockup whose theme values have no real source, or are
 left over from the template. Send its message to `ui-ux` for a new version; do not edit the mockup yourself.
-
-The PowerShell tool refuses a nested `powershell`. Without the Bash tool, call the script itself there:
-`& "<this skill's folder>\scripts\ReviewStop.ps1" <action>`.
 
 | Action | What it does |
 |--------|--------------|
@@ -40,6 +40,24 @@ fine. Write no apostrophe in it and do not start it with `/` (Git Bash rewrites 
 
 Never write `.sforge/review-stop.json` by hand, and never write `.sforge/review-stop-answers.json`: that file is the
 app's.
+
+## When the host refuses the script
+
+The host can refuse one form and run the other, so try the form of the other tool once. Not when the refusal says that
+the developer declined, or that a rule or a hook forbids the script: that is an answer, not a matter of form.
+
+Refused in both, or forbidden: there is no stop, and the app shows nothing. Ask in the conversation instead:
+
+- Send the message of step 2 below for a session that the app did not start, with the exact refusal text and the tool
+  of each try. Say that sforge-app does not show this stop, and name no button of it.
+- Then ask for the review with one AskUserQuestion card ([decision-format.md](decision-format.md)): its first line
+  says that the stop could not be written and quotes the refusal, its last line asks for the mockup or the spec.
+  Option 1 accepts, option 2 wants changes.
+- The answer counts like one in the conversation. There is no stop to `clear`.
+
+Never give the developer the script to run, never make its approval a condition of the review, and never wrap or copy
+the script: they only have to answer. For a mockup, run the theme check of the ui-ux skill yourself first, because the
+stop did not; when that is refused too, say that the theme values are unchecked.
 
 ## Stop and wait
 

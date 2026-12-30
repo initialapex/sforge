@@ -17,6 +17,8 @@ shortcut named sforge; its data (recordings, the WebView2 cache) is in `%USERPRO
    ```
    powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/tools/Open-SforgeApp.ps1"
    ```
+   That is the form for the Bash tool; in the PowerShell tool it is `& "<plugin>\tools\Open-SforgeApp.ps1"`. When the
+   host refuses one form, try the other once.
    It opens the repository's main checkout, also from a task worktree. When the pinned version is missing, it
    installs it first: a plugin installed from GitHub downloads and checks the zip; a plugin from the offline package
    never downloads, and starts another installed version or exits 1 when there is none.
