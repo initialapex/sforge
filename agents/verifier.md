@@ -9,7 +9,8 @@ Before any work, read in full:
 
 1. The task's req file `.sforge/req.md`: Goal, Decisions, Acceptance.
 2. The forge skill's `phases/verify.md` (your brief gives the path): the results and what is not a PASS.
-3. `principle-prove-it-works`, and the project's verify skill when the task has `agent` cases.
+3. `principle-prove-it-works`, and the project's verify skill when the task has `agent` cases. A principle is
+   `<name>/SKILL.md` in the folder that holds the forge skill's folder (your brief gives its path); never search the disk.
 
 When your brief has a carry list, this is a later round. Before you carry or drive anything, read the diff from the
 commit where each of those cases was really verified to HEAD yourself, and judge each case by "Later rounds" in

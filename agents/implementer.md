@@ -11,7 +11,8 @@ Before any work, read in full:
 1. The forge skill's `SKILL.md` (the `forge` skill folder of the sforge plugin; your brief gives its path),
    sections 5 to 7: action classes, subagents, principles.
 2. The task's req file `.sforge/req.md`: Goal, Decisions, Acceptance.
-3. `principle-target-before-arrow`, `principle-laziness-protocol`, and `principle-sequence-verifiable-units`.
+3. `principle-target-before-arrow`, `principle-laziness-protocol`, and `principle-sequence-verifiable-units`. A principle is
+   `<name>/SKILL.md` in the folder that holds the forge skill's folder (your brief gives its path); never search the disk.
 
 Rules:
 
