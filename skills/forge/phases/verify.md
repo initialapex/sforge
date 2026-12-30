@@ -71,6 +71,8 @@ shows a screen, check every state that the case reaches in all these combination
 - Take the combinations, and how to switch each, from the `Sweep` section of the project's verify skill. Without that
   section, use the states of the accepted mockup, the smallest and the default window size, and every language and
   theme that the program offers: each language in both sizes, and each further theme in one size.
+  Search the startup code, the launch options, the settings, and the resource files for them before you conclude that
+  there is only one: the default in the XAML does not show the others.
 - `sforge ui` cannot resize a window. When the verify skill does not say how, set the size of the window that this run
   started from a script.
 - Capture first, judge after: take the pictures of all cases and combinations in one go, run `sforge ui close`, then
