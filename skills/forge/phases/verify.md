@@ -60,13 +60,18 @@ It verifies the affected cases again and carries the pass of the others to HEAD.
   --commit <full sha of HEAD>`. `--from` is the commit where the case was really verified, also after an earlier
   carry, and the reason covers the whole diff from there to HEAD, in the developer's language. When the command
   refuses, the case is verified again; when it says that HEAD moved, the verifier stops and reports it.
+- **The sweep is repeated only when the look can have changed:** the diff touches a layout, a style, a resource, a
+  text, or data that the case's screen shows, or you are not sure. Otherwise the verifier drives the steps of an
+  affected case once, in the default window, and its note says that the earlier sweep still holds and why. A case that
+  has no earlier pass is always swept.
 - **`manual` cases follow the same rule:** an unaffected one keeps the developer's pass; an affected one is asked
   again (step 2).
 
 ## Sweep the screens
 
 A layout that is right in one window size, language, or theme can be broken in another. For each `agent` case that
-shows a screen, check every state that the case reaches in all these combinations, in one run:
+shows a screen, check every state that the case reaches in all these combinations, in one run
+(a later round may leave the sweep out, see [Later rounds](#later-rounds)):
 
 - Take the combinations, and how to switch each, from the `Sweep` section of the project's verify skill. Without that
   section, use the states of the accepted mockup, the smallest and the default window size, and every language and
