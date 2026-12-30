@@ -23,6 +23,9 @@ A FAIL does not end the run: one round finds every problem. After a FAIL, do eve
 run, then every other case; when the program crashes, start it again and go on with the next case. Stop early only when
 the program does not build or does not start.
 
+For each `agent` case that shows a screen, sweep the window sizes, languages, and themes as "Sweep the screens" in
+`phases/verify.md` says.
+
 When Decisions names an accepted mockup, compare the screen of each `agent` case with it as `phases/verify.md` says;
 a difference that it lists as a FAIL fails the case, also when every step of the case passed.
 

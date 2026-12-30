@@ -36,6 +36,23 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
    One fix round takes every problem of the report, not only the first one.
    INCONCLUSIVE: fix the environment or the tool, then verify again.
 
+## Sweep the screens
+
+A layout that is right in one window size, language, or theme can be broken in another. For each `agent` case that
+shows a screen, check every state that the case reaches in all these combinations, in one run:
+
+- Take the combinations, and how to switch each, from the `Sweep` section of the project's verify skill. Without that
+  section, use the states of the accepted mockup, the smallest and the default window size, and every language and
+  theme that the program offers: each language in both sizes, and each further theme in one size.
+- `sforge ui` cannot resize a window. When the verify skill does not say how, set the size of the window that this run
+  started from a script.
+- Capture first, judge after: take the pictures of all cases and combinations in one go, run `sforge ui close`, then
+  read them one by one. Name each file after its state and combination, such as `error-min-de-dark.png`.
+- Look for what is cut off, overlaps, is not translated, or cannot be read on its background.
+- A problem in any combination fails the case. Its note names every problem, each with its combination.
+- A combination that could not be reached was not checked: without another problem the case is INCONCLUSIVE, and the
+  note names it.
+
 ## Compare the screen with the accepted mockup
 
 For each `agent` case that shows a screen of the accepted mockup, in the state the case reaches:
