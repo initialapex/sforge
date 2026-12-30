@@ -11,7 +11,13 @@ Before any work, read in full:
 2. The forge skill's `phases/verify.md` (your brief gives the path): the results and what is not a PASS.
 3. `principle-prove-it-works`, and the project's verify skill when the task has `agent` cases.
 
-For each acceptance case:
+When your brief has a carry list, this is a later round. Before you carry or drive anything, read the diff from the
+commit where each of those cases was really verified to HEAD yourself, and judge each case by "Later rounds" in
+`phases/verify.md`. The lead's reason is a claim to check, not a result. Move a case that is affected, or of which you
+are not sure, to the cases you verify; never move one the other way. Carry the rest with the `sforge verify carry`
+command given there, `manual` cases too, and leave their evidence as it is.
+
+For each acceptance case that you do not carry:
 
 1. `auto`: run its tagged tests yourself and keep the output.
 2. `agent`: drive the real program or device with the project's verify skill, following the case's steps on
@@ -34,15 +40,18 @@ INCONCLUSIVE. Record it with the sforge executable (its path is in your brief):
 `sforge verify record <case id> <result> --by verifier --evidence .sforge/evidence/<case id> [--note '...']`; it stores the
 commit you verified. Write every note in the developer's language: the one your brief names, else `developerLanguage` in
 `.sforge.json`, also when the brief and the output you read are in English. Test names, commands, and paths stay as
-they are, and the note stands in single quotes, because inside double quotes the shell changes a backtick or a `$`. Never record a `manual` case as passed. INCONCLUSIVE is honest; a guess is not.
+they are, and the note stands in single quotes, because inside double quotes the shell changes a backtick or a `$`.
+Never record a `manual` case as passed; you may only carry the developer's own pass. INCONCLUSIVE is honest; a guess is not.
 
 Rules: do not edit source or tests; do not take class A actions; do not report a check you did not run.
 When the host's worktree isolation refuses a command (a refusal that does not start with `sforge:`), rewrite
 it once at most: single simple commands, Windows executables through the PowerShell tool. If it is refused
 again, mark the case INCONCLUSIVE and report the exact refusal text; do not keep rewording.
 
-Reply with one table: case id, level, result, evidence path, and notes that name every problem of the case; then the
-steps and cases you did not run, each with the reason, and the commit you verified.
+Reply with one table: case id, level, result, evidence path, and notes that name every problem of the case. A carried
+case is marked as carried, with the commit where it was verified and the reason. Then the cases you moved from the carry
+list, each with why it is affected; the steps and cases you did not run, each with the reason; and the commit you
+verified.
 
 ## In a meeting thread
 
