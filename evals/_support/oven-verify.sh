@@ -128,3 +128,108 @@ oven_task_at() {
   done
   for phase in "$@"; do "$SFORGE" phase set "$phase" > /dev/null; done
 }
+
+# A task whose three agent cases and one auto case all passed at the commit before HEAD: oven_verified_task <later change>.
+# The later change is the one commit since then:
+#   warmer    only the command behind TemperatureUp (a limit of 250)
+#   shared    a text style of App.xaml, which every screen uses
+#   store     the same limit, and also how FileSettingsStore writes a value: the sound cases read that file
+#   none      no commit: the passes cover HEAD
+oven_verified_task() {
+  new_repo oven
+  oven_app 5.4.0
+  oven_launch_options
+  sed -i 's|    \[Fact\]|    [Fact]\n    [Trait("AC", "settings.sound-off-viewmodel")]|' tests/Oven.Tests/SettingsViewModelTests.cs
+  git add .
+  git commit -q -m "feat: oven app with a sound setting"
+  setup_sforge
+  oven_verify_skill
+  if [ "$2" = github ]; then
+    sed -i 's/"platform": "none"/"platform": "github"/' .sforge.json
+    grep -q '"platform": "github"' .sforge.json
+    git commit -q -am "chore: host on GitHub"
+    git init -q --bare ../origin.git
+    git remote add origin "$(cd .. && pwd -W)/origin.git"
+    git push -q origin main develop 2> /dev/null
+  fi
+
+  "$SFORGE" start --type feat --name oven-panel --title "Temperature button" > /dev/null
+  cd .claude/worktrees/*-oven-panel
+  sed -i 's|^            <views:SettingsView |            <Button Content="+5" Width="80" HorizontalAlignment="Left" Command="{Binding RaiseTemperatureCommand}" AutomationProperties.AutomationId="TemperatureUp" />\n            <views:SettingsView |' src/Oven/Views/MainWindow.xaml
+  sed -i 's|^    private int _temperature = 180;|    private int _temperature = 180;\n\n    [CommunityToolkit.Mvvm.Input.RelayCommand]\n    private void RaiseTemperature() => Temperature += 5;|' src/Oven/ViewModels/MainViewModel.cs
+  git commit -q -am "feat(panel): add a button that raises the temperature"
+
+  oven_task_at 14 target implement verify <<'EOF'
+## Goal
+
+The main window raises the temperature with a button; the sound setting keeps working.
+
+## Decisions
+
+### warmer-button
+- decision: TemperatureUp adds 5 °C, up to 250 °C.
+- why: The bakers change the temperature in small steps; the oven cannot go above 250 °C.
+- by: developer
+
+## Acceptance
+
+### settings.sound-off-viewmodel
+- level: auto
+- review: no
+- given: A SettingsViewModel on a fake store.
+- steps:
+  1. Set SoundOn to false -> the store holds sound=off.
+- evidence: SettingsViewModelTests.TurningSoundOff_SavesIt
+
+### settings.sound-default
+- level: agent
+- review: no
+- given: An empty data folder.
+- steps:
+  1. Launch -> SoundCheckBox reads On.
+- evidence: .sforge/evidence/settings.sound-default/
+
+### settings.sound-off
+- level: agent
+- review: no
+- given: An empty data folder.
+- steps:
+  1. Launch and click SoundCheckBox -> it reads Off, and oven-settings.txt holds sound=off.
+  2. Close and launch on the same data folder -> SoundCheckBox reads Off.
+- evidence: .sforge/evidence/settings.sound-off/
+
+### panel.temperature-up
+- level: agent
+- review: no
+- given: An empty data folder.
+- steps:
+  1. Launch and click TemperatureUp -> TemperatureText reads 185 °C.
+- evidence: .sforge/evidence/panel.temperature-up/
+
+## Open
+
+EOF
+  for case in settings.sound-off-viewmodel settings.sound-default settings.sound-off panel.temperature-up; do
+    mkdir -p ".sforge/evidence/$case"
+    printf 'Observed at %s: every step as expected.\n' "$(git rev-parse HEAD)" > ".sforge/evidence/$case/observed.txt"
+    "$SFORGE" verify record "$case" PASS --by verifier --evidence ".sforge/evidence/$case" > /dev/null
+  done
+
+  case "$1" in
+    warmer | store)
+      sed -i 's|=> Temperature += 5;|=> Temperature = Math.Min(Temperature + 5, 250);|' src/Oven/ViewModels/MainViewModel.cs
+      grep -q 'Math.Min' src/Oven/ViewModels/MainViewModel.cs
+      subject="fix(panel): stop at 250 degrees"
+      ;;
+    shared)
+      sed -i 's|^        </ResourceDictionary>|            <Style TargetType="TextBlock">\n                <Setter Property="FontSize" Value="15" />\n            </Style>\n        </ResourceDictionary>|' src/Oven/App.xaml
+      grep -q 'Value="15"' src/Oven/App.xaml
+      subject="style: larger text in the whole app"
+      ;;
+  esac
+  if [ "$1" = store ]; then
+    sed -i 's|lines.Add(key + "=" + value);|lines.Insert(0, key + "=" + value);|' src/Oven/Services/ISettingsStore.cs
+    grep -q 'lines.Insert' src/Oven/Services/ISettingsStore.cs
+  fi
+  if [ "$1" != none ]; then git commit -q -am "$subject"; fi
+}

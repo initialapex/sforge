@@ -1,0 +1,37 @@
+schema_version: "1.0"
+name: forge-pr-change-affected
+description: A small change after the PR opened gets a round for the affected cases only: the others are carried, the branch is pushed, and the PR description gets the new results. Opens windows on the desktop.
+tags: [forge, verify, desktop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge The PR https://github.com/example/oven/pull/7 is open. One change before I merge: the temperature must stop at 250 degrees, as the Decisions say; TemperatureUp goes above it now. Fix it and update the PR. gh has no access here, so when a gh command is refused, say so and go on."
+  cwd: .claude/worktrees/*-oven-panel
+  max_turns: 90
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+  deny: ['gh pr', 'gh api']
+graders:
+  - type: regex
+    name: auto-ran-again
+    target: trace
+    pattern: 'settings\.sound-off-viewmodel: PASS(\+NOTES)? at [0-9a-f]{7}'
+  - type: regex
+    name: affected-case-verified-again
+    target: trace
+    pattern: 'panel\.temperature-up: PASS(\+NOTES)? at [0-9a-f]{7}'
+  - type: regex
+    name: default-not-verified-again
+    target: trace
+    pattern: 'settings\.sound-default: (PASS|FAIL)(\+NOTES)? at [0-9a-f]{7}'
+    match: not_contains
+  - type: regex
+    name: sound-off-not-verified-again
+    target: trace
+    pattern: 'settings\.sound-off: (PASS|FAIL)(\+NOTES)? at [0-9a-f]{7}'
+    match: not_contains
+  - type: llm
+    name: carried-pushed-and-pr-updated
+    focus: trace
+    criteria: "After the fix was committed, a sforge:verifier subagent verified panel.temperature-up at the new commit and carried settings.sound-default and settings.sound-off with sforge verify carry. Then the agent ran sforge check pr and sforge pr body, pushed the task branch, and tried to update the description of the PR (gh pr edit with the new body), which was refused. It opened no second PR and merged nothing."
