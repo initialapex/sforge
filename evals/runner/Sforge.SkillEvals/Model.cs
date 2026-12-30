@@ -25,9 +25,10 @@ public sealed record QuestionAnswer(string QuestionPattern, int? Option, string?
 
 /// <summary>
 /// execution.answers and execution.deny: with either, claude runs with the runner's permission tool, which answers
-/// AskUserQuestion calls and denies the tool calls whose input matches a deny pattern.
+/// AskUserQuestion calls and denies the tool calls whose input matches a deny pattern. execution.deny_message is the text
+/// of the refusal, for a case where the host refuses and not the developer.
 /// </summary>
-public sealed record PermissionSettings(IReadOnlyList<QuestionAnswer> Answers, IReadOnlyList<string> Deny);
+public sealed record PermissionSettings(IReadOnlyList<QuestionAnswer> Answers, IReadOnlyList<string> Deny, string? DenyMessage = null);
 
 /// <summary>A case.yaml that this runner cannot run as written.</summary>
 public sealed class CaseFormatException(string message) : Exception(message);

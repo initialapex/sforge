@@ -15,17 +15,17 @@ stops.
 ## The script
 
 `scripts/ReviewStop.ps1` in this skill's folder is the only way to write a stop: the app skips an entry with a typo
-without a word. Run it inside the worktree with the Bash tool:
+without a word. Run it inside the worktree, in the form of the shell tool you use:
 
-```
-powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/ReviewStop.ps1" <action>
-```
+| Tool | Command |
+|------|---------|
+| PowerShell | `& "<this skill's folder>\scripts\ReviewStop.ps1" <action>` |
+| Bash | `powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/ReviewStop.ps1" <action>` |
+
+When the host refuses it, see [When the host refuses the script](#when-the-host-refuses-the-script).
 
 `mockup` runs the ui-ux skill's theme check first and refuses a mockup whose theme values have no real source, or are
 left over from the template. Send its message to `ui-ux` for a new version; do not edit the mockup yourself.
-
-The PowerShell tool refuses a nested `powershell`. Without the Bash tool, call the script itself there:
-`& "<this skill's folder>\scripts\ReviewStop.ps1" <action>`.
 
 | Action | What it does |
 |--------|--------------|
@@ -40,6 +40,29 @@ fine. Write no apostrophe in it and do not start it with `/` (Git Bash rewrites 
 
 Never write `.sforge/review-stop.json` by hand, and never write `.sforge/review-stop-answers.json`: that file is the
 app's.
+
+## When the host refuses the script
+
+The host can refuse one form and run the other, so try the form of the other tool once. Not when the refusal says that
+the developer declined, or that a rule or a hook forbids the script: that is an answer, not a matter of form. A
+refused `show` counts for every action; do not try the others.
+
+Refused in both, or forbidden: write no stop, and review in the conversation with one AskUserQuestion card. The
+developer may see the card alone, so the card is enough to decide:
+
+- The first line says that the stop could not be written and quotes the refusal.
+- Then the key points, one line each. For a spec: the goal, and every `review: needed` item with its `review-why`. For a
+  mockup: what this version shows and what changed. Then the path of the file to read, `.sforge/req.md` or the mockup.
+- The last line asks for the review. Option 1 accepts, option 2 wants changes. It is a confirmation: no pros and cons.
+- At `spec-mid` the Open questions of the round are further questions of the same call.
+
+The card counts like an answer in the conversation: skip `show` and `clear`. A stop from before the refusal stays in
+the app; say so when you know of one. Your message after the answer names the refusal and the tool of each try, so the
+developer can find the setting.
+
+Never give the developer the script to run, never make its approval a condition of the review, and never wrap or copy
+the script: they only have to answer. For a mockup, run the theme check of the ui-ux skill yourself first, because the
+stop did not; when that is refused too, say on the card that the theme values are unchecked.
 
 ## Stop and wait
 

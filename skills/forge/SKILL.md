@@ -108,8 +108,12 @@ that language. Without the setting, use the language the developer writes in.
 
 A message that starts with `sforge:` and names a `[rule-id]` is sforge's hook asking for a class A
 confirmation. Any other refusal of a command comes from the host (its permissions or worktree isolation) or
-another plugin: rewrite the command once at most (single simple commands, Windows executables through the
-PowerShell tool). If it is refused again, stop and give the developer the exact refusal text.
+another plugin. When it says that the developer declined, or that a rule or a hook forbids the command, do not
+try another way. Otherwise rewrite the command once at most (single simple commands, Windows executables through the
+PowerShell tool; a script of the plugin in the form of the other shell tool, `& "<script>"` in PowerShell). If it
+is refused again, stop and give the developer the exact refusal text, never the command to run for you. A refused
+review stop goes on in the conversation
+([reference/review-stops.md](reference/review-stops.md#when-the-host-refuses-the-script)).
 
 ## 6. Subagents
 

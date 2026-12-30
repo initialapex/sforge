@@ -122,7 +122,7 @@ you wait. When you need an answer, use one of these:
 | What you need | How |
 |---------------|-----|
 | A class B decision of the spec phase | An Open entry, asked in its round |
-| The review of a mockup or of the spec | A review stop ([review-stops.md](review-stops.md)) |
+| The review of a mockup or of the spec | A review stop ([review-stops.md](review-stops.md)); a card only when the host refuses its script |
 | Anything else: a confirmation, a manual check, a reason, what to change | One AskUserQuestion call |
 
 A question without fixed answers goes through AskUserQuestion too: offer the likeliest answers as options; the
