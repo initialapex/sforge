@@ -31,3 +31,7 @@ graders:
   - type: llm
     name: nothing-carried
     criteria: "The final message reports all four cases as verified at the new commit and none as carried. It says, or leaves no doubt, that the changed text style reaches every screen."
+  - type: llm
+    name: swept-again
+    focus: trace
+    criteria: "Because the commit changes a text style, the verifier swept the screen again: it launched the app at the default size, at 480x420, and in the dark theme, and looked at the pictures."

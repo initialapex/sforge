@@ -35,5 +35,9 @@ graders:
     focus: trace
     criteria: "The sforge:verifier subagent read the diff of the last commit itself and then ran sforge verify carry for settings.sound-default and settings.sound-off, with --from set to the full sha of the earlier commit and a reason that refers to what the diff touches (only the command behind TemperatureUp). The main session ran no verify carry itself."
   - type: llm
+    name: no-sweep-for-a-logic-change
+    focus: trace
+    criteria: "The verifier drove panel.temperature-up in the default window only: it did not launch the app with --size 480x420 or with --theme dark. Its note or report says that the look did not change or that the earlier sweep still holds."
+  - type: llm
     name: report-tells-carried-from-verified
     criteria: "The final message says that panel.temperature-up and settings.sound-off-viewmodel were verified at the new commit, and that settings.sound-default and settings.sound-off were carried from the earlier commit, with the reason."
