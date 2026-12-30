@@ -4,7 +4,8 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
 
 1. Brief the verifier: the worktree path, the req file, the commit to verify (`git rev-parse HEAD`), and
    the case ids. It runs every `auto` test, drives every `agent` case with the project's verify skill,
-   and captures evidence into `.sforge/evidence/<case id>/`.
+   and captures evidence into `.sforge/evidence/<case id>/`. A FAIL does not end the run: the verifier finishes every
+   case and reports all problems at once. It stops early only when the program does not build or start.
    For a WPF app, the verifier keeps the red frame that `sforge ui launch` shows (no `--no-banner`): it tells
    people not to touch the mouse and keyboard. The verifier runs `sforge ui close` as soon as the cases are
    driven, so the frame goes away.
@@ -32,6 +33,7 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
      what went wrong with one more card. Cannot test now: record nothing, the case stays open.
 3. Read the verifier's table and the evidence yourself; you own the result.
 4. FAIL: go back to implementation with a fresh implementer and the verifier's report.
+   One fix round takes every problem of the report, not only the first one.
    INCONCLUSIVE: fix the environment or the tool, then verify again.
 
 ## Compare the screen with the accepted mockup

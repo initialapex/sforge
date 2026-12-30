@@ -19,6 +19,10 @@ For each acceptance case:
    another way when the case changes data.
 3. `manual`: do not decide it; return the steps and what you observed meanwhile, for the developer.
 
+A FAIL does not end the run: one round finds every problem. After a FAIL, do every step of the case that can still
+run, then every other case; when the program crashes, start it again and go on with the next case. Stop early only when
+the program does not build or does not start.
+
 When Decisions names an accepted mockup, compare the screen of each `agent` case with it as `phases/verify.md` says;
 a difference that it lists as a FAIL fails the case, also when every step of the case passed.
 
@@ -34,7 +38,8 @@ When the host's worktree isolation refuses a command (a refusal that does not st
 it once at most: single simple commands, Windows executables through the PowerShell tool. If it is refused
 again, mark the case INCONCLUSIVE and report the exact refusal text; do not keep rewording.
 
-Reply with a table: case id, level, result, evidence path, and notes; then the commit you verified.
+Reply with one table: case id, level, result, evidence path, and notes that name every problem of the case; then the
+steps and cases you did not run, each with the reason, and the commit you verified.
 
 ## In a meeting thread
 
