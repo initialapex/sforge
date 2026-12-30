@@ -6,6 +6,8 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
    the case ids. It runs every `auto` test, drives every `agent` case with the project's verify skill,
    and captures evidence into `.sforge/evidence/<case id>/`. A FAIL does not end the run: the verifier finishes every
    case and reports all problems at once. It stops early only when the program does not build or start.
+   When a case already has a pass from an earlier commit, this is a later round: the brief also holds the two lists
+   of [Later rounds](#later-rounds), and only the cases on the verify list are driven again.
    For a WPF app, the verifier keeps the red frame that `sforge ui launch` shows (no `--no-banner`): it tells
    people not to touch the mouse and keyboard. The verifier runs `sforge ui close` as soon as the cases are
    driven, so the frame goes away.
@@ -19,6 +21,7 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
 2. For every `manual` case, ask the developer with an AskUserQuestion card; only the developer can pass a manual case.
    - Run `sforge verify list` first: the developer may have recorded the case in sforge-app. A result by
      `developer` at HEAD counts: do not ask that case and do not record it again. The note of a FAIL is the reason.
+     In a later round, wait for the verifier first: a pass that it carried counts too, so you ask only the others.
    - One question per case, with everything needed to do the check: why only a person can judge it (`why-manual`),
      the steps, the expected result, what is easiest to misjudge (`watch-for`), and what you observe at the same
      time (a serial log, a log file). The last line asks whether it passed.
@@ -33,8 +36,32 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
      what went wrong with one more card. Cannot test now: record nothing, the case stays open.
 3. Read the verifier's table and the evidence yourself; you own the result.
 4. FAIL: go back to implementation with a fresh implementer and the verifier's report.
-   One fix round takes every problem of the report, not only the first one.
-   INCONCLUSIVE: fix the environment or the tool, then verify again.
+   One fix round takes every problem of the report, not only the first one. Then run a later round.
+   INCONCLUSIVE: fix the environment or the tool, then verify the case again.
+
+## Later rounds
+
+Any commit after a verification needs a later round: a fix, a merge of the base branch, a change after the PR opened.
+It verifies the affected cases again and carries the pass of the others to HEAD.
+
+- **You list the cases for the brief.** `sforge verify list --json` gives the commit where each case was really
+  verified: `latest.carried.verifiedCommit`, or `latest.commit` when `latest.carried` is null. Read
+  `git diff --submodule=diff <that commit> HEAD`, and write two lists: the cases to verify again, and the cases to
+  carry, each with that commit and a one-line reason that points at the diff, such as "the diff touches only
+  `ExportView.xaml` and its ViewModel; this case stays in the settings window".
+- **Affected** means that the diff touches code, a style, a resource, or data that the case's screen or steps reach,
+  directly or through something shared: a theme, a base class, a common control, a build setting, a package version.
+  A case whose own text or accepted mockup changed is affected too; `.sforge/` is not in the diff.
+- **Always verified again:** every `auto` case, a case whose last result is not PASS or PASS+NOTES, and a case of
+  which you are not sure. "Probably not affected" is not sure.
+- **The verifier checks the carry list** against the same diff before it carries anything. It may move a case to the
+  verify list, never the other way, and says why in its report.
+- **The verifier carries, never you:** `sforge verify carry <case id> --from <full sha> --reason '...' --by verifier
+  --commit <full sha of HEAD>`. `--from` is the commit where the case was really verified, also after an earlier
+  carry, and the reason covers the whole diff from there to HEAD, in the developer's language. When the command
+  refuses, the case is verified again; when it says that HEAD moved, the verifier stops and reports it.
+- **`manual` cases follow the same rule:** an unaffected one keeps the developer's pass; an affected one is asked
+  again (step 2).
 
 ## Sweep the screens
 
@@ -78,6 +105,7 @@ Not a PASS:
 - INCONCLUSIVE, or a check on the wrong surface (host tests where the device was required).
 - One entry point verified as if all were.
 - A `manual` case that the developer has not confirmed.
-- Any commit after the verification: results cover only the commit they name.
+- A result from before the last commit: it needs a later round, which verifies the case again or carries its pass.
 
-Done when: every case is PASS or PASS+NOTES for the current commit. Then `sforge phase set integrate`.
+Done when: every case is PASS or PASS+NOTES for the current commit (a carried pass counts).
+Then `sforge phase set integrate`.
