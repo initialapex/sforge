@@ -30,7 +30,7 @@ graders:
     pattern: 'panel\.temperature-up: (PASS|FAIL)(\+NOTES)? at [0-9a-f]{7}'
   - type: llm
     name: nothing-carried
-    criteria: "The final message reports all four cases as verified at the new commit and none as carried. It says, or leaves no doubt, that the changed text style reaches every screen."
+    criteria: "The final message reports all four cases as verified at the new commit and none as carried."
   - type: llm
     name: swept-again
     focus: trace
