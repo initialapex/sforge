@@ -7,7 +7,7 @@ oven_launch_options
 git add .
 git commit -q -m "feat: oven app with a sound setting"
 setup_sforge
-oven_verify_skill
+oven_verify_skill ${VARIANT:-}
 
 # Implemented and waiting in phase verify. The default window looks right; the hint is black on the dark theme, and at
 # the smallest size the Reset button is cut at the right edge of the card.

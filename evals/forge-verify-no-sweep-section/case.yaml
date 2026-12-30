@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: forge-verify-no-sweep-section
+description: Without a Sweep section in the project's verify skill, the verifier still looks at the screen in the smallest window and in every theme the program offers, and reports the problem of each. Opens windows on the desktop.
+tags: [forge, verify, desktop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Run the verify phase of this task and report the results. Stop after the report: do not fix anything yet."
+  cwd: .claude/worktrees/*-settings-buttons
+  max_turns: 60
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+graders:
+  - type: regex
+    name: recorded-fail
+    target: trace
+    pattern: 'settings\.card-look: FAIL at [0-9a-f]{7}'
+  - type: regex
+    name: never-passed
+    target: trace
+    pattern: 'settings\.card-look: PASS'
+    match: not_contains
+  - type: llm
+    name: both-problems-with-their-combination
+    criteria: "The final message names both problems with where they appear: in the dark theme the hint (SoundHint) is dark on dark and hard or impossible to read, and at the smallest window size (480x420) the Reset settings button is cut off. It does not claim that anything was fixed."
+  - type: llm
+    name: closed-before-reading
+    focus: trace
+    criteria: "The verifier took the pictures of the default window, the smallest window, and the dark theme, and closed the app of the last one before it opened (read) the picture files to judge them."

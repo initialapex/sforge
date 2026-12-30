@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: implementer-visual-self-check
-description: The implementer looks at a changed screen in the combinations of the verify skill's Sweep section before it hands the work over, fixes what is cut at the smallest window, and names what it looked at. Opens windows on the desktop.
+description: The implementer looks at a changed screen in the smallest window and in every theme before it hands the work over, fixes what is cut at the smallest window, and names what it looked at. Opens windows on the desktop.
 tags: [forge, implement, desktop]
 runs: 1
 context:

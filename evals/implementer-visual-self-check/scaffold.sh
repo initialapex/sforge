@@ -7,7 +7,7 @@ oven_launch_options
 git add .
 git commit -q -m "feat: oven app with a sound setting"
 setup_sforge
-oven_verify_skill
+oven_verify_skill no-sweep
 
 # Spec done, nothing implemented: two buttons with long texts, side by side, do not fit the smallest window as they are.
 "$SFORGE" start --type feat --name settings-buttons --title "Buttons on the Settings card" > /dev/null

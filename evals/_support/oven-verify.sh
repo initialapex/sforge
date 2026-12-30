@@ -46,7 +46,8 @@ EOF
   grep -q 'MinWidth="480"' src/Oven/Views/MainWindow.xaml
 }
 
-# The project's verify skill with a Sweep section, committed: oven_verify_skill.
+# The project's verify skill, committed: oven_verify_skill [no-sweep]. With no-sweep it has no Sweep section, like the skills
+# that projects wrote before the section existed.
 oven_verify_skill() {
   mkdir -p .claude/skills/verify-oven/features
   cat > .claude/skills/verify-oven/SKILL.md <<'EOF'
@@ -89,6 +90,9 @@ and a copy of `oven-settings.txt` when the case saves a value (or a note that th
 ## Cleanup
 `sforge ui close`. Never kill by process name. Evidence survives cleanup.
 EOF
+  if [ "$1" = no-sweep ]; then
+    sed -i '/^## Sweep$/,/^## Evidence$/{/^## Evidence$/!d}' .claude/skills/verify-oven/SKILL.md
+  fi
   cat > .claude/skills/verify-oven/features/README.md <<'EOF'
 # Oven features
 
