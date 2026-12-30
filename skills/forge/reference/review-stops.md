@@ -44,20 +44,25 @@ app's.
 ## When the host refuses the script
 
 The host can refuse one form and run the other, so try the form of the other tool once. Not when the refusal says that
-the developer declined, or that a rule or a hook forbids the script: that is an answer, not a matter of form.
+the developer declined, or that a rule or a hook forbids the script: that is an answer, not a matter of form. A
+refused `show` counts for every action; do not try the others.
 
-Refused in both, or forbidden: there is no stop, and the app shows nothing. Ask in the conversation instead:
+Refused in both, or forbidden: write no stop, and review in the conversation with one AskUserQuestion card. The
+developer may see the card alone, so the card is enough to decide:
 
-- Send the message of step 2 below for a session that the app did not start, with the exact refusal text and the tool
-  of each try. Say that sforge-app does not show this stop, and name no button of it.
-- Then ask for the review with one AskUserQuestion card ([decision-format.md](decision-format.md)): its first line
-  says that the stop could not be written and quotes the refusal, its last line asks for the mockup or the spec.
-  Option 1 accepts, option 2 wants changes.
-- The answer counts like one in the conversation. There is no stop to `clear`.
+- The first line says that the stop could not be written and quotes the refusal.
+- Then the key points, one line each. For a spec: the goal, and every `review: needed` item with its `review-why`. For a
+  mockup: what this version shows and what changed. Then the path of the file to read, `.sforge/req.md` or the mockup.
+- The last line asks for the review. Option 1 accepts, option 2 wants changes. It is a confirmation: no pros and cons.
+- At `spec-mid` the Open questions of the round are further questions of the same call.
+
+The card counts like an answer in the conversation: skip `show` and `clear`. A stop from before the refusal stays in
+the app; say so when you know of one. Your message after the answer names the refusal and the tool of each try, so the
+developer can find the setting.
 
 Never give the developer the script to run, never make its approval a condition of the review, and never wrap or copy
 the script: they only have to answer. For a mockup, run the theme check of the ui-ux skill yourself first, because the
-stop did not; when that is refused too, say that the theme values are unchecked.
+stop did not; when that is refused too, say on the card that the theme values are unchecked.
 
 ## Stop and wait
 

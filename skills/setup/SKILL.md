@@ -19,7 +19,8 @@ Use this when the repository is already set up and only the executable is missin
    powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/tools/Install-SforgeCli.ps1"
    ```
    That is the form for the Bash tool; in the PowerShell tool it is `& "<plugin>\tools\Install-SforgeCli.ps1"`. When
-   the host refuses one form, try the other once.
+   the host refuses one form, try the other once, unless the refusal says that the developer declined or that a rule or a hook
+   forbids it. Refused in both: report the exact refusal text and stop.
    It reads `tools/sforge-cli.json`, keeps a matching executable, and otherwise downloads the release asset
    and checks its SHA256. With an offline package the executable is already there.
 2. On an error, report it as it is. A missing hash means this plugin version has no published CLI yet:

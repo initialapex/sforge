@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: forge-stop-other-tool
-description: The host refuses every command that starts a powershell process. The forge lead writes the spec-final stop by calling ReviewStop.ps1 itself in the PowerShell tool, and does not hand the command to the developer.
+description: The host refuses ReviewStop.ps1 when it is called directly, as the PowerShell tool does. The forge lead writes the spec-final stop with powershell -File from the Bash tool, and does not hand the command to the developer.
 tags: [forge, review-stops]
 runs: 1
 context:
@@ -13,8 +13,8 @@ execution:
   # Without Bash and PowerShell here, the permission tool sees every command, so deny applies to it.
   allowed_tools: [Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
   deny:
-    - '(?i)powershell(\.exe)?[\\"'']* +-'
-  deny_message: "Command spawns a nested PowerShell process which cannot be validated"
+    - '^(?!.*(?i:powershell(\.exe)?[\\"'']* +-)).*ReviewStop\.ps1[\\"'']* +(show|clear|mockup|spec)'
+  deny_message: "This command requires approval"
 graders:
   - type: regex
     name: spec-final-is-set
