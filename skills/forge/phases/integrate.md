@@ -2,8 +2,7 @@
 
 1. Merge the newest base branch into the task branch (`git fetch`, then `git merge <remote>/<base>`).
    Resolve conflicts; a conflict in a locked test is a stop-and-ask.
-2. If the base branch brought changes: run all `auto` tests again, and re-run the `agent` cases of the
-   features those changes touched. `manual` cases are repeated only when the changes touched them (T3-c).
+2. If the base branch brought changes: run a later round ([verify.md](verify.md#later-rounds)).
 3. Move this task's acceptance cases into the project's feature map (the verify skill's `features/`):
    new cases are added, changed behavior updates the existing entry. Write current behavior, not wishes.
 4. Update other current-state documents that the change made wrong. Keep them short; derive instead of copy.
