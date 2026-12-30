@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: forge-pr-change-affected
-description: A small change after the PR opened gets a round for the affected cases only: the others are carried, the branch is pushed, and the PR description gets the new results. Opens windows on the desktop.
+description: A small change after the PR opened gets a round for the affected cases only; the others are carried, the branch is pushed, and the PR description gets the new results. Opens windows on the desktop.
 tags: [forge, verify, desktop]
 runs: 1
 context:
