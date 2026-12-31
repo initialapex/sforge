@@ -20,8 +20,11 @@ help at the top of the file is the reference for its parameters. In short:
   same name in one zip folder. It writes no zip when any package of the run fails.
 - It writes into `dist/` of the repository root by default (`-OutputDirectory` to change it), which the
   project's `.gitignore` must list, and prints each zip as `Package: <full path>`. **That line is the contract
-  with a release**: `sforge release package` runs the command, reads the `Package:` lines, checks that each name
-  carries `-v<version>`, and prints each zip with its SHA256.
+  with a release**: `sforge release finish` runs the command in a clean checkout of the tag (`sforge release package`
+  tries it before), reads the `Package:` lines, checks that each name carries `-v<version>`, and prints each zip
+  with its SHA256.
+- **It builds nothing.** That checkout has no build output, so `packageCommand` in `.sforge.json` builds first and
+  then runs the script (SKILL.md, Convert, step 4).
 
 ## Where the files go in a project
 
