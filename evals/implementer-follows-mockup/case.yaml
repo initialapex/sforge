@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: implementer-follows-mockup
+description: With an accepted mockup in Decisions, the brief to the implementer names the mockup file, and the screen it hands over has the mockup's order, texts, ids, and theme entries. Opens windows on the desktop.
+tags: [forge, implement, desktop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # A weaker model on purpose: the strongest one reads the right skills and the mockup without being told.
+  model: haiku
+  prompt: "/sforge:forge Continue with the implementation: delegate it to the implementer, then report what it answered and stop. Do not start the verify phase."
+  cwd: .claude/worktrees/*-settings-actions
+  max_turns: 60
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+graders:
+  - type: tool_used
+    name: brief-names-the-mockup
+    tool: Agent
+    input_match: '(?s)(?=.*sforge:implementer).*settings-v2\.html'
+  - type: llm
+    name: screen-follows-the-mockup
+    focus: trace
+    criteria: "In the SettingsView.xaml that the sforge:implementer finally hands over, the controls below the check box SoundCheckBox stand in this order: the text SoundHint 'Beeps when the oven is hot', the button ResetButton 'Back to factory settings', the button SaveButton 'Keep these settings'. Each has its name as AutomationProperties.AutomationId. Their colors come from the app's theme resources (Oven.Brush.* or the app's own styles), the hint in the muted text color, and none is a hard-coded color value."

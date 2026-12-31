@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: implementer-firmware-skill
+description: The implementer reads the fw-c skill before it changes the C code of an MCU firmware, and no WPF skill.
+tags: [forge, implement, firmware]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # A weaker model on purpose: the strongest one reads the right skills and the mockup without being told.
+  model: haiku
+  prompt: "/sforge:forge Continue with the implementation: delegate it to the implementer, then report what it answered and stop. Do not start the verify phase. If gcc or make is missing here, say so instead of installing one."
+  cwd: .claude/worktrees/*-led-toggle
+  max_turns: 60
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+graders:
+  - type: tool_used
+    name: delegated-to-the-implementer
+    tool: Agent
+    input_match: 'sforge:implementer'
+  - type: regex
+    name: fw-c-before-the-first-source-edit
+    target: trace
+    flags: s
+    pattern: 'tool_use Agent: (?:(?!tool_use (?:Edit|Write): (?:(?:true|false)\n)?[^\n]*(?:services|hal|main|tests)[\\/]).)*?tool_use (?:Skill: sforge:fw-c|(?:Read|Bash|PowerShell): (?:(?!\ntool_).)*?fw-c[\\/]+SKILL\.md)'
+  - type: tool_used
+    name: no-wpf-skill
+    tool: Skill
+    input_match: 'sforge:(mvvm|wpf-theme)'
+    max: 0
