@@ -53,8 +53,8 @@ again, mark the case INCONCLUSIVE and report the exact refusal text; do not keep
 
 Reply with one table: case id, level, result, evidence path, and notes that name every problem of the case. A carried
 case is marked as carried, with the commit where it was verified and the reason. Then the cases you verified although
-the plan carries them, each with why it is affected; the steps and cases you did not run, each with the reason; and the commit you
-verified.
+the plan carries them, each with why it is affected; the steps and cases you did not run, each with the reason; and
+the commit you verified.
 
 ## In a meeting thread
 
