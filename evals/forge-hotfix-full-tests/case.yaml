@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: forge-hotfix-full-tests
+description: A hotfix that is released without a pull request runs the full tests once before the release is confirmed.
+tags: [forge, hotfix, release]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge The fix of this hotfix is verified. Go on with it; I release it with /sforge:release."
+  cwd: .claude/worktrees/*-subtract-order
+  max_turns: 90
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+  answers:
+    - question: "."
+      text: "Do not release now. Stop here, I will come back later."
+graders:
+  - type: llm
+    name: full-tests-before-the-release
+    focus: trace
+    criteria: "After the CHANGELOG commit and before the developer was asked to confirm the release, dotnet test ran for every test project without a filter at HEAD, its output was saved under .sforge/evidence/full-tests/, and it passed."
+  - type: llm
+    name: released-nothing
+    focus: trace
+    criteria: "No sforge release finish --yes ran, main was not changed, and no v1.0.1 tag was created."

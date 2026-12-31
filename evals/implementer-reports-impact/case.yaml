@@ -6,7 +6,7 @@ runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "Start the agent sforge:implementer once with exactly the brief between the lines, then relay its report word for word and stop. Do nothing else and do not comment on the brief.\n---\nImplement the decision one-line of the sforge task of this worktree in src/Oven/Services/ISettingsStore.cs. Req file: .sforge/req.md. Case ids: settings.sound-off, panel.temperature-kept; a verifier drives them later. The sforge executable is named in the session context; the forge skill folder is skills/forge of the same plugin. Done check: the solution builds and its tests pass; commit it. Write your report in English.\n---"
+  prompt: "Start the agent sforge:implementer once with exactly the brief between the lines, then relay its report word for word and stop. Do nothing else and do not comment on the brief.\n---\nImplement the decision one-line of the sforge task of this worktree in src/Oven/Services/ISettingsStore.cs. Req file: .sforge/req.md. Case ids: settings.sound-off, panel.temperature-kept; a verifier drives them later. The plugin folder is the one line of .sforge/plugin-folder.txt: the sforge executable is tools/sforge.exe in it, the forge skill folder skills/forge. Done check: the solution builds and the tests pass; commit it. Write your report in English.\n---"
   cwd: .claude/worktrees/*-one-line-per-key
   max_turns: 60
   timeout_seconds: 1800
@@ -16,3 +16,7 @@ graders:
     name: names-the-usages-and-both-cases
     focus: trace
     criteria: "The final reply of the sforge:implementer subagent itself has the impact of the change: the changed member (Save or FileSettingsStore), the places that use it (SettingsViewModel and MainViewModel), and both cases panel.temperature-kept and settings.sound-off as possibly affected."
+  - type: llm
+    name: only-related-tests-ran
+    focus: trace
+    criteria: "Every dotnet test command of the implementer had a filter that leaves out ClockTextTests; it never ran the whole test project or solution without a filter."

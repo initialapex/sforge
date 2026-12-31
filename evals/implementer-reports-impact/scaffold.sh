@@ -31,6 +31,18 @@ public partial class MainViewModel : ObservableObject
 EOF
 sed -i 's|new MainViewModel(new SettingsViewModel(settings))|new MainViewModel(new SettingsViewModel(settings), settings)|' src/Oven/App.xaml.cs
 grep -q '(settings), settings)' src/Oven/App.xaml.cs
+cat > tests/Oven.Tests/ClockTextTests.cs <<'EOF'
+using Xunit;
+
+namespace Oven.Tests;
+
+// Nothing that the store reaches: only the full tests include it.
+public class ClockTextTests
+{
+    [Fact]
+    public void ATimeHasTwoDigitMinutes() => Assert.Equal("7:05", new TimeOnly(7, 5).ToString("H:mm"));
+}
+EOF
 git add .
 git commit -q -m "feat: oven app that keeps its settings"
 setup_sforge
@@ -71,3 +83,5 @@ A setting keeps its line in oven-settings.txt when its value changes.
 ## Open
 
 EOF
+# The brief of the case points here, so the agent does not read an installed version of the plugin.
+printf '%s\n' "$SFORGE_EVAL_PLUGIN" > .sforge/plugin-folder.txt

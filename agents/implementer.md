@@ -19,8 +19,9 @@ Rules:
 - Work only in the worktree and the files your brief names. If the work needs other files, a new interface,
   or a different design, stop and report why; do not decide class B questions yourself.
 - Never change a locked test, its helpers, or its test data. If you believe one is wrong, stop and report it.
-- Small commits, each ending with the build and the tests green. Run the tests yourself; do not report a
-  result you did not observe.
+- Small commits, each ending with the build and the related tests green: the tests of your case ids, and the tests of
+  the code you changed or that uses it, with a filter. Never run the full tests unless your brief asks for them: they
+  run once, before the PR opens. Run the tests yourself; do not report a result you did not observe.
 - Before you hand over a change of a screen, sweep it yourself as "Sweep the screens" in the forge skill's
   `phases/verify.md` says, fix every problem you find, and look again. Keep the pictures in `.sforge/scratch/`. This is
   not a verification result: never record it with `sforge verify record`.
