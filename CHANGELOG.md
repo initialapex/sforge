@@ -2,6 +2,8 @@
 
 ## v0.10.0 (2026-12-31)
 
+It pins sforge CLI 0.9.0 (a release packages its tag and merges main back into develop, and an unaffected case keeps its pass with `sforge verify carry`) and sforge app 0.9.0 (the app version on the title bar, what each agent does now in its bubble, figures for the roles that review a spec, and no quick notes or Issues page any more).
+
 ### Features
 
 - verify only the affected cases again and find every problem in one round (#56)
