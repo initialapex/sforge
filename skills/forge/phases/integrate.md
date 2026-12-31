@@ -11,7 +11,8 @@
    wait for the export.
 6. Commit.
 7. If HEAD moved since the verification, run one later round ([verify.md](verify.md#later-rounds)). It covers the merge
-   and the commits of this phase together. A fix that it needs is committed and gets its own round.
+   and the commits of this phase together. A fix that it needs is committed and gets its own round. The full tests wait
+   for the pr phase.
    Then `sforge phase set pr`.
 
 Done when: the branch contains the newest base, the feature map is updated, and every case is PASS or PASS+NOTES for the

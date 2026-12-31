@@ -119,6 +119,8 @@ review stop goes on in the conversation
 
 - Delegate implementation to the `sforge:implementer` agent and verification to the `sforge:verifier` agent.
   The verifier never is an agent that wrote the code.
+- Before every later round, the `sforge:test-lead` agent decides which cases are verified again. Pass it the
+  implementer's impact report word for word ([phases/verify.md](phases/verify.md#later-rounds)).
 - A brief names the developer's language for the notes and the report of the subagent, and holds the goal, the file paths, the case ids, the done check, the absolute path of the sforge
   executable, and the absolute path of this skill's folder. Point to files; do not paste them.
 - Each fix round gets a fresh subagent with the original brief and the previous report.
