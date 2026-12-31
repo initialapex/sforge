@@ -23,8 +23,8 @@ and when the change looks small. Load only the ones that match, and the ones you
 
 | You will change | Load |
 |-----------------|------|
-| C# or XAML of a WPF project (`UseWPF` in the `.csproj`, or `.xaml` files) | `sforge:mvvm` |
-| How a WPF screen looks: a control, layout, style, color, or theme in XAML | also `sforge:wpf-theme` |
+| Any `.xaml` file of a WPF project, also for one new control | `sforge:mvvm` and `sforge:wpf-theme` |
+| C# of a WPF project (`UseWPF` in the `.csproj`) | `sforge:mvvm` |
 | C code of MCU firmware (ESP-IDF, STM32, Zephyr, MCUXpresso, Keil, FX2, FX3), not the PC programs next to it | `sforge:fw-c` |
 | Classes that you add or split | `sforge:ood` |
 | Tests that you add or change | `sforge:testing` |
