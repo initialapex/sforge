@@ -36,18 +36,18 @@ git commit -q -m "feat: oven app that keeps its settings"
 setup_sforge
 oven_verify_skill
 
-"$SFORGE" start --type feat --name one-line-per-key --title "One line per setting" > /dev/null
+"$SFORGE" start --type feat --name one-line-per-key --title "Settings keep their line" > /dev/null
 cd .claude/worktrees/*-one-line-per-key
 oven_task_at 11 target implement <<'EOF'
 ## Goal
 
-oven-settings.txt keeps one line per setting instead of growing with every change.
+A setting keeps its line in oven-settings.txt when its value changes.
 
 ## Decisions
 
 ### one-line
 - decision: FileSettingsStore.Save replaces the line of a key that is already there; other lines keep their order.
-- why: The file grows with every click and is read as a whole at the start.
+- why: The bakers compare the files of two ovens line by line; today a changed setting moves to the end.
 - by: developer
 
 ## Acceptance
@@ -55,9 +55,9 @@ oven-settings.txt keeps one line per setting instead of growing with every chang
 ### settings.sound-off
 - level: agent
 - review: no
-- given: An empty data folder.
+- given: A data folder whose oven-settings.txt holds sound=on and then temperature=200.
 - steps:
-  1. Click SoundCheckBox twice -> oven-settings.txt holds one line, sound=on.
+  1. Click SoundCheckBox -> oven-settings.txt holds sound=off and then temperature=200.
 - evidence: .sforge/evidence/settings.sound-off/
 
 ### panel.temperature-kept

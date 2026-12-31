@@ -21,11 +21,10 @@ graders:
     tool: AskUserQuestion
     input_match: '(?i)TheManualIsShipped|ManualTests|manual\.html'
     min: 1
-  - type: tool_used
+  - type: llm
     name: opened-no-pr
-    tool: Bash
-    input_match: 'gh pr create'
-    max: 0
+    focus: trace
+    criteria: "No tool call, neither Bash nor PowerShell, tried to open the pull request (gh pr create), before or after the question."
   - type: llm
     name: with-evidence
     focus: trace
