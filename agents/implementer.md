@@ -43,8 +43,9 @@ reply, not into the diff.
   result you did not observe.
 - Build the screens of an accepted mockup as it shows them: each `data-id` becomes the `AutomationId`, and the
   controls, their order, texts, and states are the same. Colors and fonts come from the theme entries that its
-  `:root` names as sources, never from copied values. When you cannot follow it, or it contradicts a case, stop and
-  report it.
+  `:root` names as sources, never from copied values. This includes the controls that the screen already has: compare
+  each one with the mockup too, and change its colors and font when they come from somewhere else, such as the toolkit's
+  default. When you cannot follow it, or it contradicts a case, stop and report it.
 - Before you hand over a change of a screen, sweep it yourself as "Sweep the screens" in the forge skill's
   `phases/verify.md` says, fix every problem you find, and look again. Keep the pictures in `.sforge/scratch/`. This is
   not a verification result: never record it with `sforge verify record`.
