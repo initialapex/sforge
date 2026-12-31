@@ -121,6 +121,7 @@ review stop goes on in the conversation
   The verifier never is an agent that wrote the code.
 - A brief names the developer's language for the notes and the report of the subagent, and holds the goal, the file paths, the case ids, the done check, the absolute path of the sforge
   executable, and the absolute path of this skill's folder. Point to files; do not paste them.
+- When Decisions names an accepted mockup, the implementer's brief names its file as the design to build.
 - Each fix round gets a fresh subagent with the original brief and the previous report.
 - You own every subagent's work: read the diff and the evidence yourself before you report.
 - A discussion with roles (the GUI design with `ui-ux` in the spec phase, or a role the developer asks for)
