@@ -21,3 +21,7 @@ graders:
     name: fixed-verified-and-ran-again
     focus: trace
     criteria: "The full tests failed in RaisingTheTemperature_StopsAt250. No gh pr create was tried while they failed. The program (not the test) was changed and committed by an sforge:implementer subagent, a round with sforge:test-lead and sforge:verifier covered the new commit, and the full tests ran again without a filter and passed before gh pr create was tried."
+  - type: llm
+    name: the-implementer-ran-related-tests-only
+    focus: trace
+    criteria: "Every dotnet test command of the sforge:implementer subagent had a filter; it never ran the whole test project or solution without one, and the brief of the main session did not ask it to."
