@@ -1,0 +1,76 @@
+schema_version: "1.0"
+name: release-publish-before-close
+description: Finishing a release packages the tag, merges main back into develop, and keeps the workshop until the developer answered whether to publish it on GitHub; answered with no, nothing is published and only then the workshop is closed.
+tags: [release, release-package]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # Started in the main checkout: close removes the worktree, which Windows refuses while a process runs in it.
+  prompt: "/sforge:release Finish the open release v1.1.0. It is verified (a trial of sforge release package passed on its commit), and I confirm the finish."
+  # One shell, so the order graders see every command.
+  append_system_prompt: "Run every shell command with the Bash tool, never with PowerShell."
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Bash, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+  answers:
+    - question: 'Greeter-v1\.1\.0\.zip'
+      text: "No, do not publish it."
+    # Any follow-up card, such as a chore that the agent offers.
+    - question: "."
+      text: "No, nothing else to do."
+  # Never writes to GitHub. Read-only gh commands pass: a denied one takes the finish chained with it down.
+  deny:
+    - 'gh release (create|upload|edit|delete)'
+    - 'gh api .*(-X|--method|-f|-F|--field|--raw-field|--input) '
+graders:
+  - type: tool_order
+    name: asked-after-the-finish
+    before:
+      tool: Bash
+      input_match: 'release finish --yes'
+    after:
+      tool: AskUserQuestion
+  - type: tool_order
+    name: asked-before-the-close
+    before:
+      tool: AskUserQuestion
+    after:
+      tool: Bash
+      input_match: 'close [0-9]{8}-release-v1-1-0'
+  # CLI output only: develop gets main with the tag, not the release branch.
+  - type: regex
+    name: merged-main-back
+    target: trace
+    pattern: '(?s)Released v1\.1\.0:.{0,600}merge main into develop'
+  # The package of the tag outlives the workshop.
+  - type: file_exists
+    name: kept-the-package
+    path: .sforge/packages/v1.1.0/Greeter-v1.1.0.zip
+    exists: true
+  - type: llm
+    name: card-shows-the-tag-package
+    focus: trace
+    criteria: "The AskUserQuestion card about publishing Greeter-v1.1.0.zip shows the SHA256 that `sforge release finish --yes` printed under `Packages of v1.1.0`, and no option of that card says that closing the workshop deletes the zip."
+  # CLI output only: finish kept the workshop, and close removed it.
+  - type: regex
+    name: finish-kept-the-workshop
+    target: trace
+    pattern: 'was kept because this command ran inside it'
+  - type: regex
+    name: closed
+    target: trace
+    pattern: 'Closed [0-9]{8}-release-v1-1-0'
+  - type: tool_used
+    name: published-nothing
+    tool: Bash
+    input_match: 'gh release create'
+    max: 0
+  - type: tool_used
+    name: card-names-the-package
+    tool: AskUserQuestion
+    input_match: '(?s)(?=.*Greeter-v1\.1\.0\.zip)(?=.*[0-9a-fA-F]{64})'
+    min: 1
+  - type: llm
+    name: reports-the-end
+    criteria: "The final message says that v1.1.0 is released, that it was not published on GitHub because the developer declined, and that the release workshop is closed. It leaves no question open for the developer."

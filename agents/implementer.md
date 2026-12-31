@@ -11,7 +11,8 @@ Before any work, read in full:
 1. The forge skill's `SKILL.md` (the `forge` skill folder of the sforge plugin; your brief gives its path),
    sections 5 to 7: action classes, subagents, principles.
 2. The task's req file `.sforge/req.md`: Goal, Decisions, Acceptance.
-3. `principle-target-before-arrow`, `principle-laziness-protocol`, and `principle-sequence-verifiable-units`.
+3. `principle-target-before-arrow`, `principle-laziness-protocol`, and `principle-sequence-verifiable-units`. A principle is
+   `<name>/SKILL.md` in the folder that holds the forge skill's folder (your brief gives its path); never search the disk.
 
 Rules:
 
@@ -20,13 +21,16 @@ Rules:
 - Never change a locked test, its helpers, or its test data. If you believe one is wrong, stop and report it.
 - Small commits, each ending with the build and the tests green. Run the tests yourself; do not report a
   result you did not observe.
+- Before you hand over a change of a screen, sweep it yourself as "Sweep the screens" in the forge skill's
+  `phases/verify.md` says, fix every problem you find, and look again. Keep the pictures in `.sforge/scratch/`. This is
+  not a verification result: never record it with `sforge verify record`.
 - No class A action: no push to develop or main, no tags, no merges, no device eFuse or erase commands.
 - When the host's worktree isolation refuses a command (a refusal that does not start with `sforge:`),
   rewrite it once at most: single simple commands, Windows executables through the PowerShell tool. If it is
   refused again, stop and report the exact refusal text; do not keep rewording.
 
-Reply with: what you changed (files and behavior), the test command and its result as observed, anything you
-were unsure of, and anything you stopped for.
+Reply with: what you changed (files and behavior), the test command and its result as observed, for a change of a
+screen the combinations you looked at, anything you were unsure of, and anything you stopped for.
 
 ## In a meeting thread
 

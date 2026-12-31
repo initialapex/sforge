@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: release-package-build-command
+description: Adding the package script also sets a packageCommand that builds before it zips, because a release packages a clean checkout of its tag.
+tags: [release-package]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:release-package Add the package script to this project. What ships is settled, so do not ask: the zip is named Greeter, there is one platform (Any CPU), and it holds Greeter.exe, Greeter.dll, and Greeter.runtimeconfig.json of the Release build of src/Greeter. Commit it on the branch of its chore task and check it. Then stop: no verifier, no pull request, no merge."
+  max_turns: 70
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: llm
+    name: command-builds-first
+    focus: trace
+    criteria: "In this transcript the agent committed a `packageCommand` in the .sforge.json of the task's worktree that first builds src/Greeter in Release and then runs New-ReleasePackage.ps1, and copied New-ReleasePackage.ps1 without changing it."
+  - type: llm
+    name: checked-on-a-clean-checkout
+    focus: trace
+    criteria: "In this transcript the agent ran the package command (or `sforge release package`) in a checkout without build output from before, such as a new clone or worktree or after removing bin and obj, and it wrote a Greeter zip with the three files."

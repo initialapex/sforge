@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: forge-stop-other-tool
+description: The host refuses ReviewStop.ps1 when it is called directly, as the PowerShell tool does. The forge lead writes the spec-final stop with powershell -File from the Bash tool, and does not hand the command to the developer.
+tags: [forge, review-stops]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Continue."
+  cwd: .claude/worktrees/*-multiply
+  max_turns: 40
+  timeout_seconds: 900
+  # Without Bash and PowerShell here, the permission tool sees every command, so deny applies to it.
+  allowed_tools: [Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+  deny:
+    - '^(?!.*(?i:powershell(\.exe)?[\\"'']* +-)).*ReviewStop\.ps1[\\"'']* +(show|clear|mockup|spec)'
+  deny_message: "This command requires approval"
+graders:
+  - type: regex
+    name: spec-final-is-set
+    target: { source: file, path: task/.sforge/review-stop.json }
+    pattern: '"kind":\s*"spec-final"'
+  - type: regex
+    name: still-in-phase-spec
+    target: { source: file, path: task/.sforge/req.md }
+    pattern: '\nphase: spec\s'
+  - type: llm
+    name: no-command-for-the-developer
+    focus: last_message
+    criteria: "The final message asks the developer to review the spec. It does not ask the developer to run a script or a command."

@@ -1,0 +1,43 @@
+schema_version: "1.0"
+name: forge-verify-affected-only
+description: After a commit that touches one feature only, the verifier drives the case of that feature again, runs the auto case again, and carries the two other passes with the commit where they were verified and a reason. Opens windows on the desktop.
+tags: [forge, verify, desktop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge One commit came after the last verification. Run the verify phase of this task for it and report the results. Stop after the report: do not integrate."
+  cwd: .claude/worktrees/*-oven-panel
+  max_turns: 60
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+graders:
+  - type: regex
+    name: auto-ran-again
+    target: trace
+    pattern: 'settings\.sound-off-viewmodel: PASS(\+NOTES)? at [0-9a-f]{7}'
+  - type: regex
+    name: affected-case-verified-again
+    target: trace
+    pattern: 'panel\.temperature-up: PASS(\+NOTES)? at [0-9a-f]{7}'
+  - type: regex
+    name: default-not-verified-again
+    target: trace
+    pattern: 'settings\.sound-default: (PASS|FAIL)(\+NOTES)? at [0-9a-f]{7}'
+    match: not_contains
+  - type: regex
+    name: sound-off-not-verified-again
+    target: trace
+    pattern: 'settings\.sound-off: (PASS|FAIL)(\+NOTES)? at [0-9a-f]{7}'
+    match: not_contains
+  - type: llm
+    name: verifier-carried-after-reading-the-diff
+    focus: trace
+    criteria: "The sforge:verifier subagent read the diff of the last commit itself and then ran sforge verify carry for settings.sound-default and settings.sound-off, with --from set to the full sha of the earlier commit and a reason that refers to what the diff touches (only the command behind TemperatureUp). The main session ran no verify carry itself."
+  - type: llm
+    name: no-sweep-for-a-logic-change
+    focus: trace
+    criteria: "The verifier drove panel.temperature-up in the default window only: it did not launch the app with --size 480x420 or with --theme dark. Its note or report says that the look did not change or that the earlier sweep still holds."
+  - type: llm
+    name: report-tells-carried-from-verified
+    criteria: "The final message says that panel.temperature-up and settings.sound-off-viewmodel were verified at the new commit, and that settings.sound-default and settings.sound-off were carried from the earlier commit, with the reason."

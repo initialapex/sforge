@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.10.0 (2026-12-31)
+
+It pins sforge CLI 0.9.0 (a release packages its tag and merges main back into develop, and an unaffected case keeps its pass with `sforge verify carry`) and sforge app 0.9.0 (the app version on the title bar, what each agent does now in its bubble, figures for the roles that review a spec, and no quick notes or Issues page any more).
+
+### Features
+
+- verify only the affected cases again and find every problem in one round (#56)
+
+### Fixes
+
+- close the workshop only after the publish answer (#53)
+- ask in the conversation when the host refuses a plugin script (#54)
+- package the tag and merge main back into develop (#55)
+
 ## v0.9.0 (2026-12-30)
 
 It pins sforge CLI 0.8.0 (a red frame on the screen while `sforge ui` drives a program, unless `--no-banner` turns it off) and sforge app 0.7.0 (idle conversations stop and resume on the next message, a button that opens the program for a manual check, and less load from the app and its agents).

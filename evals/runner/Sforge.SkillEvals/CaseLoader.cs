@@ -18,7 +18,7 @@ public static class CaseLoader
     private static readonly string[] ContextFields = ["scaffold_script"];
 
     private static readonly string[] ExecutionFields =
-        ["prompt", "max_turns", "timeout_seconds", "model", "allowed_tools", "env", "append_system_prompt", "agent", "cwd", "answers", "deny", "app_tool"];
+        ["prompt", "max_turns", "timeout_seconds", "model", "allowed_tools", "env", "append_system_prompt", "agent", "cwd", "answers", "deny", "deny_message", "app_tool"];
 
     private static readonly string[] AnswerFields = ["question", "option", "text"];
 
@@ -121,7 +121,7 @@ public static class CaseLoader
             : value is List<object> list
                 ? list.Select((item, index) => ParseAnswer(item, caseName, index)).ToList()
                 : throw new CaseFormatException($"{caseName}: answers must be a list");
-        return new PermissionSettings(answers, Strings(execution, "deny", caseName));
+        return new PermissionSettings(answers, Strings(execution, "deny", caseName), Text(execution, "deny_message", caseName));
     }
 
     private static QuestionAnswer ParseAnswer(object item, string caseName, int index)

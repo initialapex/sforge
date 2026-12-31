@@ -85,13 +85,17 @@ No theme file and no styled screen to follow:
 
 ## 5. Check it
 
-`scripts/MockupCheck.ps1` in this skill's folder, run inside the project with the Bash tool (from the PowerShell tool:
-`& "<this skill's folder>\scripts\MockupCheck.ps1" <action> -Ref <file>`):
+`scripts/MockupCheck.ps1` in this skill's folder, run inside the project with `check` and then with `render`, in the
+form of the shell tool you use:
 
-```
-powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/MockupCheck.ps1" check -Ref <file>
-powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/MockupCheck.ps1" render -Ref <file>
-```
+| Tool | Command |
+|------|---------|
+| PowerShell | `& "<this skill's folder>\scripts\MockupCheck.ps1" <action> -Ref <file>` |
+| Bash | `powershell -NoProfile -ExecutionPolicy Bypass -File "<this skill's folder>/scripts/MockupCheck.ps1" <action> -Ref <file>` |
+
+When the host refuses one form, try the other once, unless the refusal says that the developer declined or that a rule
+or a hook forbids it. Refused in both: say in your reply that the mockup is not checked or not rendered, with the exact
+refusal text. Never wrap or copy the script, and never give the developer the command to run.
 
 - Run it in the repository, so the sources are found; a mockup outside the repository gets its full path as `-Ref`.
 - `check` fails on a missing token, a value without a real source, and a value left over from the template. It does not

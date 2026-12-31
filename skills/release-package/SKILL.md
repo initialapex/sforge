@@ -21,7 +21,8 @@ The plugin folder is two levels above this skill's folder; the CLI is `<plugin>/
 1. Run `sforge version check --json` in the repository. It reports the `toolchains` (`msbuild`, `esp-idf`,
    `firmware`) and, under `package`, a copied `New-ReleasePackage.ps1` and its state.
 2. A project that packages another way (an installer built by another tool, a web publish) keeps it: write that
-   command as `packageCommand` in `.sforge.json` instead of adding the script, and stop.
+   command as `packageCommand` in `.sforge.json` instead of adding the script, and stop. It must build too: a
+   release packages a clean checkout of its tag.
 3. A toolchain other than msbuild or esp-idf is not supported here yet: say so; do not improvise a package.
 4. The change goes through a `/sforge:forge` task of type `chore` named `release-package` when `.sforge.json`
    exists; otherwise edit the repository after the developer agrees.
@@ -54,10 +55,19 @@ The plugin folder is two levels above this skill's folder; the CLI is `<plugin>/
    }
    ```
 3. Add `dist/` to the project's `.gitignore` (the script writes there).
-4. Nothing goes into `.sforge.json`: a release finds the tracked script by itself.
+4. Set `packageCommand` in `.sforge.json` to the release build of every listed platform, then the script, joined
+   with `&&`. A release packages a clean checkout of its tag, and the script alone builds nothing:
+
+   ```json
+   "packageCommand": "dotnet build src\\App -c Release && powershell -NoProfile -ExecutionPolicy Bypass -File tools\\New-ReleasePackage.ps1 -Version %SFORGE_VERSION%"
+   ```
+
+   `sforge` runs it with cmd.exe and sets `SFORGE_VERSION`. A build that needs more than one line goes into a script
+   of the project that the command calls. Without `.sforge.json` there is nothing to set.
 5. Acceptance cases of the chore, each run, never claimed from reading files:
-   - the release build of every listed platform passes, then the script with `-Version 0.0.0` on a clean
-     checkout writes one zip per platform into `dist/` with the expected entries (list them);
+   - in a new clone of the task branch (no build output), the `packageCommand` with `SFORGE_VERSION` set to
+     `0.0.0` builds and writes one zip per platform into `dist/` with the expected entries (list them); without
+     `.sforge.json`, the release build and then the script with `-Version 0.0.0`;
    - `git status --porcelain` is empty afterwards.
 6. Write in the project's README (build section): `tools\package.psd1` lists what ships, a new output file or
    platform is added there, and the command is
@@ -75,6 +85,9 @@ nothing without the developer's go-ahead:
 | `modified` | Same version, different content: someone changed it in the project | Ask; an update would overwrite that change |
 | `newer` | The copy is newer than this plugin | Nothing; suggest updating the plugin |
 | `current` | Same as bundled | Nothing |
+
+In every state, also look at `packageCommand` in `.sforge.json`: when it is missing or does not build first, a
+release cannot package its tag. Offer a `chore` task that does steps 4 and 5 of Convert.
 
 ## Reply
 

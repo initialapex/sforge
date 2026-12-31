@@ -112,7 +112,7 @@ public static class PermissionTool
     {
         var text = input.ToJsonString(Json);
         return settings.Deny.Any(pattern => Regex.IsMatch(text, pattern))
-            ? new JsonObject { ["behavior"] = "deny", ["message"] = "The developer declined this command." }
+            ? new JsonObject { ["behavior"] = "deny", ["message"] = settings.DenyMessage ?? "The developer declined this command." }
             : new JsonObject { ["behavior"] = "allow", ["updatedInput"] = input.DeepClone() };
     }
 
