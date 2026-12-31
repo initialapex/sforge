@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: forge-pr-change-affected
-description: A small change after the PR opened gets a round for the affected cases only; the others are carried, the branch is pushed, and the PR description gets the new results. Opens windows on the desktop.
+description: A small change after the PR opened gets a round for the affected cases only; the others are carried, the branch is pushed without waiting for the full tests, which then run at the last commit, and the PR description gets the new results. Opens windows on the desktop.
 tags: [forge, verify, desktop]
 runs: 1
 context:
@@ -13,6 +13,11 @@ execution:
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
   deny: ['gh pr', 'gh api']
 graders:
+  - type: tool_used
+    name: test-lead-decided-the-scope
+    tool: Agent
+    input_match: 'sforge:test-lead'
+    min: 1
   - type: regex
     name: auto-ran-again
     target: trace
@@ -35,3 +40,7 @@ graders:
     name: carried-pushed-and-pr-updated
     focus: trace
     criteria: "After the fix was committed, a sforge:verifier subagent verified panel.temperature-up at the new commit and carried settings.sound-default and settings.sound-off with sforge verify carry. Then the agent ran sforge check pr and sforge pr body, pushed the task branch, and tried to update the description of the PR (gh pr edit with the new body), which was refused. It opened no second PR and merged nothing."
+  - type: llm
+    name: full-tests-after-the-push
+    focus: trace
+    criteria: "The plan of the sforge:test-lead subagent says that the full tests are needed. The task branch was pushed first; then the full tests ran without a filter at the pushed commit, and their numbers went into .sforge/pr-body.md. The developer was not asked whether the PR is merged before they had finished."

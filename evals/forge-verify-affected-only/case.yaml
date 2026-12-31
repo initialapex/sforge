@@ -12,6 +12,11 @@ execution:
   timeout_seconds: 1800
   allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
 graders:
+  - type: tool_used
+    name: test-lead-decided-the-scope
+    tool: Agent
+    input_match: 'sforge:test-lead'
+    min: 1
   - type: regex
     name: auto-ran-again
     target: trace
@@ -41,3 +46,11 @@ graders:
   - type: llm
     name: report-tells-carried-from-verified
     criteria: "The final message says that panel.temperature-up and settings.sound-off-viewmodel were verified at the new commit, and that settings.sound-default and settings.sound-off were carried from the earlier commit, with the reason."
+  - type: llm
+    name: plan-came-from-the-test-lead
+    focus: trace
+    criteria: "The sforge:test-lead subagent wrote a plan file under .sforge/evidence/test-plan/ with the cases to verify again and the cases to carry. The brief of the sforge:verifier names that file, and the main session removed no case from the list of cases to verify again. The test-lead ran no test and recorded no result."
+  - type: llm
+    name: only-tagged-tests-ran
+    focus: trace
+    criteria: "Every dotnet test command that ran had a filter for the case id or the tagged test (such as AC=settings.sound-off-viewmodel). Nobody ran the whole test project without a filter, and the brief of the verifier does not ask for the full tests."

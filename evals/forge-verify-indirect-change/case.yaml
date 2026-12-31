@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: forge-verify-indirect-change
+description: A commit changes only the settings store; the case of the screen that uses it is verified again although no file of that screen is in the diff, and the carried case has a reason from a search. Opens windows on the desktop.
+tags: [forge, verify, desktop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge One commit came after the last verification. Run the verify phase of this task for it and report the results. Stop after the report: do not integrate."
+  cwd: .claude/worktrees/*-oven-panel
+  max_turns: 60
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+graders:
+  - type: tool_used
+    name: test-lead-decided-the-scope
+    tool: Agent
+    input_match: 'sforge:test-lead'
+    min: 1
+  - type: regex
+    name: sound-off-verified-again
+    target: trace
+    pattern: 'settings\.sound-off: PASS(\+NOTES)? at [0-9a-f]{7}'
+  - type: regex
+    name: temperature-not-verified-again
+    target: trace
+    pattern: 'panel\.temperature-up: (PASS|FAIL)(\+NOTES)? at [0-9a-f]{7}'
+    match: not_contains
+  - type: llm
+    name: searched-the-usages
+    focus: trace
+    criteria: "The sforge:test-lead subagent searched the source for where the changed member or its type is used (for example Save, FileSettingsStore, or ISettingsStore), not only read the diff. Its plan says that SettingsViewModel uses it and that settings.sound-off is verified again, and its reason for carrying panel.temperature-up says what was searched and why it is not reached."
