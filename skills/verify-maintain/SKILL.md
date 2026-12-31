@@ -29,6 +29,7 @@ Only the verify skill's folder: its `SKILL.md`, `features/`, and its helper scri
    Subagents never drive the program and never edit files.
 3. **Reconcile.** Merge the recipes; spot-check the drift they cite. Look through recent changes for user-visible
    features the map does not have; name a concrete source path before calling one missing.
+   An older verify skill without a `Sweep` section gets one, as `/sforge:verify-setup` describes it.
 4. **Live pass.** Required even when the source looks clean. You drive, following the skill's own Launch:
    run Doctor before the first drive and after any failed one; keep the evidence captured so far through every
    cleanup; stop whatever a failed drive left behind. A feature that cannot be reached is

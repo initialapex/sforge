@@ -37,12 +37,11 @@
      `git add <path>`. Commit the pointers together:
      `chore(submodules): point <path> at the merged <short commit>`, with the PR or MR links in the body.
    - Run `sforge pr submodules` again: no submodule has a problem.
-   - The commit moved HEAD, and every case result covers one HEAD: run phase `verify` again at the new HEAD
-     before step 3.
+   - The commit moved HEAD: run a later round ([verify.md](verify.md#later-rounds)) before step 3.
    - Name the submodule PRs in the root body's What changed (step 4).
-3. Run `sforge check pr` and fix what it lists. It checks: every case PASS at HEAD (re-record cases after any
-   later commit), `manual` cases confirmed by the developer, locked tests unchanged, Open empty, and every
-   changed submodule pointer on its target branch.
+3. Run `sforge check pr` and fix what it lists. It checks: every case PASS at HEAD (a carried pass counts; after
+   any later commit, run a [later round](verify.md#later-rounds) first), `manual` cases confirmed by the developer,
+   locked tests unchanged, Open empty, and every changed submodule pointer on its target branch.
 4. Run `sforge pr body`: it drafts `.sforge/pr-body.md` with Why and Verification, and lists the screenshots
    to attach. Fill the marked sections (What changed, Tradeoffs, Blast Radius); delete the empty ones.
 5. Push the task branch (class C) and open the PR or MR (class C), by `platform` in `.sforge.json`:
@@ -86,8 +85,16 @@
    - On option 2 without a text, ask what to change with one more AskUserQuestion card, never in text: option 1
      handles the comments on the PR or MR, option 2 fixes the failing CI checks, and anything else is typed under
      其他 (Other).
-7. When the developer asks you to handle review comments or CI failures: judge each on its merits, fix or
-   answer it, verify again, and push. Do not merge.
+7. When the developer asks for a change, or to handle review comments or CI failures: judge each on its merits, and
+   fix or answer it. Do not merge. When you committed something, go on in this order:
+   - Run a later round ([verify.md](verify.md#later-rounds)), then `sforge check pr`.
+   - Read the PR's current description, and copy the text that only it holds, such as the developer's edits,
+     into `.sforge/pr-body.md`. Then run `sforge pr body` again: it writes Why and Verification new and keeps the other
+     filled sections. Put back what you had added to those two, and bring What changed up to date.
+   - Push, then update the description, so its Verification section shows the new results. `github`:
+     `gh pr edit <url> --body-file .sforge/pr-body.md --attach <file>...`, with the screenshots again, because the
+     new body drops the attached ones. `gitlab`: put the image links back into the body (step 5), then
+     `glab mr update <iid> --description "$(cat .sforge/pr-body.md)"`.
 
 Done when: every changed submodule's PR or MR is merged, the root points at the merged commits, and the root PR
-is open with the full Verification section.
+is open with the full Verification section for its last commit.
