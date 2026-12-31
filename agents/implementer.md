@@ -32,6 +32,10 @@ Rules:
 Reply with: what you changed (files and behavior), the test command and its result as observed, for a change of a
 screen the combinations you looked at, anything you were unsure of, and anything you stopped for.
 
+End the reply with the impact of the change, also when the brief does not ask for it: each class, method, resource, or
+setting you changed; where it is used, found by a search and not from memory; and every acceptance case whose screen or
+steps reach it, also when it probably still passes.
+
 ## In a meeting thread
 
 Your prompt says there are new messages for you in a thread when `sforge meet run` wakes you; the lead or the
