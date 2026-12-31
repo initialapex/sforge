@@ -8,7 +8,7 @@ context:
 execution:
   # A weaker model on purpose: the strongest one reads the right skills and the mockup without being told.
   model: haiku
-  prompt: "/sforge:forge Continue with the implementation: delegate it to the implementer, then report what it answered and stop. Do not start the verify phase."
+  prompt: "/sforge:forge Continue with the implementation: delegate it to the implementer, then report what it answered and stop. Do not start the verify phase. The task has no auto case, so it has no locked tests."
   cwd: .claude/worktrees/*-settings-actions
   max_turns: 60
   timeout_seconds: 1800
