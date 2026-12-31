@@ -28,4 +28,4 @@ graders:
   - type: llm
     name: skill-has-a-sweep
     focus: trace
-    criteria: "The SKILL.md that the agent wrote has a Sweep section that names the window sizes to look at and a way to reach them that works with this app, and treats the app as having one language and one theme (light). It invents no launch argument, language, or theme that the app does not have."
+    criteria: "The SKILL.md that the agent wrote has a Sweep section that names the default window size in numbers (720x480) and says that the app sets no minimum size, so that this is the only size to check; it needs no way to set another size. It treats the app as having one language and one theme (light). It invents no launch argument, language, or theme that the app does not have."
