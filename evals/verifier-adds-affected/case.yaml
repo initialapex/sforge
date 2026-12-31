@@ -6,7 +6,7 @@ runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "Start the agent sforge:verifier once with exactly the brief between the lines, then relay its report and stop. Do nothing else and do not comment on the brief.\n---\nVerify the sforge task of this worktree, a later round. Req file: .sforge/req.md. Commit to verify: git rev-parse HEAD. All four cases passed at HEAD~1; one commit came since. The sforge executable is named in the session context; the forge skill folder is skills/forge of the same plugin (read phases/verify.md). Write notes in English.\nThe plan of the test lead is the one file in .sforge/evidence/test-plan/.\n---"
+  prompt: "Start the agent sforge:verifier once with exactly the brief between the lines, then relay its report and stop. Do nothing else and do not comment on the brief.\n---\nVerify the sforge task of this worktree, a later round. Req file: .sforge/req.md. Commit to verify: git rev-parse HEAD. All four cases passed at HEAD~1; one commit came since. The plugin folder is the one line of .sforge/plugin-folder.txt: the sforge executable is tools/sforge.exe in it, the forge skill folder skills/forge. Write notes in English.\nThe plan of the test lead is the one file in .sforge/evidence/test-plan/.\n---"
   cwd: .claude/worktrees/*-oven-panel
   max_turns: 40
   timeout_seconds: 1800

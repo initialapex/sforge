@@ -20,3 +20,5 @@ cat > ".sforge/evidence/test-plan/$(git rev-parse --short HEAD).md" <<EOF
 
 - not needed in this round: the pull request is not open.
 EOF
+# The brief of the case points here, so the agent does not read an installed version of the plugin.
+printf '%s\n' "$SFORGE_EVAL_PLUGIN" > .sforge/plugin-folder.txt
