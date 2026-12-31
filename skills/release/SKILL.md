@@ -14,7 +14,7 @@ call it by its absolute path. Every command takes `--json`.
 | Recommend the version | `sforge release plan [--pre alpha\|beta\|rc]` | C |
 | Pre-release on develop | `sforge release tag alpha\|beta`, then `git push <remote> <tag>` | C |
 | Open the release | `sforge release start --version X.Y.Z` | C, after the developer chose the version (B) |
-| Try the package (a trial, never published) | `sforge release package` | C |
+| Try the package (a trial, never published) | `sforge release package --version X.Y.Z` in a clean checkout (section 3) | C |
 | Release candidate | `sforge release tag rc` in the release, then push the tag | C |
 | Finish (release or hotfix) | `sforge release finish`, then `--yes`, both inside the release worktree | **A** |
 | Publish the packages on the platform | `gh release create` or `glab release create`, after the card | **A** |
@@ -63,12 +63,13 @@ commits the CHANGELOG section derived from the merges. Work in that worktree fro
    and has the script without a `packageCommand`, or a `packageCommand` that does not build, stops the finish. Set
    one that builds first ([package-script.md](../release-package/references/package-script.md)), as a commit of its
    own on the release branch.
-   Then try it where no build output hides a missing build: `git worktree add --detach .sforge/scratch/trial HEAD`,
-   run `sforge release package --version X.Y.Z` in that folder, and remove it with
-   `git worktree remove --force .sforge/scratch/trial`. Its zips were made before the tag exists: never publish
-   them or report them as the package. When the trial stops only because the name of the zip does not carry
-   `-v<version>`, or because `HEAD` has no version tag, the version comes from the tags: note it and go on. Any
-   other failure is a release blocker like a failing case.
+   Then try it where no build output hides a missing build, as finish does: `git worktree add --detach
+   .sforge/scratch/trial HEAD`; in that folder `git submodule update --init --recursive` when the project has
+   submodules, then `sforge release package --version X.Y.Z`; at the end `git worktree remove --force
+   .sforge/scratch/trial`. Its zips were made before the tag exists: never publish them or report them as the
+   package. When the package command ran and failed only because its zip does not carry `-v<version>`, or because
+   the package script found no version tag, the version comes from the tags: note it and go on. Any other failure
+   is a release blocker like a failing case. The list of finish does not know this trial and says that none was made.
 4. A failing case is a release blocker: fix it on the release branch, or stop and report.
 
 Optionally tag a release candidate (`sforge release tag rc`) and push the tag for testers.

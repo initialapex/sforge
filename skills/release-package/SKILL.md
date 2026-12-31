@@ -86,6 +86,9 @@ nothing without the developer's go-ahead:
 | `newer` | The copy is newer than this plugin | Nothing; suggest updating the plugin |
 | `current` | Same as bundled | Nothing |
 
+In every state, also look at `packageCommand` in `.sforge.json`: when it is missing or does not build first, a
+release cannot package its tag. Offer a `chore` task that does steps 4 and 5 of Convert.
+
 ## Reply
 
 The toolchain, the platforms and files agreed with the developer, the files copied and changed, the zip names and
