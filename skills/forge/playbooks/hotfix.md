@@ -30,8 +30,9 @@ Read `principle-fix-root-causes`.
 11. Run phase `verify` on the released configuration.
 12. Phase `integrate`: n/a for the develop merge: a hotfix never takes develop. Still update the feature map
     entries the fix changed, and commit. `sforge phase set pr`.
-13. Add the `vX.Y.Z` section to the CHANGELOG (the fix, in the user's words) and commit it. Phase `pr`: n/a
-    when the developer releases with `/sforge:release`; otherwise run phase `pr` against main.
+13. Add the `vX.Y.Z` section to the CHANGELOG (the fix, in the user's words) and commit it. When the
+    developer releases with `/sforge:release`, run the full tests now ([pr.md](../phases/pr.md#full-tests)) and release
+    only after they passed; phase `pr` is then n/a. Otherwise run phase `pr` against main.
 14. Releasing the hotfix (merge into main, tag `vX.Y.Z`, package the tag, merge main back into develop, push)
     is class A: hand it to `/sforge:release` (its sections 3 to 5), which lists every action, asks once, and
     then settles the publishing and every other question.

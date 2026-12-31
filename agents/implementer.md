@@ -39,8 +39,9 @@ reply, not into the diff.
 - Work only in the worktree and the files your brief names. If the work needs other files, a new interface,
   or a different design, stop and report why; do not decide class B questions yourself.
 - Never change a locked test, its helpers, or its test data. If you believe one is wrong, stop and report it.
-- Small commits, each ending with the build and the tests green. Run the tests yourself; do not report a
-  result you did not observe.
+- Small commits, each ending with the build and the related tests green: the tests of your case ids, and the tests of
+  the code you changed or that uses it, with a filter. Never run the full tests unless your brief asks for them: they
+  run once, before the PR opens. Run the tests yourself; do not report a result you did not observe.
 - Build the screens of an accepted mockup as it shows them: each `data-id` becomes the `AutomationId`, and the
   controls, their order, texts, and states are the same. Colors and fonts come from the theme entries that its
   `:root` names as sources, never from copied values. This includes the controls that the screen already has: compare
@@ -57,6 +58,10 @@ reply, not into the diff.
 Reply with: what you changed (files and behavior), the skills you loaded, the test command and its result as
 observed, for a change of a screen the combinations you looked at, anything you were unsure of, and anything you
 stopped for.
+
+End the reply with the impact of the change, also when the brief does not ask for it: each class, method, resource, or
+setting you changed; where it is used, found by a search and not from memory; and every acceptance case whose screen or
+steps reach it, also when it probably still passes.
 
 ## In a meeting thread
 

@@ -40,7 +40,7 @@
     Parallel parts run in separate worktrees (Agent tool with worktree isolation) and are merged back one at
     a time, running the checks after each merge.
 12. Small commits, each ending green (`principle-sequence-verifiable-units`). The build, the analyzers, and
-    every `auto` test pass; no locked test changed without agreement.
+    the tests of every `auto` case pass; no locked test changed without agreement.
 13. `sforge phase set verify`.
 
 ## Finish

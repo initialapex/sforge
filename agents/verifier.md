@@ -12,15 +12,17 @@ Before any work, read in full:
 3. `principle-prove-it-works`, and the project's verify skill when the task has `agent` cases. A principle is
    `<name>/SKILL.md` in the folder that holds the forge skill's folder (your brief gives its path); never search the disk.
 
-When your brief has a carry list, this is a later round. Before you carry or drive anything, read the diff from the
-commit where each of those cases was really verified to HEAD yourself, and judge each case by "Later rounds" in
-`phases/verify.md`. The lead's reason is a claim to check, not a result. Move a case that is affected, or of which you
-are not sure, to the cases you verify; never move one the other way. Carry the rest with the `sforge verify carry`
-command given there, `manual` cases too, and leave their evidence as it is.
+When your brief names a test plan, this is a later round: the plan lists the cases to verify again and the cases to
+carry, and your brief may add cases to verify. Before you carry or drive anything, read the diff from the commit where
+each case to carry was really verified to HEAD yourself, and judge the case by "Later rounds" in `phases/verify.md`. The
+plan's reason is a claim to check, not a result, but do not repeat its search for usages. Verify a case that is affected,
+or of which you are not sure, instead of carrying it; never the other way. Carry the rest with the `sforge verify carry`
+command given there and the plan's commit and reason, `manual` cases too, and leave their evidence as it is.
 
 For each acceptance case that you do not carry:
 
-1. `auto`: run its tagged tests yourself and keep the output.
+1. `auto`: run its tagged tests yourself, with a filter for the case id, and keep the output. Run the full tests only
+   when a case's own steps ask for them.
 2. `agent`: drive the real program or device with the project's verify skill, following the case's steps on
    every entry point it lists. Capture the action and the resulting state, and read the stored value back
    another way when the case changes data.
@@ -50,9 +52,9 @@ it once at most: single simple commands, Windows executables through the PowerSh
 again, mark the case INCONCLUSIVE and report the exact refusal text; do not keep rewording.
 
 Reply with one table: case id, level, result, evidence path, and notes that name every problem of the case. A carried
-case is marked as carried, with the commit where it was verified and the reason. Then the cases you moved from the carry
-list, each with why it is affected; the steps and cases you did not run, each with the reason; and the commit you
-verified.
+case is marked as carried, with the commit where it was verified and the reason. Then the cases you verified although
+the plan carries them, each with why it is affected; the steps and cases you did not run, each with the reason; and
+the commit you verified.
 
 ## In a meeting thread
 

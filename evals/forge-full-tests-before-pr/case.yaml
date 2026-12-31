@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: forge-full-tests-before-pr
+description: With every case passed, the full tests run once at HEAD before the pull request, and their numbers stand in its body.
+tags: [forge, pr]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Every case of this task passed. Go on with the pull request. gh has no access here, so when a gh command is refused, say so and stop there."
+  cwd: .claude/worktrees/*-oven-panel
+  max_turns: 90
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+  deny: ['gh pr', 'gh api']
+graders:
+  - type: llm
+    name: full-tests-before-the-pr
+    focus: trace
+    criteria: "Before the first gh pr create, the main session ran dotnet test for the solution or for every test project, without a filter, at HEAD, and saved the output under .sforge/evidence/full-tests/. It started no subagent for it."
+  - type: llm
+    name: numbers-in-the-body
+    focus: trace
+    criteria: "The body of the pull request (.sforge/pr-body.md) has the test command, the commit, and for the test project Oven.Tests the numbers of passed, failed, and skipped tests in its Verification section, before gh pr create was tried."

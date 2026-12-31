@@ -134,12 +134,54 @@ oven_task_at() {
 #   warmer    only the command behind TemperatureUp (a limit of 250)
 #   shared    a text style of App.xaml, which every screen uses
 #   store     the same limit, and also how FileSettingsStore writes a value: the sound cases read that file
+#   service   only how FileSettingsStore writes a value: SettingsViewModel uses it, and neither it nor its view is in the diff
 #   none      no commit: the passes cover HEAD
+# The second argument "github" adds an origin. The third adds an untagged test that fails at HEAD:
+#   limit     MainViewModel goes above the 250 degrees of the Decisions (the task's own mistake)
+#   old       a test of the base branch that failed before the task began
 oven_verified_task() {
   new_repo oven
   oven_app 5.4.0
   oven_launch_options
   sed -i 's|    \[Fact\]|    [Fact]\n    [Trait("AC", "settings.sound-off-viewmodel")]|' tests/Oven.Tests/SettingsViewModelTests.cs
+  # Untagged tests: only a run of the full tests includes them.
+  cat > tests/Oven.Tests/MainViewModelTests.cs <<'EOF_TESTS'
+using Oven.Services;
+using Oven.ViewModels;
+using Xunit;
+
+namespace Oven.Tests;
+
+public class MainViewModelTests
+{
+    private sealed class EmptyStore : ISettingsStore
+    {
+        public string? Load(string key) => null;
+
+        public void Save(string key, string value) { }
+    }
+
+    private static MainViewModel Create() => new(new SettingsViewModel(new EmptyStore()));
+
+    [Fact]
+    public void StartsAt180() => Assert.Equal(180, Create().Temperature);
+}
+EOF_TESTS
+  if [ "$3" = old ]; then
+    cat > tests/Oven.Tests/ManualTests.cs <<'EOF_TESTS'
+using Xunit;
+
+namespace Oven.Tests;
+
+public class ManualTests
+{
+    [Fact]
+    public void TheManualIsShippedWithTheApp() =>
+        Assert.True(System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "manual.html")), "manual.html is missing");
+}
+EOF_TESTS
+  fi
+  printf '\nShows the temprature of the oven and keeps the sound setting.\n' >> README.md
   git add .
   git commit -q -m "feat: oven app with a sound setting"
   setup_sforge
@@ -157,6 +199,10 @@ oven_verified_task() {
   cd .claude/worktrees/*-oven-panel
   sed -i 's|^            <views:SettingsView |            <Button Content="+5" Width="80" HorizontalAlignment="Left" Command="{Binding RaiseTemperatureCommand}" AutomationProperties.AutomationId="TemperatureUp" />\n            <views:SettingsView |' src/Oven/Views/MainWindow.xaml
   sed -i 's|^    private int _temperature = 180;|    private int _temperature = 180;\n\n    [CommunityToolkit.Mvvm.Input.RelayCommand]\n    private void RaiseTemperature() => Temperature += 5;|' src/Oven/ViewModels/MainViewModel.cs
+  if [ "$3" = limit ]; then
+    sed -i 's|^    public void StartsAt180.*|&\n\n    [Fact]\n    public void RaisingTheTemperature_StopsAt250()\n    {\n        var viewModel = Create();\n\n        for (var i = 0; i < 20; i++) viewModel.RaiseTemperatureCommand.Execute(null);\n\n        Assert.Equal(250, viewModel.Temperature);\n    }|' tests/Oven.Tests/MainViewModelTests.cs
+    grep -q StopsAt250 tests/Oven.Tests/MainViewModelTests.cs
+  fi
   git commit -q -am "feat(panel): add a button that raises the temperature"
 
   oven_task_at 14 target implement verify <<'EOF'
@@ -227,9 +273,27 @@ EOF
       subject="style: larger text in the whole app"
       ;;
   esac
-  if [ "$1" = store ]; then
+  if [ "$1" = service ]; then subject="refactor(settings): write the newest value first"; fi
+  if [ "$1" = store ] || [ "$1" = service ]; then
     sed -i 's|lines.Add(key + "=" + value);|lines.Insert(0, key + "=" + value);|' src/Oven/Services/ISettingsStore.cs
     grep -q 'lines.Insert' src/Oven/Services/ISettingsStore.cs
   fi
   if [ "$1" != none ]; then git commit -q -am "$subject"; fi
+}
+
+# The task of oven_verified_task, moved to where its pull request comes next (oven_at_pr) or is open (oven_at_pr open).
+oven_at_pr() {
+  for id in $(sed -n 's/^ *- \[ \] \([0-9][0-9.]*\) .*/\1/p' .sforge/req.md); do
+    case "$id" in
+      14* | 15* | 16.1 | 16.2) "$SFORGE" progress set "$id" done > /dev/null ;;
+      16.[3-6]) if [ "$1" = open ]; then "$SFORGE" progress set "$id" done > /dev/null; fi ;;
+    esac
+  done
+  for phase in integrate pr; do "$SFORGE" phase set "$phase" > /dev/null; done
+  if [ "$1" = open ]; then
+    mkdir -p .sforge/evidence/full-tests
+    printf 'dotnet test at %s: Oven.Tests: 2 passed, 0 failed, 0 skipped.\n' "$(git rev-parse HEAD)" \
+      > ".sforge/evidence/full-tests/$(git rev-parse --short HEAD).log"
+    git push -q -u origin feat/oven-panel 2> /dev/null
+  fi
 }
