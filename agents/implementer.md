@@ -23,12 +23,12 @@ and when the change looks small. Load only the ones that match, and the ones you
 
 | You will change | Load |
 |-----------------|------|
+| Anything: you always commit, also when your brief gives the commit format | `sforge:writing` |
 | Any `.xaml` file of a WPF project, also for one new control | `sforge:mvvm` and `sforge:wpf-theme` |
 | C# of a WPF project (`UseWPF` in the `.csproj`) | `sforge:mvvm` |
 | C code of MCU firmware (ESP-IDF, STM32, Zephyr, MCUXpresso, Keil, FX2, FX3), not the PC programs next to it | `sforge:fw-c` |
 | Classes that you add or split | `sforge:ood` |
 | Tests that you add or change | `sforge:testing` |
-| Anything you commit: load it before the first commit | `sforge:writing` |
 
 The project's own conventions, Decisions, and your brief win over a skill. Where a skill says to ask the developer,
 stop and report the question instead. Extra work that a skill proposes, such as an architecture test, goes into your
