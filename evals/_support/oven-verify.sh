@@ -286,7 +286,7 @@ oven_at_pr() {
   for id in $(sed -n 's/^ *- \[ \] \([0-9][0-9.]*\) .*/\1/p' .sforge/req.md); do
     case "$id" in
       14* | 15* | 16.1 | 16.2) "$SFORGE" progress set "$id" done > /dev/null ;;
-      16.[3-5]) if [ "$1" = open ]; then "$SFORGE" progress set "$id" done > /dev/null; fi ;;
+      16.[3-6]) if [ "$1" = open ]; then "$SFORGE" progress set "$id" done > /dev/null; fi ;;
     esac
   done
   for phase in integrate pr; do "$SFORGE" phase set "$phase" > /dev/null; done
