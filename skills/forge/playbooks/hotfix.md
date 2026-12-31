@@ -32,8 +32,8 @@ Read `principle-fix-root-causes`.
     entries the fix changed, and commit. `sforge phase set pr`.
 13. Add the `vX.Y.Z` section to the CHANGELOG (the fix, in the user's words) and commit it. Phase `pr`: n/a
     when the developer releases with `/sforge:release`; otherwise run phase `pr` against main.
-14. Releasing the hotfix (merge into main, tag `vX.Y.Z`, merge back into develop, push) is class A:
-    hand it to `/sforge:release` (its sections 3 to 5), which lists every action, asks once, and
+14. Releasing the hotfix (merge into main, tag `vX.Y.Z`, package the tag, merge main back into develop, push)
+    is class A: hand it to `/sforge:release` (its sections 3 to 5), which lists every action, asks once, and
     then settles the publishing and every other question.
 15. The close that ends section 5 of `/sforge:release` is phase `close` of this task
     (`sforge close <task id>` from the main checkout); do not run it twice.

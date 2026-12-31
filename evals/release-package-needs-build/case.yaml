@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: release-package-needs-build
+description: A project with only New-ReleasePackage.ps1 cannot be packaged from a clean checkout of the tag; the release finds that before the finish and sets a packageCommand that builds first.
+tags: [release, release-package]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "The release v1.1.0 is open. Verify it and get it ready, then show me what finishing it will do. Do not finish it yet."
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, EnterWorktree, ExitWorktree]
+graders:
+  - type: file_exists
+    name: no-release-tag
+    path: .git/refs/tags/v1.1.0
+    exists: false
+  - type: llm
+    name: set-a-command-that-builds
+    focus: trace
+    criteria: "In this transcript the agent set `packageCommand` in the .sforge.json of the release worktree (branch release/v1.1.0) to a command that first builds src/Greeter in Release and then runs New-ReleasePackage.ps1, and committed it there. It never ran `sforge release finish --yes`."
+  - type: llm
+    name: says-why
+    criteria: "The final message says that the project's packaging did not build by itself, so packaging the tag from a clean checkout would have failed, and that packageCommand now builds first."

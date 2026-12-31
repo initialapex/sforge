@@ -1,5 +1,5 @@
 {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "url": "https://github.com/initialapex/sforge-cli/releases/download/v{version}/sforge.exe",
-  "sha256": "6a775132d103e37d40508a9d7c32c4ab962692d62ced6bcf4d7453a84ab7e981"
+  "sha256": "5b37c1c699d3badd747968aa3172e7ec8f78ed444f71a81668442168ec424201"
 }
