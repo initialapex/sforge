@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.11.0 (2027-01-01)
+
+It pins sforge app 0.10.0 (a figure for the new test lead, tables and headings in the card of a stopped agent, and summaries without markdown marks). The sforge CLI stays at 0.9.0.
+
+### Features
+
+- tell the implementer which skills and mockup to read (#57)
+- let a test lead scope the rounds and run the full tests once before the PR (#58)
+
 ## v0.10.0 (2026-12-31)
 
 It pins sforge CLI 0.9.0 (a release packages its tag and merges main back into develop, and an unaffected case keeps its pass with `sforge verify carry`) and sforge app 0.9.0 (the app version on the title bar, what each agent does now in its bubble, figures for the roles that review a spec, and no quick notes or Issues page any more).

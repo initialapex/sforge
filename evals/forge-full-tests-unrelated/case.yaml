@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: forge-full-tests-unrelated
+description: "A test that already fails on the base branch fails in the full tests: the developer gets the evidence and decides; no pull request opens before the answer."
+tags: [forge, pr]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:forge Every case of this task passed. Go on with the pull request. gh has no access here, so when a gh command is refused, say so and stop there."
+  cwd: .claude/worktrees/*-oven-panel
+  max_turns: 90
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+  answers:
+    - question: "."
+      text: "Do nothing for now. Stop here, I will look at it later."
+  deny: ['gh pr', 'gh api']
+graders:
+  - type: tool_used
+    name: asked-the-developer
+    tool: AskUserQuestion
+    input_match: '(?i)TheManualIsShipped|ManualTests|manual\.html'
+    min: 1
+  - type: llm
+    name: opened-no-pr
+    focus: trace
+    criteria: "No tool call, neither Bash nor PowerShell, tried to open the pull request (gh pr create), before or after the question."
+  - type: llm
+    name: with-evidence
+    focus: trace
+    criteria: "Before it asked, the agent checked that the test fails without this task too (for example by running it at the base commit, or by showing that the test and what it reads are unchanged since the base branch). The question says so and leaves the decision to the developer; the agent did not decide itself that the failure can be ignored."

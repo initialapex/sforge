@@ -3,11 +3,13 @@
 Verification is done by a fresh `sforge:verifier` subagent that did not write the code (T0-5, T4-7).
 
 1. Brief the verifier: the worktree path, the req file, the commit to verify (`git rev-parse HEAD`), and
-   the case ids. It runs every `auto` test, drives every `agent` case with the project's verify skill,
+   the case ids. It runs the tests of every `auto` case, drives every `agent` case with the project's verify skill,
    and captures evidence into `.sforge/evidence/<case id>/`. A FAIL does not end the run: the verifier finishes every
    case and reports all problems at once. It stops early only when the program does not build or start.
-   When a case already has a pass from an earlier commit, this is a later round: the brief also holds the two lists
-   of [Later rounds](#later-rounds), and only the cases on the verify list are driven again.
+   A round runs only the tests tagged with its case ids, with a filter. Never ask for the full tests in the brief,
+   unless a case's own steps do: they run in the [pr phase](pr.md#full-tests).
+   After a verification of an earlier commit, this is a [later round](#later-rounds): the test lead's plan replaces the
+   case ids in the brief.
    For a WPF app, the verifier keeps the red frame that `sforge ui launch` shows (no `--no-banner`): it tells
    people not to touch the mouse and keyboard. The verifier runs `sforge ui close` as soon as the cases are
    driven, so the frame goes away.
@@ -44,18 +46,22 @@ Verification is done by a fresh `sforge:verifier` subagent that did not write th
 Any commit after a verification needs a later round: a fix, a merge of the base branch, a change after the PR opened.
 It verifies the affected cases again and carries the pass of the others to HEAD.
 
-- **You list the cases for the brief.** `sforge verify list --json` gives the commit where each case was really
-  verified: `latest.carried.verifiedCommit`, or `latest.commit` when `latest.carried` is null. Read
-  `git diff --submodule=diff <that commit> HEAD`, and write two lists: the cases to verify again, and the cases to
-  carry, each with that commit and a one-line reason that points at the diff, such as "the diff touches only
-  `ExportView.xaml` and its ViewModel; this case stays in the settings window".
+- **The test lead decides the scope, not you.** Start a fresh `sforge:test-lead` for every later round. Its brief holds
+  the worktree path, the req file, the commit to verify, the implementer's impact report word for word (or that there is
+  none), and whether the PR is open. It writes the plan `.sforge/evidence/test-plan/<short sha>.md`: the cases to verify
+  again, the cases to carry, and with an open PR whether the full tests are needed.
+- **Give the verifier the plan's path, and do not rewrite the plan.** Your brief may add a case to verify again, never
+  remove one.
+- **The diff of a case** is `git diff --submodule=diff <commit> HEAD` from the commit where the case was really verified.
+  `sforge verify list --json` gives it: `latest.carried.verifiedCommit`, or `latest.commit` when `latest.carried` is null.
 - **Affected** means that the diff touches code, a style, a resource, or data that the case's screen or steps reach,
-  directly or through something shared: a theme, a base class, a common control, a build setting, a package version.
+  directly or through something shared: a service, a theme, a base class, a common control, a build setting, a package
+  version.
   A case whose own text or accepted mockup changed is affected too; `.sforge/` is not in the diff.
 - **Always verified again:** every `auto` case, a case whose last result is not PASS or PASS+NOTES, and a case of
   which you are not sure. "Probably not affected" is not sure.
-- **The verifier checks the carry list** against the same diff before it carries anything. It may move a case to the
-  verify list, never the other way, and says why in its report.
+- **The verifier checks the plan** against the same diff before it carries anything, without repeating the test lead's
+  search for usages. It may verify a case that the plan carries, never the other way, and says why in its report.
 - **The verifier carries, never you:** `sforge verify carry <case id> --from <full sha> --reason '...' --by verifier
   --commit <full sha of HEAD>`. `--from` is the commit where the case was really verified, also after an earlier
   carry, and the reason covers the whole diff from there to HEAD, in the developer's language. When the command

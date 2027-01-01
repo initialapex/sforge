@@ -21,7 +21,7 @@
      submodule's `platform`, against `target`:
      - `github`: `gh pr create --base <target> --head <branch> --title "<title>" --body "<body>"`
      - `gitlab`: `glab mr create --source-branch <branch> --target-branch <target> --title "<title>" --description "<body>" --yes`
-       (`glab` as in step 5).
+       (`glab` as in step 6).
      - `none`: tell the developer to merge `<branch>` into `<target>` of that repository by hand.
      Title: the submodule's own change as `type(scope): subject`; body: its Why and What changed, and the root
      task it belongs to.
@@ -38,13 +38,15 @@
      `chore(submodules): point <path> at the merged <short commit>`, with the PR or MR links in the body.
    - Run `sforge pr submodules` again: no submodule has a problem.
    - The commit moved HEAD: run a later round ([verify.md](verify.md#later-rounds)) before step 3.
-   - Name the submodule PRs in the root body's What changed (step 4).
-3. Run `sforge check pr` and fix what it lists. It checks: every case PASS at HEAD (a carried pass counts; after
+   - Name the submodule PRs in the root body's What changed (step 5).
+3. Run the full tests and wait for them to pass ([Full tests](#full-tests)). Never skip them: this step is n/a only when
+   the repository has no tests.
+4. Run `sforge check pr` and fix what it lists. It checks: every case PASS at HEAD (a carried pass counts; after
    any later commit, run a [later round](verify.md#later-rounds) first), `manual` cases confirmed by the developer,
    locked tests unchanged, Open empty, and every changed submodule pointer on its target branch.
-4. Run `sforge pr body`: it drafts `.sforge/pr-body.md` with Why and Verification, and lists the screenshots
+5. Run `sforge pr body`: it drafts `.sforge/pr-body.md` with Why and Verification, and lists the screenshots
    to attach. Fill the marked sections (What changed, Tradeoffs, Blast Radius); delete the empty ones.
-5. Push the task branch (class C) and open the PR or MR (class C), by `platform` in `.sforge.json`:
+6. Push the task branch (class C) and open the PR or MR (class C), by `platform` in `.sforge.json`:
    - `github`: `gh pr create --base <base> --title "<title>" --body-file .sforge/pr-body.md --attach <file>...`
    - `gitlab`: upload each screenshot first with the GitLab uploads API
      (`glab api --method POST projects/:id/uploads --form file=@<file>`), put the returned Markdown into the
@@ -66,10 +68,10 @@
    - `## What changed`: behavior, not a file list.
    - `## Tradeoffs`: rejected alternatives a reviewer would ask about, with prototype results.
    - `## Blast Radius`: other features this could affect.
-   - `## Verification`: one line per case (id, level, result, evidence), the test command and counts,
+   - `## Verification`: one line per case (id, level, result, evidence), the [full tests](#full-tests),
      the failing-test commit and the fix commit, the verifier, and any locked test changed after the target
      with its reason. Long logs go in `<details>`.
-6. Report the PR link, then ask with one AskUserQuestion call (the PR card). The developer reviews and merges
+7. Report the PR link, then ask with one AskUserQuestion call (the PR card). The developer reviews and merges
    on the platform's page; you never merge (class A).
    - Header exactly `PR` (GitHub) or `MR` (GitLab), and the PR or MR link in the question: the sforge app
      finds the card by both, shows the link, and answers the card when it sees the merge.
@@ -85,16 +87,39 @@
    - On option 2 without a text, ask what to change with one more AskUserQuestion card, never in text: option 1
      handles the comments on the PR or MR, option 2 fixes the failing CI checks, and anything else is typed under
      其他 (Other).
-7. When the developer asks for a change, or to handle review comments or CI failures: judge each on its merits, and
+8. When the developer asks for a change, or to handle review comments or CI failures: judge each on its merits, and
    fix or answer it. Do not merge. When you committed something, go on in this order:
-   - Run a later round ([verify.md](verify.md#later-rounds)), then `sforge check pr`.
+   - Run a later round ([verify.md](verify.md#later-rounds)), then `sforge check pr`. The test lead's plan also says
+     whether the full tests are needed.
    - Read the PR's current description, and copy the text that only it holds, such as the developer's edits,
      into `.sforge/pr-body.md`. Then run `sforge pr body` again: it writes Why and Verification new and keeps the other
-     filled sections. Put back what you had added to those two, and bring What changed up to date.
+     filled sections. Put back what you had added to those two, and bring What changed up to date. For the full tests,
+     Verification says that they are running at the new commit, or, when the plan says not needed, the plan's reason and
+     the commit where they last ran.
    - Push, then update the description, so its Verification section shows the new results. `github`:
      `gh pr edit <url> --body-file .sforge/pr-body.md --attach <file>...`, with the screenshots again, because the
-     new body drops the attached ones. `gitlab`: put the image links back into the body (step 5), then
+     new body drops the attached ones. `gitlab`: put the image links back into the body (step 6), then
      `glab mr update <iid> --description "$(cat .sforge/pr-body.md)"`.
+   - When the plan says needed, run the [full tests](#full-tests) now, after the push, at the last commit only: a newer
+     change stops a run that is still going. Put the result into the description.
+   - Ask the PR card again (step 7), but not while the full tests run, nor with a failure that the
+     developer has not accepted.
+
+## Full tests
+
+Every test project of the repository, without a filter, at HEAD with everything committed. Run them yourself, in the
+background, with the output in `.sforge/evidence/full-tests/<short sha>.log`; a rerun gets its own file. Passed means
+exit code 0 and no failure in any project.
+
+- **The Verification section shows** the command, the commit, and the passed, failed, and skipped tests of each project.
+- **A failure before the PR opened:** open no PR. A fresh implementer fixes it. This and every other commit before the
+  PR opens needs a later round, then the full tests again.
+- **A failure after the PR opened:** first write it into the description, and tell the developer not to merge yet. Then
+  fix it as a change of step 8.
+- **Never ignore a failure that looks unrelated to the task.** Collect evidence, such as the same failure at the base
+  commit, and ask the developer with AskUserQuestion ([decision-format.md](../reference/decision-format.md)). Open no
+  PR before the answer. A failure that the developer accepts stands in the PR with the reason.
+- **When a rerun at the same commit passes,** both results go into the PR.
 
 Done when: every changed submodule's PR or MR is merged, the root points at the merged commits, and the root PR
-is open with the full Verification section for its last commit.
+is open with the full Verification section for its last commit, including the full tests or why they were not needed.

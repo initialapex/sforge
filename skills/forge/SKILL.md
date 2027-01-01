@@ -119,8 +119,13 @@ review stop goes on in the conversation
 
 - Delegate implementation to the `sforge:implementer` agent and verification to the `sforge:verifier` agent.
   The verifier never is an agent that wrote the code.
+- Before every later round, the `sforge:test-lead` agent decides which cases are verified again. Pass it the
+  implementer's impact report word for word ([phases/verify.md](phases/verify.md#later-rounds)).
 - A brief names the developer's language for the notes and the report of the subagent, and holds the goal, the file paths, the case ids, the done check, the absolute path of the sforge
   executable, and the absolute path of this skill's folder. Point to files; do not paste them.
+- The done check of an implementer's brief is the build and the related tests with a filter, also when it fixes a failure
+  of the full tests: you run those yourself, in the [pr phase](phases/pr.md#full-tests).
+- When Decisions names an accepted mockup, the implementer's brief names its file as the design to build.
 - Each fix round gets a fresh subagent with the original brief and the previous report.
 - You own every subagent's work: read the diff and the evidence yourself before you report.
 - A discussion with roles (the GUI design with `ui-ux` in the spec phase, or a role the developer asks for)

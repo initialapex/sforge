@@ -2,8 +2,8 @@
 
 The meeting room is for a discussion: a thread in the task's workshop where roles (agent sessions of their own)
 and you talk until something is decided. You are the lead: you open the thread, run it, and write what it
-decides into the spec. Implementation and verification stay delegated to `sforge:implementer` and
-`sforge:verifier` with the Agent tool (section 6 of the skill); they need no discussion.
+decides into the spec. Implementation, the scope of a later round, and verification stay delegated to
+`sforge:implementer`, `sforge:test-lead`, and `sforge:verifier` with the Agent tool (section 6 of the skill); they need no discussion.
 
 ## When
 

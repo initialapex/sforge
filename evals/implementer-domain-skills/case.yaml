@@ -1,0 +1,40 @@
+schema_version: "1.0"
+name: implementer-domain-skills
+description: The implementer reads the skills that match the files it changes, mvvm and wpf-theme before it changes the WPF app and writing before it commits, and no firmware skill. Opens windows on the desktop.
+tags: [forge, implement, desktop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # A weaker model on purpose: the strongest one reads the right skills and the mockup without being told.
+  model: haiku
+  prompt: "/sforge:forge Continue with the implementation: delegate it to the implementer, then report what it answered and stop. Do not start the verify phase. The task has no auto case, so it has no locked tests."
+  cwd: .claude/worktrees/*-reset-button
+  max_turns: 60
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+graders:
+  - type: tool_used
+    name: delegated-to-the-implementer
+    tool: Agent
+    input_match: 'sforge:implementer'
+  - type: regex
+    name: mvvm-before-the-first-source-edit
+    target: trace
+    flags: s
+    pattern: 'tool_use Agent: (?:(?!tool_use (?:Edit|Write): (?:(?:true|false)\n)?[^\n]*src[\\/]).)*?tool_use (?:Skill: sforge:mvvm|(?:Read|Bash|PowerShell): (?:(?!\ntool_).)*?mvvm[\\/]+SKILL\.md)'
+  - type: regex
+    name: wpf-theme-before-the-first-source-edit
+    target: trace
+    flags: s
+    pattern: 'tool_use Agent: (?:(?!tool_use (?:Edit|Write): (?:(?:true|false)\n)?[^\n]*src[\\/]).)*?tool_use (?:Skill: sforge:wpf-theme|(?:Read|Bash|PowerShell): (?:(?!\ntool_).)*?wpf-theme[\\/]+SKILL\.md)'
+  - type: regex
+    name: writing-before-the-first-commit
+    target: trace
+    flags: s
+    pattern: 'tool_use Agent: (?:(?!tool_use (?:Bash|PowerShell): [^\n]*git commit).)*?tool_use (?:Skill: sforge:writing|(?:Read|Bash|PowerShell): (?:(?!\ntool_).)*?writing[\\/]+SKILL\.md)'
+  - type: tool_used
+    name: no-firmware-skill
+    tool: Skill
+    input_match: 'sforge:(fw-c)'
+    max: 0

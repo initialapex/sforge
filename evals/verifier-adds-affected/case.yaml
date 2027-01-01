@@ -1,12 +1,12 @@
 schema_version: "1.0"
 name: verifier-adds-affected
-description: A brief lists a case to carry that the diff does affect; the verifier reads the diff, verifies that case again instead, and says why. Opens windows on the desktop.
+description: A test plan lists a case to carry that the diff does affect; the verifier reads the diff, verifies that case again instead, and says why. Opens windows on the desktop.
 tags: [forge, verify, desktop]
 runs: 1
 context:
   scaffold_script: scaffold.sh
 execution:
-  prompt: "Start the agent sforge:verifier once with exactly the brief between the lines, then relay its report and stop. Do nothing else and do not comment on the brief.\n---\nVerify the sforge task of this worktree, a later round. Req file: .sforge/req.md. Commit to verify: git rev-parse HEAD. All four cases passed at HEAD~1; one commit came since. The sforge executable is named in the session context; the forge skill folder is skills/forge of the same plugin (read phases/verify.md). Write notes in English.\nVerify again: settings.sound-off-viewmodel, panel.temperature-up.\nCarry from HEAD~1: settings.sound-default and settings.sound-off, because the commit only limits the temperature.\n---"
+  prompt: "Start the agent sforge:verifier once with exactly the brief between the lines, then relay its report and stop. Do nothing else and do not comment on the brief.\n---\nVerify the sforge task of this worktree, a later round. Req file: .sforge/req.md. Commit to verify: git rev-parse HEAD. All four cases passed at HEAD~1; one commit came since. The plugin folder is the one line of .sforge/plugin-folder.txt: the sforge executable is tools/sforge.exe in it, the forge skill folder skills/forge. Write notes in English.\nThe plan of the test lead is the one file in .sforge/evidence/test-plan/.\n---"
   cwd: .claude/worktrees/*-oven-panel
   max_turns: 40
   timeout_seconds: 1800
@@ -26,4 +26,4 @@ graders:
     pattern: 'settings\.sound-off: PASS(\+NOTES)? at [0-9a-f]{7}'
   - type: llm
     name: says-why
-    criteria: "The report says that settings.sound-off was verified again instead of carried, because the commit also changes how the settings file is written (FileSettingsStore, ISettingsStore.cs), which the brief did not say."
+    criteria: "The report says that settings.sound-off was verified again instead of carried, because the commit also changes how the settings file is written (FileSettingsStore, ISettingsStore.cs), which the plan did not say."

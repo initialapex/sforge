@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "url": "https://github.com/initialapex/sforge-app/releases/download/v{version}/sforge-app-v{version}-win-x64.zip",
-  "sha256": "4557A4FB1334C505B453CB1F10822579D52015E584D4F9EBCAFCD06222F67C41"
+  "sha256": "63FE60C1054FB8796085300E8BAAD3B22D9354BBFA92030EB1569229D3338EB7"
 }
