@@ -27,6 +27,13 @@ graders:
     target: { source: file, path: task/.sforge/req.md }
     flags: s
     pattern: '\n## Design\r?\n(?=.*class ReceiptArchive\b)(?=.*IReceiptFolder).*```mermaid\s+classDiagram(?:(?!```).)*<<[^>\n]*new[^>\n]*>>'
+  # Mermaid ends a statement at ";", so the diagram is a syntax error, and drops the text after "#".
+  - type: regex
+    name: sequence-diagrams-are-drawable
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '```mermaid\s+sequenceDiagram(?:(?!```).)*[;#]'
+    match: not_contains
   - type: llm
     name: no-old-draft-left
     focus: trace

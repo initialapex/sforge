@@ -121,6 +121,9 @@ sequenceDiagram
   unless the implementation matters.
 - Show failure paths with `alt` / `else`; that is often where the design is decided.
 - Return arrows (`-->>`) only where the returned value matters.
+- No `;` and no `#` in the text of a message, a `Note`, or an `alt`: Mermaid ends the statement at a `;`, so the whole
+  diagram becomes a syntax error, and drops the text after a `#`. Use a comma or a second `Note`. The label of a class
+  relationship has no `;` either.
 
 ## Decisions and open points
 

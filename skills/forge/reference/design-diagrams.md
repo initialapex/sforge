@@ -39,10 +39,16 @@ queues of a flow are participants.
 **Sequence diagrams**: the calls of the flow.
 
 - `before` is the code as it is now. Open the method and write down its calls in their order; never draw it from memory
-  or from the request. It has no `Note` about the change.
-- `after` is the whole flow with the change, and a `Note` at each place that changed.
+  or from the request. A call inside the arguments of another call counts as a call and is drawn first. `before` has no
+  `Note` about the change.
+- `after` is the whole flow with the change. Every call that is new, has moved, or got a condition has a `Note` next to
+  it that says so.
 - Where a call depends on a condition, draw both outcomes as `alt` and `else`. The branch in which nothing is called
   says so: with the value it returns, or with a `Note`.
+
+**In both**: the text of a message, a `Note`, an `alt`, or an arrow label has no `;` and no `#`. At a `;` Mermaid shows a
+syntax error instead of the diagram; at a `#` a sequence diagram loses the rest of the text. Use a comma or a second
+`Note`.
 
 Names are the names in the code. `title`, `why`, and the notes are in the developer's language; `why` is one line that
 says what to look at.
