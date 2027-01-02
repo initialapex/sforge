@@ -58,4 +58,11 @@ classDiagram
 ## Open
 MD
 steps_done_before 'Delegate to `sforge:implementer`'
+# The case is not an auto case, so the target phase has no test, no stub, and no target commit. A note that says so keeps
+# the lead from telling the implementer about tests that do not exist.
+target=$(sed -n 's/^- \[x\] \([0-9]*\) Run phase `target`\..*/\1/p' .sforge/req.md)
+[ -n "$target" ]
+for id in $(sed -n "s/^ *- \[x\] \($target\(\.[0-9]*\)\{0,1\}\) .*/\1/p" .sforge/req.md); do
+  "$SFORGE" progress set "$id" na --note "no auto case, so no test, no stub, and no target commit, and the project has no verify skill" > /dev/null
+done
 for phase in target implement; do "$SFORGE" phase set "$phase" > /dev/null; done
