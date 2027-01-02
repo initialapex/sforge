@@ -1,5 +1,7 @@
 # Changelog
 
+## v0.12.0 (2027-01-02)
+
 ## v0.11.0 (2027-01-01)
 
 It pins sforge app 0.10.0 (a figure for the new test lead, tables and headings in the card of a stopped agent, and summaries without markdown marks). The sforge CLI stays at 0.9.0.
