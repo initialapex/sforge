@@ -30,7 +30,7 @@ left over from the template. Send its message to `ui-ux` for a new version; do n
 | Action | What it does |
 |--------|--------------|
 | `mockup -Ref .sforge/scratch/<screen>-v<n>.html -Summary '<key points>'` | Stops for this mockup version. The summary is the proposal's key points: what this version shows and what changed |
-| `spec-mid -Summary '<text>'`, `spec-final -Summary '<text>'` | Stops for the spec; the script counts the rounds. The summary says, one line each: what the task solves, what changed since the last round (not in the first), and the point you are least sure of |
+| `spec-mid -Summary '<text>'`, `spec-final -Summary '<text>'` | Stops for the spec and prints the diagrams of Design for your message; the script counts the rounds. The summary says, one line each: what the task solves, what changed since the last round (not in the first), and the point you are least sure of |
 | `show` | Prints the newest mockup stop and the newest spec stop with their state: `waiting`, or the developer's answer |
 | `clear -Kind mockup` or `clear -Kind spec` | Withdraws the waiting stops after an answer in the conversation; a newest stop that the app has answered stays |
 
@@ -74,9 +74,9 @@ stop did not; when that is refused too, say on the card that the theme values ar
    - Any other session: enough to answer from the conversation alone: for a mockup its path and key points; for a
      spec Goal, the Decisions, every diagram of Design as a `mermaid` block of its own, both `before` and `after` of a
      pair, with one line in words next to it that says what to look at
-     ([design-diagrams.md](design-diagrams.md#show-them)), the Acceptance ids with their levels, each
-     `review: needed` item with its `review-why`, and every open question with its cause, options, pros and cons, and
-     recommendation.
+     ([design-diagrams.md](design-diagrams.md#show-them)); the script prints them ready, so paste them unchanged. Then
+     the Acceptance ids with their levels, each `review: needed` item with its `review-why`, and every open question
+     with its cause, options, pros and cons, and recommendation.
 
    Name both ways to answer: in sforge-app, with the button of this stop
    (`mockup`: 接受 or 畫圖回饋 in the 草圖 tab; `spec-mid`: 這幾項 OK，繼續, `spec-final`: 規格 OK，開始, or comments on
