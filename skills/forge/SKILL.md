@@ -169,6 +169,7 @@ a decision, with the decision it changed. The skills are `principle-<name>` next
 ## 8. Files
 
 - Req file format: [reference/req-format.md](reference/req-format.md)
+- Design diagrams, what the spec shows as class and sequence diagrams: [reference/design-diagrams.md](reference/design-diagrams.md)
 - Decision format, how a question is written: [reference/decision-format.md](reference/decision-format.md)
 - Meeting room: [reference/meeting.md](reference/meeting.md)
 - Dispatch to the group's repositories: [reference/dispatch.md](reference/dispatch.md)

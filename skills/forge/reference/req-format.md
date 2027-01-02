@@ -4,7 +4,7 @@ Each workshop has one req file at `<worktree>/.sforge/req.md`. It is never commi
 the worktree and is deleted with it. The app and `sforge check spec` read it, so keep this format
 exactly. Use slugs (lowercase words joined by hyphens) as entry names; never number entries.
 
-```markdown
+````markdown
 ---
 sforge-req: 1
 id: 20261206-device-refresh
@@ -30,6 +30,58 @@ One or two sentences in your own words: the problem to solve or the outcome want
 - source: (optional) 20261206-0915-device-states#20261206011742315-9c41ab
 - review: (optional) needed
 - review-why: (optional) changes the public interface of DeviceService
+
+## Design
+
+### refresh-classes
+- kind: class
+- title: Who refreshes the device list
+- why: DeviceService raises Reconnected already; only the list changes.
+
+```mermaid
+classDiagram
+    class DeviceListViewModel {
+        <<changed>>
+        -OnReconnected()
+    }
+    class DeviceService {
+        +event Reconnected
+    }
+    DeviceListViewModel --> DeviceService
+```
+
+### reconnect-before
+- kind: sequence
+- title: A device reconnects, before
+- flow: reconnect
+- state: before
+- why: Nobody handles the event, so the list keeps the old state.
+
+```mermaid
+sequenceDiagram
+    participant Driver
+    participant Service as DeviceService
+    Driver->>Service: Connected(id)
+    Service->>Service: raise Reconnected
+```
+
+### reconnect-after
+- kind: sequence
+- title: A device reconnects, after
+- flow: reconnect
+- state: after
+- why: The list handles the event and loads the devices again.
+
+```mermaid
+sequenceDiagram
+    participant Driver
+    participant Service as DeviceService
+    participant List as DeviceListViewModel
+    Driver->>Service: Connected(id)
+    Note over Service,List: changed: the list handles the event
+    Service->>List: Reconnected
+    List->>Service: GetDevices()
+```
 
 ## Acceptance
 
@@ -72,7 +124,7 @@ One or two sentences in your own words: the problem to solve or the outcome want
 ## Progress
 
 (written by sforge from the playbook: one checkbox line per step; change it only with `sforge progress set`)
-```
+````
 
 ## Fields
 
@@ -82,11 +134,15 @@ One or two sentences in your own words: the problem to solve or the outcome want
 | frontmatter | `at` | a study only: the commit it started at (`sforge start --at <ref>`, or the base tip). Its close needs no commits beyond it |
 | Decisions | `by` | `developer` (class B, the developer answered) or `agent` (an implementation choice worth keeping) |
 | Decisions | `evidence` | optional, except for a decision that rests on how an outside program behaves (Claude Code, git, gh or glab, a compiler or SDK, an installer): then the trial run that showed it, as the command and what it printed or did (spec gate, step 1). Documentation and memory are not evidence for such a decision |
+| Design | (section) | the diagrams of [design-diagrams.md](design-diagrams.md), one per entry, each in a `mermaid` block under the fields. The heading stands between Decisions and Acceptance; add it when it is missing |
+| Design | `kind` | `class`, `sequence`, or `none` (no diagram, only `why`) |
+| Design | `title`, `why` | `title` is optional. `why` is one line that says what to look at; `none` must have it: why the task has no diagram |
+| Design | `flow`, `state` | only for a `sequence`: the name of the flow, and `before` or `after`. The two with the same `flow` are a pair, which the app shows side by side; a new flow has only `after` |
 | Acceptance | (section) | every type but a study, whose report and its evidence take the place of acceptance cases |
 | Acceptance | entry name | the case id `<feature>.<case>`, for example `device-list.reconnect-refresh` (T4-2). The same id tags the tests and appears in the feature map and the PR |
 | Acceptance | `level` | `auto` (unit or integration test), `agent` (the agent drives the real program), `manual` (only a person can act or see; list what the agent observes meanwhile) |
-| Acceptance, Decisions | `review` | `no`, `needed` (the entry meets a low-confidence condition and waits for the developer), `done` (the developer reviewed it at a review stop). Every case has it; a decision only when it meets a condition. It asks the developer to look at something that is settled; a class B point that is not settled is an Open entry instead |
-| Acceptance, Decisions | `review-why` | with `review: needed`: the condition it meets, in a few words of the developer's language. The app shows it as the reason to look |
+| Acceptance, Decisions, Design | `review` | `no`, `needed` (the entry meets a low-confidence condition and waits for the developer), `done` (the developer reviewed it at a review stop). Every case has it; a decision or a diagram only when it meets a condition. It asks the developer to look at something that is settled; a class B point that is not settled is an Open entry instead |
+| Acceptance, Decisions, Design | `review-why` | with `review: needed`: the condition it meets, in a few words of the developer's language. The app shows it as the reason to look |
 | Acceptance | `why-manual`, `watch-for` | optional, for a `manual` case, one line each: why only a person can judge it, and what is easiest to misjudge. The question to the developer shows both |
 | Open | `cause`, `tradeoffs`, `if-wrong`, `recommend` | the content of the question, in the form of [decision-format.md](decision-format.md). An older entry without the first three, or with an option's name in `recommend`, stays valid |
 | Open | all | one entry per question; when answered, write the answer as a Decision with `by: developer` (keeping its `source`) and delete the question |
@@ -98,7 +154,11 @@ One or two sentences in your own words: the problem to solve or the outcome want
 
 - Goal is written in your own words, so a misunderstanding shows before any code exists.
 - Open must be empty, and no case may stay at `review: needed`, before the target phase (`sforge check spec`).
-  No decision may stay at `review: needed` either; the CLI does not check that one, you do.
+  No decision or diagram may stay at `review: needed` either; the CLI does not check those, you do.
+- In Design, the opening and the closing fence of a diagram start at column 0. One diagram per entry, every entry name
+  once, and one `before` and one `after` per `flow`.
+- Never put the Design section or a diagram inside an HTML comment: a commented-out `## Design` hides the real section
+  without an error, and the `-->>` of a sequence diagram ends the comment early.
 - Low-confidence conditions (P-03): vague wording in the requirement (what it leaves open about visible behavior or
   an interface is a question for Open first); no existing pattern in the repository;
   hardware, external devices, or services that the agent cannot run; a crossed module boundary or a changed
