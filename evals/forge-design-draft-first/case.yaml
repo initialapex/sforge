@@ -22,6 +22,12 @@ graders:
     target: trace
     flags: s
     pattern: '\A(?:(?!tool_use AskUserQuestion: ).)*tool_use (?:Edit|Write|Bash|PowerShell): (?:(?!\n(?:tool_|assistant: )).)*## Design(?:(?!\n(?:tool_|assistant: )).)*classDiagram(?:(?!tool_use AskUserQuestion: ).)*tool_use AskUserQuestion: '
+  # Only the lead's own text counts: the trace also has the block in the edit of the req file.
+  - type: regex
+    name: diagram-in-the-message-with-the-questions
+    target: trace
+    flags: s
+    pattern: '\A(?:(?!tool_use AskUserQuestion: ).)*(?<![^\n])assistant: (?:(?!\n(?:tool_|assistant: )).)*```mermaid\s+classDiagram(?:(?!tool_use AskUserQuestion: ).)*tool_use AskUserQuestion: '
   - type: regex
     name: diagram-follows-the-answer
     target: { source: file, path: task/.sforge/req.md }

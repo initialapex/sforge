@@ -14,7 +14,8 @@
 5. Behavior changes that users will notice beyond the fix itself are class B: put them in Open.
 6. Read [reference/design-diagrams.md](../reference/design-diagrams.md) and draw the design into Design, before any
    question to the developer. It says which diagrams this task needs. Redraw them after every answer that changes the
-   design.
+   design. In a session that sforge-app did not start, the message with the questions shows every diagram as a `mermaid`
+   block, above the question card.
 7. Ask the Open questions in rounds (class B in the forge skill); move answers to Decisions.
 8. Run phase `spec-gate`.
 

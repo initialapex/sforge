@@ -21,7 +21,8 @@
    Choices that change architecture or data flow: add them to Open with the evidence.
 6. Read [reference/design-diagrams.md](../reference/design-diagrams.md) and draw the design into Design, before any
    question to the developer. It says which diagrams this task needs. Redraw them after every answer that changes the
-   design.
+   design. In a session that sforge-app did not start, the message with the questions shows every diagram as a `mermaid`
+   block, above the question card.
 7. Ask the developer the Open questions in rounds (class B in the forge skill): each round asks every
    question without a pending `after:`. Move each answer to Decisions (`by: developer`), then ask the
    questions that waited for it.
