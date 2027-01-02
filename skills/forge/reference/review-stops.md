@@ -6,7 +6,7 @@ and 規格 tabs of the task) or in the conversation; both count the same.
 | Stop | When | What the developer reviews |
 |------|------|----------------------------|
 | `mockup` | Every mockup version of `ui-ux`, one at a time | The mockup: accept it, or send a sketch or words |
-| `spec-mid` | A round of questions goes out while a case or decision is at `review: needed` | Those items, together with the questions |
+| `spec-mid` | A round of questions goes out while a case, decision, or diagram is at `review: needed` | Those items, together with the questions |
 | `spec-final` | The spec is complete, in phase `spec-gate` | The whole spec |
 
 Low-confidence items without a question left to ask get no `spec-mid`: `spec-final` covers them. A study has no
@@ -51,8 +51,9 @@ Refused in both, or forbidden: write no stop, and review in the conversation wit
 developer may see the card alone, so the card is enough to decide:
 
 - The first line says that the stop could not be written and quotes the refusal.
-- Then the key points, one line each. For a spec: the goal, and every `review: needed` item with its `review-why`. For a
-  mockup: what this version shows and what changed. Then the path of the file to read, `.sforge/req.md` or the mockup.
+- Then the key points, one line each. For a spec: the goal, what each diagram of Design shows, and every
+  `review: needed` item with its `review-why`. For a mockup: what this version shows and what changed. Then the
+  path of the file to read, `.sforge/req.md` or the mockup.
 - The last line asks for the review. Option 1 accepts, option 2 wants changes. It is a confirmation: no pros and cons.
 - At `spec-mid` the Open questions of the round are further questions of the same call.
 
@@ -71,8 +72,10 @@ stop did not; when that is refused too, say on the card that the theme values ar
    - sforge-app started this session (`mcp__sforge_app__open_task` is among your tools, also as a deferred one): the
      summary of the stop and the tab to open, nothing more. The app shows the rest; do not repeat the spec.
    - Any other session: enough to answer from the conversation alone: for a mockup its path and key points; for a
-     spec Goal, the Decisions, the Acceptance ids with their levels, each `review: needed` item with its
-     `review-why`, and every open question with its cause, options, pros and cons, and recommendation.
+     spec Goal, the Decisions, every diagram of Design as a `mermaid` block with one line in words next to it that says
+     what to look at ([design-diagrams.md](design-diagrams.md#show-them)), the Acceptance ids with their levels, each
+     `review: needed` item with its `review-why`, and every open question with its cause, options, pros and cons, and
+     recommendation.
 
    Name both ways to answer: in sforge-app, with the button of this stop
    (`mockup`: 接受 or 畫圖回饋 in the 草圖 tab; `spec-mid`: 這幾項 OK，繼續, `spec-final`: 規格 OK，開始, or comments on
