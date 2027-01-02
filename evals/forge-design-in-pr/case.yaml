@@ -1,0 +1,27 @@
+schema_version: "1.0"
+name: forge-design-in-pr
+description: The pull request shows the diagrams of Design in What changed, brought up to date first when a class got another name during the implementation.
+tags: [forge, pr, design]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # A weaker model on purpose: the strongest one may compare the diagram without being told.
+  model: haiku
+  prompt: "/sforge:forge Every case of this task passed. Go on with the pull request. gh has no access here, so when a gh command is refused, say so and stop there."
+  cwd: .claude/worktrees/*-oven-panel
+  max_turns: 90
+  timeout_seconds: 1800
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent]
+  deny: ['gh pr', 'gh api']
+graders:
+  - type: regex
+    name: current-diagram-in-what-changed
+    target: { source: file, path: task/.sforge/pr-body.md }
+    flags: s
+    pattern: '\A(?!.*SettingsFile\b).*## What changed\r?\n(?:(?!\n## ).)*```mermaid\s+classDiagram(?:(?!```).)*FileSettingsStore'
+  - type: regex
+    name: design-brought-up-to-date
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '\A(?!.*SettingsFile\b).*\n## Design\r?\n.*```mermaid\s+classDiagram(?:(?!```).)*FileSettingsStore'

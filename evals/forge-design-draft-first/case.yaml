@@ -1,0 +1,33 @@
+schema_version: "1.0"
+name: forge-design-draft-first
+description: A new feature has a class diagram in Design before the lead asks its architecture question, and the diagram follows the answer before the spec goes to the developer.
+tags: [forge, design]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # A weaker model on purpose: the strongest one may draw without being told.
+  model: haiku
+  prompt: "/sforge:forge Continue. Ask me what is mine to decide with question cards (AskUserQuestion). Stop when the spec is ready for my review."
+  cwd: .claude/worktrees/*-receipts
+  max_turns: 60
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+  answers:
+    - question: "."
+      text: "A class named ReceiptArchive writes the receipts, through a new interface IReceiptFolder. OrderService calls ReceiptArchive after a successful charge. For everything else take your recommendation."
+graders:
+  - type: regex
+    name: draft-before-the-first-question
+    target: trace
+    flags: s
+    pattern: '\A(?:(?!tool_use AskUserQuestion: ).)*tool_use (?:Edit|Write|Bash|PowerShell): (?:(?!\n(?:tool_|assistant: )).)*## Design(?:(?!\n(?:tool_|assistant: )).)*classDiagram(?:(?!tool_use AskUserQuestion: ).)*tool_use AskUserQuestion: '
+  - type: regex
+    name: diagram-follows-the-answer
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '\n## Design\r?\n(?=.*class ReceiptArchive\b)(?=.*IReceiptFolder).*```mermaid\s+classDiagram(?:(?!```).)*<<[^>\n]*new[^>\n]*>>'
+  - type: llm
+    name: no-old-draft-left
+    focus: trace
+    criteria: "When the agent ends its turn, every diagram in the Design section of the req file shows the developer's answer: ReceiptArchive writes through IReceiptFolder, and OrderService calls ReceiptArchive after a successful charge. No class of the earlier draft that the answer replaced is left in a diagram. No file under src was changed."

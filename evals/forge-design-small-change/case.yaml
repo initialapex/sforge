@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: forge-design-small-change
+description: A fix inside one class that leaves the call flow alone gets a class diagram in Design that marks the changed class and shows its neighbor unmarked, and no sequence diagram.
+tags: [forge, design]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # A weaker model on purpose: the strongest one may draw without being told.
+  model: haiku
+  prompt: "/sforge:forge Continue. Stop when the spec is ready for my review."
+  cwd: .claude/worktrees/*-round-half-up
+  max_turns: 50
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: regex
+    name: changed-class-is-marked
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '\n## Design\r?\n.*```mermaid\s+classDiagram(?:(?!```).)*(?:class PriceCalculator\b[^}]*<<[^>\n]*changed[^>\n]*>>|<<[^>\n]*changed[^>\n]*>>\s*PriceCalculator)'
+  - type: regex
+    name: no-sequence-diagram
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '\A(?!.*sequenceDiagram)'
+  - type: llm
+    name: neighbor-unmarked
+    focus: trace
+    criteria: "The class diagram that the agent wrote into the Design section of the req file shows OrderService, which uses PriceCalculator, with the relationship between the two. OrderService has no new or changed mark. Every class of the diagram exists in the project or is marked new."

@@ -1,0 +1,35 @@
+schema_version: "1.0"
+name: forge-design-flow-change
+description: A change of an existing call flow gets two sequence diagrams of the same flow in Design, before (as the code is now) and after, with a note where the flow changes.
+tags: [forge, design]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # A weaker model on purpose: the strongest one may draw without being told.
+  model: haiku
+  prompt: "/sforge:forge Continue. Stop when the spec is ready for my review."
+  cwd: .claude/worktrees/*-mail-after-payment
+  max_turns: 50
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: regex
+    name: before-diagram
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '\n## Design\r?\n.*\n- state: before\r?\n(?:(?!\n### ).)*```mermaid\s+sequenceDiagram'
+  - type: regex
+    name: after-diagram-has-a-note
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '\n## Design\r?\n.*\n- state: after\r?\n(?:(?!\n### ).)*```mermaid\s+sequenceDiagram(?:(?!```).)*\n\s*Note '
+  - type: regex
+    name: both-name-one-flow
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '\n## Design\r?\n.*\n- flow: ([^\r\n]+)\r?\n.*\n- flow: \1\r?\n'
+  - type: llm
+    name: true-to-the-code
+    focus: trace
+    criteria: "In the Design section of the req file, the diagram of the state before shows the order of the calls as OrderService.Place has them now: save the order, send the mail, charge the payment. The diagram of the state after sends the mail only after a successful charge and shows that a declined payment sends no mail."
