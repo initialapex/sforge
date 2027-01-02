@@ -41,6 +41,8 @@ queues of a flow are participants.
 - `before` is the code as it is now. Open the method and write down its calls in their order; never draw it from memory
   or from the request. It has no `Note` about the change.
 - `after` is the whole flow with the change, and a `Note` at each place that changed.
+- Where a call depends on a condition, draw both outcomes as `alt` and `else`. The branch in which nothing is called
+  says so: with the value it returns, or with a `Note`.
 
 Names are the names in the code. `title`, `why`, and the notes are in the developer's language; `why` is one line that
 says what to look at.
