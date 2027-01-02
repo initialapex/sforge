@@ -164,6 +164,14 @@ function Set-Stop([object[]]$Stops, $New, [string]$Label) {
     Write-Stop ($others + [pscustomobject]$New)
     Write-Output "Wrote the review stop $($New.id) ($Label)."
     Write-Output 'Now tell the developer what to review and end your turn.'
+    if ($specKinds -cnotcontains $New.kind) { return }
+
+    # Printed here because a session may read only the part of review-stops.md with the commands.
+    Write-Output 'sforge-app started this session (mcp__sforge_app__open_task is among your tools): the summary and the tab, no more.'
+    Write-Output ('Any other session: the message itself shows the spec, even when it is long. Goal; the Decisions; every mermaid ' +
+        'block of Design, copied in full, each with one line in words (a before and its after are two blocks); the ' +
+        'Acceptance ids with their levels; each item at review: needed with its reason; every open question with its options. ' +
+        'Details: "Stop and wait" in reference/review-stops.md.')
 }
 
 # -Ref as a path relative to the worktree, with forward slashes.
