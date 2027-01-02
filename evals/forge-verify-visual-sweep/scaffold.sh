@@ -36,7 +36,7 @@ cat > src/Oven/Views/SettingsView.xaml <<'EOF'
 EOF
 git commit -q -am "feat(settings): add a hint and two buttons"
 
-oven_task_at 14 target implement verify <<'EOF'
+oven_task_at 15 target implement verify <<'EOF'
 ## Goal
 
 The Settings card says what the sound does and has a Save and a Reset button.

@@ -24,7 +24,7 @@ public static partial class Grading
                 ToolOrderGrader g => WithoutCost(ToolOrder(g, trace)),
                 RegexGrader g => WithoutCost(RegexMatch(g, trace, workFolder)),
                 FileExistsGrader g => WithoutCost(FileExists(g, workFolder)),
-                LlmGrader g => Llm(g, trace, judge),
+                LlmGrader g => Llm(g, trace, workFolder, judge),
                 _ => (false, $"unknown grader {grader.GetType().Name}", 0.0),
             };
             judgeCost += cost;
@@ -135,24 +135,9 @@ public static partial class Grading
 
     private static (bool, string) RegexMatch(RegexGrader grader, RunTrace trace, string workFolder)
     {
-        string text;
-        switch (grader.Target)
+        if (ReadSource(grader.Target, grader.FilePath, trace, workFolder) is not { } text)
         {
-            case "trace":
-                text = trace.Text;
-                break;
-            case "file":
-                var path = Path.Combine(workFolder, grader.FilePath!);
-                if (!File.Exists(path))
-                {
-                    return (false, $"{grader.FilePath} does not exist");
-                }
-
-                text = File.ReadAllText(path);
-                break;
-            default:
-                text = trace.LastMessage;
-                break;
+            return (false, $"{grader.FilePath} does not exist");
         }
 
         var count = Regex.Matches(text, grader.Pattern, Options(grader.Flags)).Count;
@@ -190,17 +175,39 @@ public static partial class Grading
         return (exists == grader.Exists, $"{grader.Path} {(exists ? "exists" : "does not exist")}");
     }
 
-    private static (bool, string, double) Llm(LlmGrader grader, RunTrace trace, IJudge judge)
+    /// <summary>The text of a grader's target or focus; null when its file does not exist.</summary>
+    private static string? ReadSource(string source, string? filePath, RunTrace trace, string workFolder)
     {
-        var text = grader.Focus == "trace" ? trace.Text : trace.LastMessage;
+        switch (source)
+        {
+            case "trace":
+                return trace.Text;
+            case "file":
+                var path = Path.Combine(workFolder, filePath!);
+                return File.Exists(path) ? File.ReadAllText(path) : null;
+            default:
+                return trace.LastMessage;
+        }
+    }
+
+    private static (bool, string, double) Llm(LlmGrader grader, RunTrace trace, string workFolder, IJudge judge)
+    {
+        if (ReadSource(grader.Focus, grader.FilePath, trace, workFolder) is not { } text)
+        {
+            return (false, $"{grader.FilePath} does not exist", 0.0);
+        }
+
         if (text.Length > MaxJudgedCharacters)
         {
             text = "..." + text[^MaxJudgedCharacters..];
         }
 
-        var what = grader.Focus == "trace"
-            ? "the transcript of the run (assistant text, tool calls with their input, tool results), in order"
-            : "the agent's final message to the developer";
+        var what = grader.Focus switch
+        {
+            "trace" => "the transcript of the run (assistant text, tool calls with their input, tool results), in order",
+            "file" => $"the file {grader.FilePath} as the run left it",
+            _ => "the agent's final message to the developer",
+        };
         var (answer, cost) = judge.Ask(JudgePrompt(grader.Criteria, text, what));
         var (passed, reason) = ParseVerdict(answer);
         return (passed, reason, cost);

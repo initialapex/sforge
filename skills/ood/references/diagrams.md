@@ -11,7 +11,8 @@ a small change may need only the table and one diagram.
    handling, and every question still open for the developer.
 
 The design is a sketch for a decision, not a document to keep: put it in the reply, and
-in a sforge task in the spec discussion and the PR's What changed. Do not commit it to
+in an sforge task in the `## Design` section of the req file
+([its rules](../../forge/reference/design-diagrams.md)) and the PR's What changed. Do not commit it to
 `docs/`; the code becomes the current state, and the `writing` skill says when a
 committed diagram is worth its upkeep (only when a script generates it).
 
@@ -85,7 +86,8 @@ Conventions:
 | `A --> B` | A uses or references B | Dependencies, collaborators |
 | `A ..> B` | A depends on B temporarily | Parameters, created objects |
 
-- Mark new classes and changed classes in the responsibilities table, not with colors.
+- Mark new classes and changed classes in the responsibilities table, not with colors; in
+  the Design section of an sforge task, above the class name.
 - Split diagrams with more than about twelve classes, by layer or by feature.
 
 ## Sequence diagram
@@ -119,6 +121,9 @@ sequenceDiagram
   unless the implementation matters.
 - Show failure paths with `alt` / `else`; that is often where the design is decided.
 - Return arrows (`-->>`) only where the returned value matters.
+- No `;` and no `#` in the text of a message, a `Note`, or an `alt`: Mermaid ends the statement at a `;`, so the whole
+  diagram becomes a syntax error, and drops the text after a `#`. Use a comma or a second `Note`. The label of a class
+  relationship has no `;` either.
 
 ## Decisions and open points
 

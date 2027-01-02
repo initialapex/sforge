@@ -107,6 +107,35 @@ public sealed class CaseFileTests : IDisposable
         Assert.Equal("Release a new version.", CaseLoader.Load(Path.Combine(_evals.Path, "from-file")).Prompt);
     }
 
+    [Theory]
+    [Trait("AC", "skill-evals.case-format")]
+    [InlineData("trace", "trace", null)]
+    [InlineData("{ source: file, path: task/.sforge/req.md }", "file", "task/.sforge/req.md")]
+    public void AnLlmGrader_ReadsItsFocus(string yaml, string focus, string? path)
+    {
+        WriteLlmCase(yaml);
+
+        var llm = Assert.IsType<LlmGrader>(Assert.Single(CaseLoader.Load(Path.Combine(_evals.Path, "judged")).Graders));
+
+        Assert.Equal((focus, path), (llm.Focus, llm.FilePath));
+    }
+
+    [Theory]
+    [Trait("AC", "skill-evals.case-format")]
+    [InlineData("mock_calls")]
+    [InlineData("{ source: file }")]
+    public void AnLlmGrader_WithAnUnknownFocus_IsAnError(string yaml)
+    {
+        WriteLlmCase(yaml);
+
+        var error = Assert.Throws<CaseFormatException>(() => CaseLoader.Load(Path.Combine(_evals.Path, "judged")));
+
+        Assert.Contains("focus", error.Message);
+    }
+
+    private void WriteLlmCase(string focus) => _evals.Write("judged/case.yaml",
+        $"schema_version: \"1.0\"\nname: judged\nexecution:\n  prompt: x\ngraders:\n  - type: llm\n    name: a\n    criteria: x\n    focus: {focus}\n");
+
     [Fact]
     [Trait("AC", "evals.agent-and-cwd")]
     public void ACase_CanRunAsAnAgentInAFolderOfTheWorkspace()

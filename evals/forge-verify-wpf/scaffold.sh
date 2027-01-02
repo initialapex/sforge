@@ -154,7 +154,7 @@ awk '/^## Progress$/ { found = 1 } found { print }' .sforge/req.md >> .sforge/re
 mv .sforge/req.new .sforge/req.md
 for id in $(sed -n 's/^ *- \[ \] \([0-9][0-9.]*\) .*/\1/p' .sforge/req.md); do
   case "${id%%.*}" in
-    1|2|3|4|5|6|7|8|9|10|11|12|13) "$SFORGE" progress set "$id" done > /dev/null ;;
+    1|2|3|4|5|6|7|8|9|10|11|12|13|14) "$SFORGE" progress set "$id" done > /dev/null ;;
   esac
 done
 for phase in target implement verify; do "$SFORGE" phase set "$phase" > /dev/null; done

@@ -18,7 +18,8 @@
     clear       Withdraws the stops of -Kind after the developer answered in the conversation. Changes nothing when the
                 newest of them already has an answer from the app.
 
-    Every stop needs a -Summary of at most five lines.
+    Every stop needs a -Summary of at most five lines. A spec stop also prints the diagrams of Design, ready to paste into
+    the message to the developer, and is refused while a sequence diagram has a ; or a #.
 
     Writing a stop that has no answer yet replaces it, its summary included. After an answer, a spec stop gets the next
     round, and a mockup needs a new version.
@@ -157,6 +158,23 @@ function Assert-Summary {
     }
 }
 
+# Refuses a spec with a sequence diagram that Mermaid cannot draw: a ; is a syntax error, and a # drops the rest of the
+# text. Names the lines by number only, because stderr cannot carry every character.
+function Assert-Drawable {
+    $block = ''
+    $number = 0
+    $bad = @(foreach ($line in [IO.File]::ReadAllLines([IO.Path]::Combine($root, '.sforge', 'req.md'))) {
+        $number++
+        if ($line -match '^```') { $block = if (-not $block -and $line -match '^```mermaid\s*$') { 'mermaid' } else { '' } }
+        elseif ($block -eq 'mermaid' -and $line -match '^\s*sequenceDiagram\b') { $block = 'sequence' }
+        elseif ($block -eq 'sequence' -and $line -match '[;#]') { $number }
+    })
+    if ($bad) {
+        throw ("A sequence diagram has a ; or a # in line $($bad -join ', ') of .sforge/req.md, so Mermaid cannot draw it. " +
+            'Use a comma or a second Note, then write the stop again.')
+    }
+}
+
 # Adds the stop at the end of the file, in place of the same version or round.
 function Set-Stop([object[]]$Stops, $New, [string]$Label) {
     $New.requestedAt = [DateTimeOffset]::Now.ToString('o')
@@ -164,6 +182,51 @@ function Set-Stop([object[]]$Stops, $New, [string]$Label) {
     Write-Stop ($others + [pscustomobject]$New)
     Write-Output "Wrote the review stop $($New.id) ($Label)."
     Write-Output 'Now tell the developer what to review and end your turn.'
+    if ($specKinds -ccontains $New.kind) { Write-SpecMessageHelp }
+}
+
+# Every entry of Design that has a diagram, in file order, as Markdown: its title, its why, and its block as it stands.
+function Get-DesignDiagram {
+    $inDesign = $false
+    $block = $null
+    foreach ($line in [IO.File]::ReadAllLines([IO.Path]::Combine($root, '.sforge', 'req.md'))) {
+        if ($block) {
+            $block += $line
+            if ($line -match '^```\s*$') {
+                (@("**$title**") + $why + '' + $block) -join [Environment]::NewLine
+                $block = $null
+            }
+        }
+        elseif ($line -match '^## ') { $inDesign = $line -match '^## Design\s*$' }
+        elseif (-not $inDesign) { continue }
+        elseif ($line -match '^### (.+?)\s*$') { $title = $Matches[1]; $why = @() }
+        elseif ($line -match '^- title:\s*(.+?)\s*$') { $title = $Matches[1] }
+        elseif ($line -match '^- why:\s*(.+?)\s*$') { $why = @($Matches[1]) }
+        elseif ($line -match '^```mermaid\s*$') { $block = @($line) }
+    }
+}
+
+# Prints text that can hold Chinese. PowerShell writes redirected output in the console's code page, which a shell such as
+# Git Bash then reads as UTF-8. Writing the bytes keeps the text whole and leaves the code page of the console alone.
+function Write-Text([string]$Text) {
+    if (-not [Console]::IsOutputRedirected -or [Console]::OutputEncoding.CodePage -eq 65001) { return $Text }
+    $bytes = (New-Object Text.UTF8Encoding $false).GetBytes($Text + [Environment]::NewLine)
+    $stdout = [Console]::OpenStandardOutput()
+    $stdout.Write($bytes, 0, $bytes.Length)
+    $stdout.Flush()
+}
+
+# What the message of a spec stop holds. Printed here, because a session may read only the commands in review-stops.md.
+# The diagrams come whole, because a session that is told to copy them from the req file describes them in words instead,
+# and it is the last command, because a session that runs another one in between often forgets them.
+function Write-SpecMessageHelp {
+    Write-Output 'Run no other command in this turn, not even "progress set": your next output is that message.'
+    Write-Output 'When sforge-app started this session (mcp__sforge_app__open_task is among your tools): only the summary and the tab.'
+    Write-Output 'In any other session the message itself shows the spec, as "Stop and wait" in reference/review-stops.md says.'
+    $diagrams = @(Get-DesignDiagram)
+    if (-not $diagrams) { return }
+    Write-Output "Paste everything below this line unchanged into that message, titles and lines too: the $($diagrams.Count) diagram(s) of Design."
+    foreach ($diagram in $diagrams) { Write-Text ([Environment]::NewLine + $diagram) }
 }
 
 # -Ref as a path relative to the worktree, with forward slashes.
@@ -221,6 +284,7 @@ function Add-MockupStop {
 
 function Add-SpecStop([string]$Id) {
     Assert-Summary
+    Assert-Drawable
     $stops = @(Read-Stop)
     $answers = @(Read-Answer)
     $newest = Select-Newest (Select-Kind $stops $Id) { param($stop) [int]$stop.round }

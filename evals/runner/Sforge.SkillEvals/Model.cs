@@ -48,8 +48,8 @@ public sealed record RegexGrader(string Name, double Weight, string Target, stri
 
 public sealed record FileExistsGrader(string Name, double Weight, string Path, bool Exists) : Grader(Name, Weight);
 
-/// <summary><c>Focus</c> is <c>last_message</c> or <c>trace</c>.</summary>
-public sealed record LlmGrader(string Name, double Weight, string Criteria, string Focus) : Grader(Name, Weight);
+/// <summary><c>Focus</c> is <c>last_message</c>, <c>trace</c>, or <c>file</c> (then <c>FilePath</c> is set).</summary>
+public sealed record LlmGrader(string Name, double Weight, string Criteria, string Focus, string? FilePath = null) : Grader(Name, Weight);
 
 public sealed record ToolCall(string Name, string InputJson);
 

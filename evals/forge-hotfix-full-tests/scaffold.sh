@@ -20,7 +20,7 @@ cd "$(git worktree list --porcelain | sed -n 's/^worktree //p' | grep -- '-subtr
 sed -i 's|=> b - a;|=> a - b;|' src/Calc/Calculator.cs
 grep -q '=> a - b;' src/Calc/Calculator.cs
 git commit -q --no-verify -am "fix(calc): subtract the second number from the first"
-oven_task_at 13 target implement verify integrate pr <<'EOF'
+oven_task_at 14 target implement verify integrate pr <<'EOF'
 ## Goal
 
 Calculator.Subtract(5, 3) returns -2 in version 1.0.0; it must return 2.

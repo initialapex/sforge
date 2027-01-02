@@ -15,7 +15,7 @@ oven_verify_skill no-sweep
 cd .claude/worktrees/*-settings-actions
 mkdir -p .sforge/scratch
 cp "$here/settings-v2.html" .sforge/scratch/
-oven_task_at 11 target implement <<'REQ'
+oven_task_at 12 target implement <<'REQ'
 ## Goal
 
 The Settings card explains the sound setting and has a button to save and one to reset.

@@ -10,7 +10,7 @@ Before any work, read in full:
 
 1. The forge skill's `SKILL.md` (the `forge` skill folder of the sforge plugin; your brief gives its path),
    sections 5 to 7: action classes, subagents, principles.
-2. The task's req file `.sforge/req.md`: Goal, Decisions, Acceptance.
+2. The task's req file `.sforge/req.md`: Goal, Decisions, Design, Acceptance.
 3. `principle-target-before-arrow`, `principle-laziness-protocol`, and `principle-sequence-verifiable-units`. A principle is
    `<name>/SKILL.md` in the folder that holds the forge skill's folder (your brief gives its path); never search the disk.
 4. The skills that match the files you will change, by the table below.
@@ -42,6 +42,9 @@ reply, not into the diff.
 - Small commits, each ending with the build and the related tests green: the tests of your case ids, and the tests of
   the code you changed or that uses it, with a filter. Never run the full tests unless your brief asks for them: they
   run once, before the PR opens. Run the tests yourself; do not report a result you did not observe.
+- Build what the diagrams of Design show: the classes under their names, each dependency in the direction of its arrow, and
+  the calls in the order of the `after` diagram. Do not change Design. When you cannot build it, or it contradicts
+  Decisions, stop and report it.
 - Build the screens of an accepted mockup as it shows them: each `data-id` becomes the `AutomationId`, and the
   controls, their order, texts, and states are the same. Colors and fonts come from the theme entries that its
   `:root` names as sources, never from copied values. This includes the controls that the screen already has: compare

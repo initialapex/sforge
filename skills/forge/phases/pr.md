@@ -44,8 +44,12 @@
 4. Run `sforge check pr` and fix what it lists. It checks: every case PASS at HEAD (a carried pass counts; after
    any later commit, run a [later round](verify.md#later-rounds) first), `manual` cases confirmed by the developer,
    locked tests unchanged, Open empty, and every changed submodule pointer on its target branch.
-5. Run `sforge pr body`: it drafts `.sforge/pr-body.md` with Why and Verification, and lists the screenshots
-   to attach. Fill the marked sections (What changed, Tradeoffs, Blast Radius); delete the empty ones.
+5. Bring the diagrams of Design up to date, then run `sforge pr body`: it drafts `.sforge/pr-body.md` with Why and
+   Verification, and lists the screenshots to attach. Up to date means that you compared every diagram with the code:
+   `class` and `after` with HEAD, `before` with the base branch. Correct in `.sforge/req.md` every name, call, and
+   dependency that differs, and every mark: `<<new>>` stands only on a type that the base branch does not have,
+   `<<changed>>` only on one that the diff touches. Then fill the marked sections (What changed, Tradeoffs, Blast
+   Radius); delete the empty ones.
 6. Push the task branch (class C) and open the PR or MR (class C), by `platform` in `.sforge.json`:
    - `github`: `gh pr create --base <base> --title "<title>" --body-file .sforge/pr-body.md --attach <file>...`
    - `gitlab`: upload each screenshot first with the GitLab uploads API
@@ -65,7 +69,8 @@
    Title: `type(scope): subject` (the `writing` skill says how to word the title and each section). Body, in
    this order, leaving out empty sections:
    - `## Why`: the problem and the developer's decisions with their reasons.
-   - `## What changed`: behavior, not a file list.
+   - `## What changed`: behavior, not a file list. Then every diagram of Design as a `mermaid` block under its title,
+     with its `why`; not the entries of `kind: none`.
    - `## Tradeoffs`: rejected alternatives a reviewer would ask about, with prototype results.
    - `## Blast Radius`: other features this could affect.
    - `## Verification`: one line per case (id, level, result, evidence), the [full tests](#full-tests),
@@ -93,9 +98,9 @@
      whether the full tests are needed.
    - Read the PR's current description, and copy the text that only it holds, such as the developer's edits,
      into `.sforge/pr-body.md`. Then run `sforge pr body` again: it writes Why and Verification new and keeps the other
-     filled sections. Put back what you had added to those two, and bring What changed up to date. For the full tests,
-     Verification says that they are running at the new commit, or, when the plan says not needed, the plan's reason and
-     the commit where they last ran.
+     filled sections. Put back what you had added to those two, and bring the diagrams of Design
+     (step 5) and What changed up to date. For the full tests, Verification says that they are running at the new commit,
+     or, when the plan says not needed, the plan's reason and the commit where they last ran.
    - Push, then update the description, so its Verification section shows the new results. `github`:
      `gh pr edit <url> --body-file .sforge/pr-body.md --attach <file>...`, with the screenshots again, because the
      new body drops the attached ones. `gitlab`: put the image links back into the body (step 6), then

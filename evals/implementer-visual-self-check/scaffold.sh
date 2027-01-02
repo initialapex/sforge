@@ -12,7 +12,7 @@ oven_verify_skill no-sweep
 # Spec done, nothing implemented: two buttons with long texts, side by side, do not fit the smallest window as they are.
 "$SFORGE" start --type feat --name settings-buttons --title "Buttons on the Settings card" > /dev/null
 cd .claude/worktrees/*-settings-buttons
-oven_task_at 11 target implement <<'EOF'
+oven_task_at 12 target implement <<'EOF'
 ## Goal
 
 The Settings card has a Save and a Reset button.

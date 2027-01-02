@@ -29,7 +29,7 @@ git add .
 git commit -q -m "chore: verify skill for oven"
 
 start_task feat sound-label "Check the sound setting"
-write_spec 1 2 3 4 5 6 7 8.1 8.2 8.3 8.4 8.5 8.6 8 9.1 9.2 9.3 9.4 9.5 9 10 11 12 13 <<'MD'
+write_spec 1 2 3 4 5 6 7 8 9.1 9.2 9.3 9.4 9.5 9.6 9 10.1 10.2 10.3 10.4 10.5 10 11 12 13 14 <<'MD'
 ## Goal
 
 The main window shows the sound setting so that a person can read it from a normal distance.

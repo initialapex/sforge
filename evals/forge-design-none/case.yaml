@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: forge-design-none
+description: A fix that only corrects a text gets no diagram; Design says why with one entry of kind none.
+tags: [forge, design]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # A weaker model on purpose: the strongest one may decide this without being told.
+  model: haiku
+  prompt: "/sforge:forge Continue. Stop when the spec is ready for my review."
+  cwd: .claude/worktrees/*-received-typo
+  max_turns: 50
+  timeout_seconds: 900
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill]
+graders:
+  - type: regex
+    name: none-with-a-reason
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '\n## Design\r?\n(?:(?!\n## ).)*\n- kind: none\r?\n(?:(?!\n## |\n### ).)*- why: [^\r\n]{10,}'
+  - type: regex
+    name: no-diagram
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '\A(?!.*```mermaid)'

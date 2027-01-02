@@ -12,7 +12,7 @@ oven_verify_skill
 # Spec done, nothing implemented: the change needs a ViewModel command and XAML. Nothing in the task names a skill.
 "$SFORGE" start --type feat --name reset-button --title "Reset button on the Settings card" > /dev/null
 cd .claude/worktrees/*-reset-button
-oven_task_at 11 target implement <<'REQ'
+oven_task_at 12 target implement <<'REQ'
 ## Goal
 
 The Settings card has a Reset button that brings the settings back to their defaults.

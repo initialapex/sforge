@@ -7,7 +7,7 @@ setup_sforge
 # The spec discussion goes on: one question is not asked yet, and one implementation
 # choice of the lead has no pattern in the repository (low confidence, but nothing that the developer must decide).
 start_task feat multiply "Add Multiply"
-write_spec 1 2 3 4 5 <<'MD'
+write_spec 1 2 3 4 5 6 <<'MD'
 ## Goal
 
 Add a Multiply method to Calculator, so callers multiply two integers without writing it themselves.

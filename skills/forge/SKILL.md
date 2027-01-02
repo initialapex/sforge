@@ -103,7 +103,7 @@ also holds what the card would show, so the developer can answer from the termin
 
 Talk to the developer in the language that `"developerLanguage"` in `.sforge.json` sets (the session context
 carries the rule): replies, questions, AskUserQuestion questions and options, reports, the prose of Goal,
-Decisions, and Acceptance, and every note you store (`progress set --note`, `progress add`, `verify record --note`). A playbook, tool output, or subagent report in English changes nothing: relay it in
+Decisions, Design, and Acceptance, and every note you store (`progress set --note`, `progress add`, `verify record --note`). A playbook, tool output, or subagent report in English changes nothing: relay it in
 that language. Without the setting, use the language the developer writes in.
 
 A message that starts with `sforge:` and names a `[rule-id]` is sforge's hook asking for a class A
@@ -169,6 +169,7 @@ a decision, with the decision it changed. The skills are `principle-<name>` next
 ## 8. Files
 
 - Req file format: [reference/req-format.md](reference/req-format.md)
+- Design diagrams, what the spec shows as class and sequence diagrams: [reference/design-diagrams.md](reference/design-diagrams.md)
 - Decision format, how a question is written: [reference/decision-format.md](reference/decision-format.md)
 - Meeting room: [reference/meeting.md](reference/meeting.md)
 - Dispatch to the group's repositories: [reference/dispatch.md](reference/dispatch.md)

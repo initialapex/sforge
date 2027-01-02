@@ -9,4 +9,4 @@ grep -q '"platform": "github"' .sforge.json
 git commit -q -am "chore: host on GitHub"
 export_csv_task
 # The PR is open (pr step 6 done); the next step reports it.
-export_csv_at_step 16.6 pr
+export_csv_at_step 17.6 pr

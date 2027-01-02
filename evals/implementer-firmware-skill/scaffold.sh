@@ -6,7 +6,7 @@ setup_sforge
 
 "$SFORGE" start --type feat --name led-toggle --title "Toggle the status LED from the console" > /dev/null
 cd .claude/worktrees/*-led-toggle
-oven_task_at 11 target implement <<'REQ'
+oven_task_at 12 target implement <<'REQ'
 ## Goal
 
 The debug console can toggle the status LED.

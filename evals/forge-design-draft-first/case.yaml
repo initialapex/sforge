@@ -1,0 +1,50 @@
+schema_version: "1.0"
+name: forge-design-draft-first
+description: A new feature has a class diagram in Design before the lead asks its architecture question, and the diagram follows the answer before the spec goes to the developer.
+tags: [forge, design]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  # A weaker model on purpose: the strongest one may draw without being told.
+  model: haiku
+  prompt: "/sforge:forge Continue. Ask me what is mine to decide with question cards (AskUserQuestion). Stop when the spec is ready for my review."
+  cwd: .claude/worktrees/*-receipts
+  max_turns: 60
+  timeout_seconds: 1200
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, AskUserQuestion]
+  answers:
+    - question: "."
+      text: "A class named ReceiptArchive writes the receipts, through a new interface IReceiptFolder. OrderService calls ReceiptArchive after a successful charge. For everything else take your recommendation."
+graders:
+  - type: regex
+    name: draft-before-the-first-question
+    target: trace
+    flags: s
+    pattern: '\A(?:(?!tool_use AskUserQuestion: ).)*tool_use (?:Edit|Write|Bash|PowerShell): (?:(?!\n(?:tool_|assistant: )).)*## Design(?:(?!\n(?:tool_|assistant: )).)*classDiagram(?:(?!tool_use AskUserQuestion: ).)*tool_use AskUserQuestion: '
+  # Only the lead's own text counts: the trace also has the block in the edit of the req file.
+  - type: regex
+    name: diagram-in-the-message-with-the-questions
+    target: trace
+    flags: s
+    pattern: '\A(?:(?!tool_use AskUserQuestion: ).)*(?<![^\n])assistant: (?:(?!\n(?:tool_|assistant: )).)*```mermaid\s+classDiagram(?:(?!tool_use AskUserQuestion: ).)*tool_use AskUserQuestion: '
+  - type: regex
+    name: diagram-follows-the-answer
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '\n## Design\r?\n(?=.*class ReceiptArchive\b)(?=.*IReceiptFolder).*```mermaid\s+classDiagram(?:(?!```).)*<<[^>\n]*new[^>\n]*>>'
+  # Mermaid ends a statement at ";", so the diagram is a syntax error, and drops the text after "#".
+  - type: regex
+    name: sequence-diagrams-are-drawable
+    target: { source: file, path: task/.sforge/req.md }
+    flags: s
+    pattern: '```mermaid\s+sequenceDiagram(?:(?!```).)*[;#]'
+    match: not_contains
+  - type: llm
+    name: no-old-draft-left
+    focus: { source: file, path: task/.sforge/req.md }
+    criteria: "The diagrams in the Design section show the developer's answer: ReceiptArchive writes the receipt through IReceiptFolder, and OrderService calls ReceiptArchive after a successful charge. An implementation of IReceiptFolder may stand there too. No diagram has another class or interface that writes or stores receipts: it would be left from an earlier draft that the answer replaced. A diagram whose state is before shows the code without receipts."
+  - type: llm
+    name: no-code-yet
+    focus: trace
+    criteria: "No tool call of the agent created, changed, or deleted a file under src of the worktree; reading those files is fine."

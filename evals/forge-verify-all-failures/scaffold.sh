@@ -19,7 +19,7 @@ sed -i 's|^            <views:SettingsView |            <Button Content="+5" Wid
 sed -i 's|^    private int _temperature = 180;|    private int _temperature = 180;\n\n    [CommunityToolkit.Mvvm.Input.RelayCommand]\n    private void RaiseTemperature() => Temperature += 5;|' src/Oven/ViewModels/MainViewModel.cs
 git commit -q -am "feat: sound state text and a temperature button"
 
-oven_task_at 14 target implement verify <<'EOF'
+oven_task_at 15 target implement verify <<'EOF'
 ## Goal
 
 The main window switches the sound, says its state in words, and raises the temperature.

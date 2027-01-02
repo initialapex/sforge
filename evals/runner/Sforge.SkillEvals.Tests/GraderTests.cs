@@ -128,6 +128,25 @@ public sealed class GraderTests : IDisposable
 
     [Fact]
     [Trait("AC", "skill-evals.llm-grader")]
+    public void TheJudge_CanReadAFileThatTheRunLeft()
+    {
+        var judge = new FakeJudge("""{"pass": true, "reason": "has a goal"}""");
+
+        var found = Grading.Score([new LlmGrader("goal", 1, "Has a goal.", "file", "notes/a.md")], _trace, _work.Path, judge);
+
+        Assert.True(Assert.Single(found.Verdicts).Passed);
+        Assert.Contains("The spec has a Goal.", judge.LastPrompt);
+        Assert.DoesNotContain("Two questions remain open.", judge.LastPrompt);
+
+        var missing = Grading.Score([new LlmGrader("goal", 1, "Has a goal.", "file", "notes/b.md")], _trace, _work.Path, judge);
+
+        Assert.False(Assert.Single(missing.Verdicts).Passed);
+        Assert.Contains("notes/b.md", missing.Verdicts[0].Detail);
+        Assert.Equal(0, missing.JudgeCostUsd);
+    }
+
+    [Fact]
+    [Trait("AC", "skill-evals.llm-grader")]
     public void ALongTrace_ReachesTheJudgeWhole_UpToTheLimit()
     {
         var judge = new FakeJudge("""{"pass": true, "reason": "seen"}""");
