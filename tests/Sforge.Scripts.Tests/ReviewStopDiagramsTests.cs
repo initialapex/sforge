@@ -161,6 +161,32 @@ public sealed class ReviewStopDiagramsTests : IDisposable
         AssertNoDiagrams(Stop(BashTool, $"mockup -Ref {mockup} -Summary short"));
     }
 
+    [Theory]
+    [Trait("AC", "design-diagrams.flow-before-after")]
+    [InlineData("Note over S: no receipt; returns false")]
+    [InlineData("S->>S: 呼叫 C# 程式")]
+    public void ASpecStop_WithASequenceDiagramThatMermaidCannotDraw_IsRefused(string line)
+    {
+        WriteReq($"## Design\n\n### flow\n- kind: sequence\n\n```mermaid\nsequenceDiagram\n    {line}\n```\n");
+        var number = Array.FindIndex(File.ReadAllLines(Path.Combine(_root, ".sforge", "req.md")), text => text.Contains(line)) + 1;
+
+        var (exitCode, output) = Run(BashTool, "spec-final -Summary short 2>&1", "rem");
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains($"line {number} of .sforge/req.md", output, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(_root, ".sforge", "review-stop.json")));
+    }
+
+    [Fact]
+    [Trait("AC", "design-diagrams.flow-before-after")]
+    public void ASpecStop_AcceptsTheSameCharactersOutsideASequenceDiagram()
+    {
+        WriteReq("## Design\n\n### classes\n- kind: class\n- why: C# only; no flow changes.\n\n" +
+            "```mermaid\nclassDiagram\n    class Order\n    note \"C# record\"\n```\n\n```csharp\nvar sequenceDiagram = 1; // #1\n```\n");
+
+        Assert.Contains("Wrote the review stop", Stop(BashTool, "spec-final -Summary short"), StringComparison.Ordinal);
+    }
+
     private static void AssertNoDiagrams(string output)
     {
         Assert.Contains("Wrote the review stop", output, StringComparison.Ordinal);
@@ -173,6 +199,13 @@ public sealed class ReviewStopDiagramsTests : IDisposable
 
     /// <summary>What a shell tool reads: standard output as UTF-8, with its line ends normalized.</summary>
     private string Stop(string shell, string stop, string then = "rem")
+    {
+        var (exitCode, output) = Run(shell, stop, then);
+        Assert.True(exitCode == 0, "ReviewStop.ps1 failed: " + output);
+        return output;
+    }
+
+    private (int ExitCode, string Output) Run(string shell, string stop, string then)
     {
         // A batch file, because the code page belongs to the console that the script shares with its caller.
         var batch = Path.Combine(_root, "run.cmd");
@@ -191,7 +224,6 @@ public sealed class ReviewStopDiagramsTests : IDisposable
         using var process = Process.Start(info)!;
         var output = process.StandardOutput.ReadToEnd();
         process.WaitForExit();
-        Assert.True(process.ExitCode == 0, "ReviewStop.ps1 failed: " + output);
-        return output.ReplaceLineEndings("\n");
+        return (process.ExitCode, output.ReplaceLineEndings("\n"));
     }
 }

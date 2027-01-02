@@ -48,7 +48,7 @@ queues of a flow are participants.
 
 **In both**: the text of a message, a `Note`, an `alt`, or an arrow label has no `;` and no `#`. At a `;` Mermaid shows a
 syntax error instead of the diagram; at a `#` a sequence diagram loses the rest of the text. Use a comma or a second
-`Note`.
+`Note`. `ReviewStop.ps1` refuses a spec stop with such a sequence diagram.
 
 Names are the names in the code. `title`, `why`, and the notes are in the developer's language; `why` is one line that
 says what to look at.

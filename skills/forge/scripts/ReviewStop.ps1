@@ -19,7 +19,7 @@
                 newest of them already has an answer from the app.
 
     Every stop needs a -Summary of at most five lines. A spec stop also prints the diagrams of Design, ready to paste into
-    the message to the developer.
+    the message to the developer, and is refused while a sequence diagram has a ; or a #.
 
     Writing a stop that has no answer yet replaces it, its summary included. After an answer, a spec stop gets the next
     round, and a mockup needs a new version.
@@ -158,6 +158,23 @@ function Assert-Summary {
     }
 }
 
+# Refuses a spec with a sequence diagram that Mermaid cannot draw: a ; is a syntax error, and a # drops the rest of the
+# text. Names the lines by number only, because stderr cannot carry every character.
+function Assert-Drawable {
+    $block = ''
+    $number = 0
+    $bad = @(foreach ($line in [IO.File]::ReadAllLines([IO.Path]::Combine($root, '.sforge', 'req.md'))) {
+        $number++
+        if ($line -match '^```') { $block = if (-not $block -and $line -match '^```mermaid\s*$') { 'mermaid' } else { '' } }
+        elseif ($block -eq 'mermaid' -and $line -match '^\s*sequenceDiagram\b') { $block = 'sequence' }
+        elseif ($block -eq 'sequence' -and $line -match '[;#]') { $number }
+    })
+    if ($bad) {
+        throw ("A sequence diagram has a ; or a # in line $($bad -join ', ') of .sforge/req.md, so Mermaid cannot draw it. " +
+            'Use a comma or a second Note, then write the stop again.')
+    }
+}
+
 # Adds the stop at the end of the file, in place of the same version or round.
 function Set-Stop([object[]]$Stops, $New, [string]$Label) {
     $New.requestedAt = [DateTimeOffset]::Now.ToString('o')
@@ -267,6 +284,7 @@ function Add-MockupStop {
 
 function Add-SpecStop([string]$Id) {
     Assert-Summary
+    Assert-Drawable
     $stops = @(Read-Stop)
     $answers = @(Read-Answer)
     $newest = Select-Newest (Select-Kind $stops $Id) { param($stop) [int]$stop.round }
