@@ -200,13 +200,15 @@ function Write-Text([string]$Text) {
 }
 
 # What the message of a spec stop holds. Printed here, because a session may read only the commands in review-stops.md.
-# The diagrams come whole, because a session that is told to copy them from the req file describes them in words instead.
+# The diagrams come whole, because a session that is told to copy them from the req file describes them in words instead,
+# and it is the last command, because a session that runs another one in between often forgets them.
 function Write-SpecMessageHelp {
+    Write-Output 'Run no other command in this turn, not even "progress set": your next output is that message.'
     Write-Output 'When sforge-app started this session (mcp__sforge_app__open_task is among your tools): only the summary and the tab.'
     Write-Output 'In any other session the message itself shows the spec, as "Stop and wait" in reference/review-stops.md says.'
     $diagrams = @(Get-DesignDiagram)
     if (-not $diagrams) { return }
-    Write-Output "Paste everything below this line unchanged into that message: the $($diagrams.Count) diagram(s) of Design."
+    Write-Output "Paste everything below this line unchanged into that message, titles and lines too: the $($diagrams.Count) diagram(s) of Design."
     foreach ($diagram in $diagrams) { Write-Text ([Environment]::NewLine + $diagram) }
 }
 

@@ -16,7 +16,8 @@ The last step of every spec phase (T2-4).
 3. Fix every problem it lists, except the cases at `review: needed`. Open questions go to the developer in
    rounds (class B); the cases wait for the next step.
 4. Stop for the developer with a `spec-final` review stop ([reference/review-stops.md](../reference/review-stops.md)).
-   It shows the whole spec; its approval is the go-ahead, so ask for no other.
+   It shows the whole spec; its approval is the go-ahead, so ask for no other. Set this step to `doing` before you write
+   the stop: the stop is the last command of the turn.
    Exception: a `chore` or a `fix` in which you asked the developer nothing and no case, decision, or diagram met a
    low-confidence condition gets no stop: this step is n/a and you go on without
    waiting (class C). The developer has not seen that spec, so your next message to them, at the latest the

@@ -21,11 +21,10 @@
    Choices that change architecture or data flow: add them to Open with the evidence.
 6. Read [reference/design-diagrams.md](../reference/design-diagrams.md) and draw the design into Design, before any
    question to the developer. It says which diagrams this task needs. Redraw them after every answer that changes the
-   design. In a session that sforge-app did not start, the message with the questions shows every diagram as a `mermaid`
-   block, above the question card.
-7. Ask the developer the Open questions in rounds (class B in the forge skill): each round asks every
-   question without a pending `after:`. Move each answer to Decisions (`by: developer`), then ask the
-   questions that waited for it.
+   design.
+7. Ask the developer the Open questions in rounds (class B in the forge skill), each below the diagrams of Design as
+   `mermaid` blocks (unless sforge-app started this session). Each round asks every question without a pending
+   `after:`. Move each answer to Decisions (`by: developer`), then ask the questions that waited for it.
 8. Write the acceptance cases. For an existing feature, first record its current behavior as cases, then
    add the new ones. Mark every case and decision that meets a low-confidence condition and is not marked yet
    `review: needed`, with the condition in `review-why`.

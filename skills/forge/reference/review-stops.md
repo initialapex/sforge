@@ -67,7 +67,7 @@ stop did not; when that is refused too, say on the card that the theme values ar
 
 ## Stop and wait
 
-1. Write the stop.
+1. Record the progress so far, then write the stop. It is the last command of the turn: the message follows at once.
 2. Tell the developer in one message what to review.
    - sforge-app started this session (`mcp__sforge_app__open_task` is among your tools, also as a deferred one): the
      summary of the stop and the tab to open, nothing more. The app shows the rest; do not repeat the spec.
