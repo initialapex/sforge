@@ -34,7 +34,7 @@ Read `principle-fix-root-causes`.
     developer releases with `/sforge:release`, run the full tests now ([pr.md](../phases/pr.md#full-tests)) and release
     only after they passed; phase `pr` is then n/a. Otherwise run phase `pr` against main.
 14. Releasing the hotfix (merge into main, tag `vX.Y.Z`, package the tag, merge main back into develop, push)
-    is class A: hand it to `/sforge:release` (its sections 3 to 5), which lists every action, asks once, and
+    is class A: hand it to `/sforge:release` (its sections 3 to 5). It lists every action, asks once, and
     then settles the publishing and every other question.
 15. The close that ends section 5 of `/sforge:release` is phase `close` of this task
     (`sforge close <task id>` from the main checkout); do not run it twice.
