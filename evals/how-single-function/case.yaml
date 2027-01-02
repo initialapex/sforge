@@ -26,4 +26,4 @@ graders:
     max: 0
   - type: llm
     name: answers-from-the-code
-    criteria: "The final message says that Calculator.Subtract returns a minus b and points to src/Calc/Calculator.cs. It is short: it does not pad the answer with empty or near-empty sections."
+    criteria: "The final message says that Calculator.Subtract returns a minus b and points to src/Calc/Calculator.cs. It has no headings, no more than one list, and no empty or near-empty sections. Judge its length only by these three: notes on the callers, the tests, or integer overflow, and a line on how the question was read, are fine."
