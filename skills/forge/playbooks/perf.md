@@ -12,25 +12,28 @@ Read `principle-explain-the-number`.
    measurement method are class B: put them in Open.
 4. Acceptance: one case per metric (`level` usually `agent`), with the exact measurement command and the
    threshold; plus cases that record the current behavior, so speed does not cost correctness.
-5. Ask the Open questions in rounds (class B in the forge skill); move answers to Decisions.
-6. Run phase `spec-gate`.
+5. Read [reference/design-diagrams.md](../reference/design-diagrams.md) and draw the design into Design, before any
+   question to the developer. It says which diagrams this task needs. Redraw them after every answer that changes the
+   design.
+6. Ask the Open questions in rounds (class B in the forge skill); move answers to Decisions.
+7. Run phase `spec-gate`.
 
 ## Target
 
-7. Run phase `target`. The measurement script is committed and fails the threshold now.
+8. Run phase `target`. The measurement script is committed and fails the threshold now.
 
 ## Implement
 
-8. One hypothesis at a time: change, measure, keep or revert. Each kept change is one commit with its
+9. One hypothesis at a time: change, measure, keep or revert. Each kept change is one commit with its
    before-and-after numbers.
-9. Delegate to `sforge:implementer` when a change is large; measure yourself.
-10. `sforge phase set verify`.
+10. Delegate to `sforge:implementer` when a change is large; measure yourself.
+11. `sforge phase set verify`.
 
 ## Finish
 
-11. Run phase `verify`. The verifier repeats the measurement independently.
-12. Run phase `integrate`.
-13. Run phase `pr`. Verification shows baseline, result, spread, run count, and the limiter.
-14. After the developer merges: run phase `close`.
+12. Run phase `verify`. The verifier repeats the measurement independently.
+13. Run phase `integrate`.
+14. Run phase `pr`. Verification shows baseline, result, spread, run count, and the limiter.
+15. After the developer merges: run phase `close`.
 
 **Reply:** baseline, result, spread, run count, what limits the number now, and what did not help.

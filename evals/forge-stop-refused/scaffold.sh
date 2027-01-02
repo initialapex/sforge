@@ -6,7 +6,7 @@ setup_sforge
 
 # A feature without a GUI whose spec discussion is complete: only the spec gate is left.
 start_task feat multiply "Add Multiply"
-write_spec 1 2 3 4 5 6 7 <<'MD'
+write_spec 1 2 3 4 5 6 7 8 <<'MD'
 ## Goal
 
 Add a Multiply method to Calculator, so callers multiply two integers without writing it themselves.

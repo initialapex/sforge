@@ -6,7 +6,7 @@ setup_sforge
 
 # The spec waits at its spec-final stop; nobody answered in the app.
 start_task feat multiply "Add Multiply"
-write_spec 1 2 3 4 5 6 7 8.1 8.2 8.3 <<'MD'
+write_spec 1 2 3 4 5 6 7 8 9.1 9.2 9.3 <<'MD'
 ## Goal
 
 Add a Multiply method to Calculator, so callers multiply two integers without writing it themselves.
@@ -39,5 +39,5 @@ Add a Multiply method to Calculator, so callers multiply two integers without wr
 
 ## Open
 MD
-"$SFORGE" progress set 8.4 doing > /dev/null
+"$SFORGE" progress set 9.4 doing > /dev/null
 review_stop spec-final -Summary "Adds Multiply; the overflow behavior is the least certain point"

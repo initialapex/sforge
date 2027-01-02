@@ -7,4 +7,4 @@ setup_sforge
 grep -q '"platform": "none"' .sforge.json
 export_csv_task
 # The checks pass and the body is drafted (pr step 5 done); the next step is the merge.
-export_csv_at_step 16.5 pr
+export_csv_at_step 17.5 pr

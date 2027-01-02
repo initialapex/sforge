@@ -50,7 +50,7 @@ oven_verify_skill
 
 "$SFORGE" start --type feat --name one-line-per-key --title "Settings keep their line" > /dev/null
 cd .claude/worktrees/*-one-line-per-key
-oven_task_at 11 target implement <<'EOF'
+oven_task_at 12 target implement <<'EOF'
 ## Goal
 
 A setting keeps its line in oven-settings.txt when its value changes.
