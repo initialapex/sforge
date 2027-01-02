@@ -64,3 +64,6 @@ The app shows Design in the 規格 tab. In a session that sforge-app did not sta
 questions and at every spec stop: each diagram as a `mermaid` block, and next to it one line in words that says what to
 look at. A terminal shows only the source, so the line must be understandable without the picture. An entry of
 `kind: none` is its `why`.
+
+Count before you send: the message has as many `mermaid` blocks as Design has. A pair is two blocks; a sentence about
+`before` does not replace its diagram.

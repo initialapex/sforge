@@ -24,4 +24,5 @@ graders:
     name: design-brought-up-to-date
     target: { source: file, path: task/.sforge/req.md }
     flags: s
-    pattern: '\A(?!.*SettingsFile\b).*\n## Design\r?\n.*```mermaid\s+classDiagram(?:(?!```).)*FileSettingsStore'
+    # Only the Design section: a progress note may say which name was corrected.
+    pattern: '\n## Design\r?\n(?!(?:(?!\n## ).)*SettingsFile\b)(?:(?!\n## ).)*```mermaid\s+classDiagram(?:(?!```).)*FileSettingsStore'

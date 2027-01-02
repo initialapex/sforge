@@ -72,8 +72,9 @@ stop did not; when that is refused too, say on the card that the theme values ar
    - sforge-app started this session (`mcp__sforge_app__open_task` is among your tools, also as a deferred one): the
      summary of the stop and the tab to open, nothing more. The app shows the rest; do not repeat the spec.
    - Any other session: enough to answer from the conversation alone: for a mockup its path and key points; for a
-     spec Goal, the Decisions, every diagram of Design as a `mermaid` block with one line in words next to it that says
-     what to look at ([design-diagrams.md](design-diagrams.md#show-them)), the Acceptance ids with their levels, each
+     spec Goal, the Decisions, every diagram of Design as a `mermaid` block of its own, both `before` and `after` of a
+     pair, with one line in words next to it that says what to look at
+     ([design-diagrams.md](design-diagrams.md#show-them)), the Acceptance ids with their levels, each
      `review: needed` item with its `review-why`, and every open question with its cause, options, pros and cons, and
      recommendation.
 
