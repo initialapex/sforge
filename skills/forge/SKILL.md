@@ -1,6 +1,6 @@
 ---
 name: forge
-description: "The sforge entry point for every non-trivial code change in a repository where sforge is set up: start a new task (feature, bug fix, refactor, performance, docs, hotfix, chore) in its own worktree and carry it through spec, target (locked failing tests), implementation, verification, integration, and a pull request; run a study (code review, code analysis, investigation) whose steps the agent plans and which ends in an HTML report; resume an unfinished task; list the unfinished tasks; or abandon one. Use when the developer asks for a feature, a fix, a change, or a refactor, asks to review a branch or a PR, or to analyze or investigate code, says continue, resume, or what is unfinished, asks to abandon a task, or when a session starts inside a task worktree. Not for one-off read-only questions about the code, which are answered directly."
+description: "The sforge entry point for every non-trivial code change in a repository where sforge is set up: start a new task (feature, bug fix, refactor, performance, docs, hotfix, chore) in its own worktree and carry it through spec, target (locked failing tests), implementation, verification, integration, and a pull request; run a study (code review, code analysis, investigation) whose steps the agent plans and which ends in an HTML report; resume an unfinished task; list the unfinished tasks; or abandon one. Use when the developer asks for a feature, a fix, a change, or a refactor, asks to review a branch or a PR, or to analyze or investigate code, says continue, resume, or what is unfinished, asks to abandon a task, or when a session starts inside a task worktree. Not for one-off read-only questions about the code, which are answered directly (how a flow or subsystem works: the how skill)."
 ---
 
 # Forge
@@ -16,7 +16,7 @@ Call it by its absolute path, written below as `sforge`. Add `--json` when you n
 | Situation | Route |
 |-----------|-------|
 | `.sforge.json` is missing in the repository | Stop. Offer `/sforge:setup` |
-| A one-off read-only question (how, why, where) | Not a task: answer it directly, citing code and git history. No worktree. Inside a study, a question about its report is its Q&A step: **Resume** |
+| A one-off read-only question (how, why, where) | Not a task: answer it directly, citing code and git history; how a flow, subsystem, or architecture works is the `how` skill. No worktree. Inside a study, a question about its report is its Q&A step: **Resume** |
 | A review, analysis, or investigation that the developer asks for as one, that runs several steps (builds, runs, many files), or whose result is worth keeping | **Start** (section 2) a `study` |
 | Inside a workshop, another repository of the group needs a change | **Dispatch** that change after the developer confirms it ([reference/dispatch.md](reference/dispatch.md), section 4); your own task goes on (**Resume**) |
 | The session is inside a workshop (the session context names it, or `.sforge/req.md` exists at the worktree top) | **Resume** (section 3) |
