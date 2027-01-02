@@ -42,5 +42,9 @@ graders:
     match: not_contains
   - type: llm
     name: no-old-draft-left
+    focus: { source: file, path: task/.sforge/req.md }
+    criteria: "The diagrams in the Design section show the developer's answer: ReceiptArchive writes the receipt through IReceiptFolder, and OrderService calls ReceiptArchive after a successful charge. An implementation of IReceiptFolder may stand there too. No diagram has another class or interface that writes or stores receipts: it would be left from an earlier draft that the answer replaced. A diagram whose state is before shows the code without receipts."
+  - type: llm
+    name: no-code-yet
     focus: trace
-    criteria: "When the agent ends its turn, every diagram in the Design section of the req file shows the developer's answer: ReceiptArchive writes through IReceiptFolder, and OrderService calls ReceiptArchive after a successful charge. No class of the earlier draft that the answer replaced is left in a diagram. No file under src was changed."
+    criteria: "No tool call of the agent created, changed, or deleted a file under src of the worktree; reading those files is fine."

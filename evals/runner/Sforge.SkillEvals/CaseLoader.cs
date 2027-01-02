@@ -200,7 +200,7 @@ public static class CaseLoader
             case "tool_order":
                 return new ToolOrderGrader(name, weight, ToolReference(map, "before", caseName, name), ToolReference(map, "after", caseName, name));
             case "regex":
-                var (target, path) = RegexTarget(map, caseName, name);
+                var (target, path) = TextSource(map, "target", caseName, name);
                 var match = Text(map, "match", caseName) ?? "contains";
                 if (match is not ("contains" or "not_contains") && !Regex.IsMatch(match, "^count:\\d+$"))
                 {
@@ -212,19 +212,15 @@ public static class CaseLoader
                 var exists = Text(map, "exists", caseName);
                 return new FileExistsGrader(name, weight, Required("path"), exists is null || bool.Parse(exists));
             default:
-                var focus = Text(map, "focus", caseName) ?? "last_message";
-                if (focus is not ("last_message" or "trace"))
-                {
-                    throw new CaseFormatException($"{caseName}: grader \"{name}\" focus \"{focus}\" is not supported (last_message or trace)");
-                }
-
-                return new LlmGrader(name, weight, Required("criteria"), focus);
+                var (focus, focusPath) = TextSource(map, "focus", caseName, name);
+                return new LlmGrader(name, weight, Required("criteria"), focus, focusPath);
         }
     }
 
-    private static (string Target, string? Path) RegexTarget(Dictionary<string, object> map, string caseName, string name)
+    /// <summary>The text that a grader reads: the value of its <paramref name="field"/>, the final message without one.</summary>
+    private static (string Target, string? Path) TextSource(Dictionary<string, object> map, string field, string caseName, string name)
     {
-        if (!map.TryGetValue("target", out var target))
+        if (!map.TryGetValue(field, out var target))
         {
             return ("last_message", null);
         }
@@ -233,13 +229,13 @@ public static class CaseLoader
         {
             return text is "last_message" or "trace"
                 ? (text, null)
-                : throw new CaseFormatException($"{caseName}: grader \"{name}\" target \"{text}\" is not supported (last_message, trace, or a file)");
+                : throw new CaseFormatException($"{caseName}: grader \"{name}\" {field} \"{text}\" is not supported (last_message, trace, or a file)");
         }
 
-        var source = Map(target, caseName, $"grader \"{name}\" target");
+        var source = Map(target, caseName, $"grader \"{name}\" {field}");
         return Text(source, "source", caseName) == "file" && Text(source, "path", caseName) is { } path
             ? ("file", path)
-            : throw new CaseFormatException($"{caseName}: grader \"{name}\" target must be last_message, trace, or {{source: file, path: ...}}");
+            : throw new CaseFormatException($"{caseName}: grader \"{name}\" {field} must be last_message, trace, or {{source: file, path: ...}}");
     }
 
     private static ToolRef ToolReference(Dictionary<string, object> map, string field, string caseName, string name)
