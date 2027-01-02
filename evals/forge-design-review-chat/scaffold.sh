@@ -17,6 +17,16 @@ OrderService.Place sends the confirmation mail only after the charge succeeded, 
 - why: A confirmation for an unpaid order makes customers call support.
 - by: developer
 
+### declined-order
+- decision: The order of a declined card stays saved, as before.
+- why: Support looks up declined orders.
+- by: developer
+
+### mail-failure
+- decision: An exception of the mailer after a successful charge goes to the caller, as before.
+- why: The caller logs it; hiding it would lose the mail without a trace.
+- by: developer
+
 ## Design
 
 ### order-classes

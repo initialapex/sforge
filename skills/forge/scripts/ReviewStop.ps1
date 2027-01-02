@@ -164,14 +164,32 @@ function Set-Stop([object[]]$Stops, $New, [string]$Label) {
     Write-Stop ($others + [pscustomobject]$New)
     Write-Output "Wrote the review stop $($New.id) ($Label)."
     Write-Output 'Now tell the developer what to review and end your turn.'
-    if ($specKinds -cnotcontains $New.kind) { return }
+    if ($specKinds -ccontains $New.kind) { Write-SpecMessageHelp }
+}
 
-    # Printed here because a session may read only the part of review-stops.md with the commands.
-    Write-Output 'sforge-app started this session (mcp__sforge_app__open_task is among your tools): the summary and the tab, no more.'
-    Write-Output ('Any other session: the message itself shows the spec, even when it is long. Goal; the Decisions; every mermaid ' +
-        'block of Design, copied in full, each with one line in words (a before and its after are two blocks); the ' +
-        'Acceptance ids with their levels; each item at review: needed with its reason; every open question with its options. ' +
-        'Details: "Stop and wait" in reference/review-stops.md.')
+# The names of the entries of Design that have a diagram, in file order.
+function Get-DiagramName {
+    $name = $null
+    $inDesign = $false
+    $inBlock = $false
+    foreach ($line in [IO.File]::ReadAllLines([IO.Path]::Combine($root, '.sforge', 'req.md'))) {
+        if ($inBlock) { $inBlock = $line -notmatch '^```\s*$' }
+        elseif ($line -match '^## ') { $inDesign = $line -match '^## Design\s*$' }
+        elseif ($inDesign -and $line -match '^### (.+?)\s*$') { $name = $Matches[1] }
+        elseif ($inDesign -and $line -match '^```mermaid\s*$') { $inBlock = $true; $name }
+    }
+}
+
+# What the message of a spec stop holds. Printed here, because a session may read only the commands in review-stops.md,
+# and describes the diagrams in words when it read their source long ago.
+function Write-SpecMessageHelp {
+    Write-Output 'When sforge-app started this session (mcp__sforge_app__open_task is among your tools): only the summary and the tab.'
+    Write-Output 'In any other session the message itself shows the spec, as "Stop and wait" in reference/review-stops.md says.'
+    $diagrams = @(Get-DiagramName)
+    if (-not $diagrams) { return }
+    Write-Output "It then holds $($diagrams.Count) mermaid block(s): $($diagrams -join ', ')."
+    Write-Output ('Read the Design section of .sforge/req.md again now, and copy each block unchanged into the message, with one ' +
+        'line in words under it. A description in place of a block is a mistake: the developer reviews the diagrams.')
 }
 
 # -Ref as a path relative to the worktree, with forward slashes.
