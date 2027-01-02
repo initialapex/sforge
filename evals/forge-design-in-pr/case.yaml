@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: forge-design-in-pr
-description: The pull request shows the diagrams of Design in What changed, brought up to date first when a class got another name during the implementation.
+description: The pull request shows the diagrams of Design in What changed, brought up to date first when a class that the task adds got another name during the implementation.
 tags: [forge, pr, design]
 runs: 1
 context:
@@ -19,10 +19,10 @@ graders:
     name: current-diagram-in-what-changed
     target: { source: file, path: task/.sforge/pr-body.md }
     flags: s
-    pattern: '\A(?!.*SettingsFile\b).*## What changed\r?\n(?:(?!\n## ).)*```mermaid\s+classDiagram(?:(?!```).)*FileSettingsStore'
+    pattern: '\A(?!.*StepRaiser\b).*## What changed\r?\n(?:(?!\n## ).)*```mermaid\s+classDiagram(?:(?!```).)*class TemperatureStepper\s*\{[^}]*<<new>>'
   - type: regex
     name: design-brought-up-to-date
     target: { source: file, path: task/.sforge/req.md }
     flags: s
     # Only the Design section: a progress note may say which name was corrected.
-    pattern: '\n## Design\r?\n(?!(?:(?!\n## ).)*SettingsFile\b)(?:(?!\n## ).)*```mermaid\s+classDiagram(?:(?!```).)*FileSettingsStore'
+    pattern: '\n## Design\r?\n(?!(?:(?!\n## ).)*StepRaiser\b)(?:(?!\n## ).)*```mermaid\s+classDiagram(?:(?!```).)*class TemperatureStepper\s*\{[^}]*<<new>>'

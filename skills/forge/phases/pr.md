@@ -47,7 +47,9 @@
 5. Bring the diagrams of Design up to date, then run `sforge pr body`: it drafts `.sforge/pr-body.md` with Why and
    Verification, and lists the screenshots to attach. Up to date means that you compared every diagram with the code:
    `class` and `after` with HEAD, `before` with the base branch. Correct in `.sforge/req.md` every name, call, and
-   dependency that differs. Then fill the marked sections (What changed, Tradeoffs, Blast Radius); delete the empty ones.
+   dependency that differs, and every mark: `<<new>>` stands only on a type that the base branch does not have,
+   `<<changed>>` only on one that the diff touches. Then fill the marked sections (What changed, Tradeoffs, Blast
+   Radius); delete the empty ones.
 6. Push the task branch (class C) and open the PR or MR (class C), by `platform` in `.sforge.json`:
    - `github`: `gh pr create --base <base> --title "<title>" --body-file .sforge/pr-body.md --attach <file>...`
    - `gitlab`: upload each screenshot first with the GitLab uploads API
