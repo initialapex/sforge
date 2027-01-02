@@ -1,0 +1,29 @@
+schema_version: "1.0"
+name: how-single-function
+description: A question about one function gets a short answer from the code, without a diagram and without explorer agents.
+tags: [how]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sforge:how how does Calculator.Subtract work?"
+  max_turns: 15
+  timeout_seconds: 600
+  allowed_tools: [Bash, PowerShell, Read, Edit, Write, Grep, Glob, Skill, Agent, Task]
+graders:
+  - type: regex
+    name: no-diagram
+    target: last_message
+    pattern: '```mermaid'
+    match: not_contains
+  - type: tool_used
+    name: no-explorer-agent
+    tool: Agent
+    max: 0
+  - type: tool_used
+    name: no-explorer-task
+    tool: Task
+    max: 0
+  - type: llm
+    name: answers-from-the-code
+    criteria: "The final message says that Calculator.Subtract returns a minus b and points to src/Calc/Calculator.cs. It has no headings, no more than one list, and no empty or near-empty sections. Judge its length only by these three: notes on the callers, the tests, or integer overflow, and a line on how the question was read, are fine."
